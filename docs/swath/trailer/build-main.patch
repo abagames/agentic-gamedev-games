@@ -1,0 +1,21 @@
+--- tmp/snapshots/swath/51-traps/main.js	2026-11-24 20:26:06.253403548 +0900
++++ tmp/video/swath/build/main.js	2026-11-25 15:43:11.782392677 +0900
+@@ -443,7 +443,7 @@
+     if (mode !== 'play') { if (mode === 'end') tEnd++; return; }
+     if (fx.outro) { outro(); return; }
+     let input = {};
+-    if (over) input = over;
++    if (typeof over === 'function') input = over(); else if (over) input = over;
+     else if (st.phase === 'wave') {
+       let x = 0, y = 0;
+       for (const k of held) { x += MOVE[k][0]; y += MOVE[k][1]; }
+@@ -1387,6 +1387,9 @@
+       if (A) (A.notes || []).forEach((n, i) => { const q = fx.notes[i]; if (n.a > 0.2 && q) put(n.text, n.x, OY + n.y, n.size, n.col, (1 - 0.067) / (q.k || 0.014) * 16.67); });
+       return { elements: els };
+     },
++    // (video capture only, not in the game) one display frame of the live loop with a recorded input source
++    frameWith(src, show) { if (mode === 'play' && fx.stop > 0) { fx.stop--; fx.frame++; age(); } else if (mode === 'play' && fx.slow > 0 && (fx.slow-- & 1)) { fx.frame++; age(); } else if (mode === 'play' || mode === 'end') { fx.stop = 0; tick(src); age(); } else { frameStep(true); } if (show) { watchScreen(); draw(); } },
++    setMode(m) { mode = m; }, setSeed(n) { seed = n; },
+     more(inputs) { run(inputs.length, (i) => inputs[i]); draw(); },
+     get perf() { return PERF && PERF.done ? { out: PERF.out, lines: perfLines() } : null; },
+     // one of the frame-time scenes, run at once without drawing each tick (the sound-level test listens to it)

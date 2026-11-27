@@ -61,3 +61,9 @@ docs/overturn/reports/
 
 # PILEUP test outputs (development evidence lives in tmp/games/pileup)
 docs/pileup/evidence/
+
+# SWATH test outputs (developed in place under docs/swath on the swath branch)
+docs/swath/evidence/
+# its ladder report is kept (the README cites it); anything else written beside it is scratch
+docs/swath/reports/*
+!docs/swath/reports/ladder.json

@@ -1,0 +1,4 @@
+{"note": "v4 (2026-11-25): v3's cuts with lengths set to whole beats of each wave's tempo (bpm 123 + wave); a shop cut carries the wave before it",
+ "cuts": [["early", 160, 276], ["risk", 130, 345], ["shopA", 40, 111], ["grow05", 20, 147], ["shopB", 40, 82],
+          ["grow09", 16, 150], ["shopC", 34, 64], ["grow13", 15, 150], ["shopD", 40, 64], ["grow18", 22, 150],
+          ["w19long", 0, 304], ["black", 0, 15], ["title2", 2, 300]]}

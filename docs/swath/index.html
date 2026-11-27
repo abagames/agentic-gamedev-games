@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<title>SWATH</title>
+<style>
+  /* (K1) nothing of the page shows: no scroll, selection, highlight, pointer or zoom; the bars around the picture are the field's own dark */
+  html, body { margin: 0; height: 100%; background: #020309; overflow: hidden; cursor: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; touch-action: none; overscroll-behavior: none; }
+  body { display: flex; align-items: center; justify-content: center; }
+  canvas { display: block; cursor: none; max-width: 100vw; max-height: 100vh; aspect-ratio: 960 / 700; outline: none; }
+</style>
+</head>
+<body>
+<canvas id="screen" width="960" height="700"></canvas>
+<script>/[?&]review=1(&|$)/.test(location.search) && document.write('<script src="review/review.js"><\/script>')</script>
+<script src="core.js"></script>
+<script src="save.js"></script>
+<script src="unlocks.js"></script>
+<script src="audio.js"></script>
+<script src="font.js"></script>
+<script src="lang.js"></script>
+<script src="render.js"></script>
+<script src="render-gl.js"></script>
+<script src="bots.js"></script>
+<script src="main.js"></script>
+</body>
+</html>

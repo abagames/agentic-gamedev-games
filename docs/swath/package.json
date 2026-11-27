@@ -1,0 +1,19 @@
+{
+  "name": "swath",
+  "private": true,
+  "description": "SWATH - move-only arena shooter: gather the fading shards your guns leave, spend them between 20 fixed waves",
+  "scripts": {
+    "test": "node tests/rules.cjs && node tests/icons.cjs && node tests/events.cjs && node tests/browser.cjs && node tests/browser.cjs 2d && node tests/input.cjs && node tests/touch.cjs && node tests/remap.cjs && node tests/flow.cjs && node tests/save.cjs && node tests/lang.cjs",
+    "test:input": "node tests/input.cjs",
+    "test:rules": "node tests/rules.cjs",
+    "test:browser": "node tests/browser.cjs",
+    "balance": "node tests/balance.cjs 8 idle,circle,greedy,fleer,human,human20,strong10",
+    "waves": "node tests/waves.cjs 8 strong10",
+    "test:parity": "node tests/parity.cjs",
+    "test:mix": "node tests/mix.cjs",
+    "test:display": "node tests/display.cjs",
+    "test:perf": "node tests/perf.cjs",
+    "ladder": "node ../../tools/ladder.mjs . --max-s 1500",
+    "test:flow": "node tests/flow.cjs"
+  }
+}

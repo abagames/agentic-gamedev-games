@@ -1,0 +1,1890 @@
+{
+  "version": "1.0",
+  "game": "swath",
+  "run_config": {
+    "seed_set": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16
+    ],
+    "tick_s": 0.016666666666666666,
+    "max_s": 1500,
+    "variant": null
+  },
+  "intent": {
+    "core": "shard",
+    "primaryThreat": "chaser",
+    "threats": [
+      "chaser",
+      "charger",
+      "launcher",
+      "splitter",
+      "bulwark",
+      "boss",
+      "dart"
+    ]
+  },
+  "policies": {
+    "idle": {
+      "profile": "baseline",
+      "role": null,
+      "runs": 16,
+      "mean_score": 280620,
+      "median_score": 280620,
+      "mean_progress": 1,
+      "median_progress": 1,
+      "success_rate": 0,
+      "timed_out_rate": 0,
+      "mean_elapsed_s": 17.8,
+      "failures_per_run": {
+        "chaser": 1
+      },
+      "usage_analysis": {
+        "action_share": {
+          "shard": 1
+        },
+        "score_share": {
+          "kill": 1
+        },
+        "region_time_share": {
+          "early": 0.999,
+          "menu": 0.001
+        },
+        "threats": {
+          "chaser": {
+            "fires_per_min": 0,
+            "hits_per_min": 33.65
+          }
+        },
+        "longest_no_primary_threat_s": 2.1
+      },
+      "fingerprints": {
+        "1": "e5e9fee2139f",
+        "2": "e5e9fee2139f",
+        "3": "e5e9fee2139f",
+        "4": "e5e9fee2139f",
+        "5": "e5e9fee2139f",
+        "6": "e5e9fee2139f",
+        "7": "e5e9fee2139f",
+        "8": "e5e9fee2139f",
+        "9": "e5e9fee2139f",
+        "10": "e5e9fee2139f",
+        "11": "e5e9fee2139f",
+        "12": "e5e9fee2139f",
+        "13": "e5e9fee2139f",
+        "14": "e5e9fee2139f",
+        "15": "e5e9fee2139f",
+        "16": "e5e9fee2139f"
+      }
+    },
+    "circle": {
+      "profile": "baseline",
+      "role": null,
+      "runs": 16,
+      "mean_score": 376865,
+      "median_score": 291160,
+      "mean_progress": 2.13,
+      "median_progress": 2,
+      "success_rate": 0,
+      "timed_out_rate": 0,
+      "mean_elapsed_s": 52.6,
+      "failures_per_run": {
+        "chaser": 1
+      },
+      "usage_analysis": {
+        "action_share": {
+          "shard": 0.994,
+          "buy": 0.006
+        },
+        "score_share": {
+          "kill": 1
+        },
+        "region_time_share": {
+          "early": 0.999,
+          "menu": 0.001
+        },
+        "threats": {
+          "charger": {
+            "fires_per_min": 7.77,
+            "hits_per_min": 0
+          },
+          "dart": {
+            "fires_per_min": 0.57,
+            "hits_per_min": 0
+          },
+          "chaser": {
+            "fires_per_min": 0,
+            "hits_per_min": 11.41
+          }
+        },
+        "longest_no_primary_threat_s": 3.883
+      },
+      "fingerprints": {
+        "1": "2e1508472789",
+        "2": "474d545ebee7",
+        "3": "b959b29c319e",
+        "4": "ea888d081f53",
+        "5": "3e1cc11ea1b2",
+        "6": "0e77999f9352",
+        "7": "0e77999f9352",
+        "8": "0e77999f9352",
+        "9": "96a31e07402f",
+        "10": "96a31e07402f",
+        "11": "40d92ca85492",
+        "12": "f4aba2328fce",
+        "13": "ce1a7d07a87e",
+        "14": "f90ed9ad8579",
+        "15": "7703f2ae3675",
+        "16": "9609dd933a33"
+      }
+    },
+    "greedy": {
+      "profile": "baseline",
+      "role": null,
+      "runs": 16,
+      "mean_score": 323902.5,
+      "median_score": 320770,
+      "mean_progress": 1,
+      "median_progress": 1,
+      "success_rate": 0,
+      "timed_out_rate": 0,
+      "mean_elapsed_s": 16.4,
+      "failures_per_run": {
+        "chaser": 1
+      },
+      "usage_analysis": {
+        "action_share": {
+          "shard": 1
+        },
+        "score_share": {
+          "kill": 1
+        },
+        "region_time_share": {
+          "early": 0.999,
+          "menu": 0.001
+        },
+        "threats": {
+          "chaser": {
+            "fires_per_min": 0,
+            "hits_per_min": 36.69
+          }
+        },
+        "longest_no_primary_threat_s": 2.1
+      },
+      "fingerprints": {
+        "1": "544cf972f3d8",
+        "2": "1233ac3df565",
+        "3": "1d97e66cc4c6",
+        "4": "dd6ea16cc1e7",
+        "5": "1233ac3df565",
+        "6": "1233ac3df565",
+        "7": "1d97e66cc4c6",
+        "8": "1233ac3df565",
+        "9": "c34a43499134",
+        "10": "dd6ea16cc1e7",
+        "11": "dd6ea16cc1e7",
+        "12": "c34a43499134",
+        "13": "1233ac3df565",
+        "14": "c41419b1bae2",
+        "15": "30e9699e754d",
+        "16": "5af16ac5056c"
+      }
+    },
+    "fleer": {
+      "profile": "precise",
+      "role": "survive_only",
+      "runs": 16,
+      "mean_score": 486390.3,
+      "median_score": 415895,
+      "mean_progress": 4.31,
+      "median_progress": 4,
+      "success_rate": 0,
+      "timed_out_rate": 0,
+      "mean_elapsed_s": 123.8,
+      "failures_per_run": {
+        "chaser": 0.87,
+        "charger": 0.12
+      },
+      "usage_analysis": {
+        "action_share": {
+          "shard": 0.984,
+          "buy": 0.015,
+          "merge": 0.001
+        },
+        "score_share": {
+          "kill": 1
+        },
+        "region_time_share": {
+          "early": 0.999,
+          "menu": 0.001
+        },
+        "threats": {
+          "charger": {
+            "fires_per_min": 19.38,
+            "hits_per_min": 0.76
+          },
+          "dart": {
+            "fires_per_min": 17.87,
+            "hits_per_min": 0.36
+          },
+          "chaser": {
+            "fires_per_min": 0,
+            "hits_per_min": 5.85
+          },
+          "splitter": {
+            "fires_per_min": 0,
+            "hits_per_min": 0.03
+          },
+          "trap": {
+            "fires_per_min": 0,
+            "hits_per_min": 0.03
+          }
+        },
+        "longest_no_primary_threat_s": 3.867
+      },
+      "fingerprints": {
+        "1": "2c5f2888ac3c",
+        "2": "45c623bf3440",
+        "3": "e449a527f2d5",
+        "4": "be20593852cd",
+        "5": "a040cc193ce4",
+        "6": "61c162d1a123",
+        "7": "3b9d00266c40",
+        "8": "c06063077a71",
+        "9": "9a03c15dc756",
+        "10": "596c27414b1f",
+        "11": "1294fdddeb9b",
+        "12": "d26653a8f3e3",
+        "13": "bc6cd58340d8",
+        "14": "023302dcec5c",
+        "15": "f983d1cad16d",
+        "16": "8e74247a0677"
+      }
+    },
+    "human": {
+      "profile": "human-limited",
+      "role": null,
+      "runs": 16,
+      "mean_score": 17666767.5,
+      "median_score": 1880825,
+      "mean_progress": 8.81,
+      "median_progress": 8.5,
+      "success_rate": 0,
+      "timed_out_rate": 0,
+      "mean_elapsed_s": 302.8,
+      "failures_per_run": {
+        "chaser": 0.61,
+        "charger": 0.2,
+        "hound": 0.05,
+        "trap": 0.05,
+        "dart": 0.05
+      },
+      "usage_analysis": {
+        "action_share": {
+          "shard": 0.994,
+          "buy": 0.005,
+          "merge": 0.001,
+          "reroll": 0
+        },
+        "score_share": {
+          "kill": 1
+        },
+        "region_time_share": {
+          "early": 0.596,
+          "menu": 0.001,
+          "mid": 0.31,
+          "late": 0.092
+        },
+        "threats": {
+          "charger": {
+            "fires_per_min": 17.92,
+            "hits_per_min": 0.59
+          },
+          "dart": {
+            "fires_per_min": 40.03,
+            "hits_per_min": 0.05
+          },
+          "chaser": {
+            "fires_per_min": 0,
+            "hits_per_min": 2.95
+          },
+          "bulwark": {
+            "fires_per_min": 0,
+            "hits_per_min": 0.56
+          },
+          "trap": {
+            "fires_per_min": 0,
+            "hits_per_min": 0.14
+          },
+          "hound": {
+            "fires_per_min": 0,
+            "hits_per_min": 0.27
+          },
+          "borer": {
+            "fires_per_min": 0,
+            "hits_per_min": 0.02
+          },
+          "loom": {
+            "fires_per_min": 0,
+            "hits_per_min": 0.26
+          },
+          "splitter": {
+            "fires_per_min": 0,
+            "hits_per_min": 0.14
+          },
+          "sapper": {
+            "fires_per_min": 0,
+            "hits_per_min": 0.02
+          },
+          "boss": {
+            "fires_per_min": 0,
+            "hits_per_min": 0.04
+          }
+        },
+        "longest_no_primary_threat_s": 3.983
+      },
+      "fingerprints": {
+        "1": "307ee8308421",
+        "2": "b8aa8bffaecb",
+        "3": "7f5e4c087b31",
+        "4": "2a5d46461a61",
+        "5": "6509788f81ac",
+        "6": "b2852c9c1db2",
+        "7": "aba97a0e2046",
+        "8": "2379fc4a082b",
+        "9": "81bbef5d24e1",
+        "10": "5120ee29ba9f",
+        "11": "77ab3f0b9d5c",
+        "12": "4e7680c107e5",
+        "13": "19c9b65ce822",
+        "14": "a946d8d111c7",
+        "15": "21e4a55d2469",
+        "16": "7bdcbddf17ac"
+      }
+    },
+    "human20": {
+      "profile": "human-limited",
+      "role": null,
+      "runs": 16,
+      "mean_score": 230891287.8,
+      "median_score": 4406237.5,
+      "mean_progress": 11.44,
+      "median_progress": 10,
+      "success_rate": 0.25,
+      "timed_out_rate": 0,
+      "mean_elapsed_s": 400.3,
+      "failures_per_run": {
+        "chaser": 0.47,
+        "hound": 0.07,
+        "charger": 0.07,
+        "dart": 0.07,
+        "splitter": 0.07,
+        "trap": 0.07
+      },
+      "usage_analysis": {
+        "action_share": {
+          "shard": 0.995,
+          "buy": 0.004,
+          "merge": 0.001,
+          "reroll": 0
+        },
+        "score_share": {
+          "kill": 1
+        },
+        "region_time_share": {
+          "early": 0.451,
+          "menu": 0.002,
+          "mid": 0.355,
+          "late": 0.186,
+          "boss": 0.006
+        },
+        "threats": {
+          "charger": {
+            "fires_per_min": 17.26,
+            "hits_per_min": 0.39
+          },
+          "dart": {
+            "fires_per_min": 42.54,
+            "hits_per_min": 0.1
+          },
+          "chaser": {
+            "fires_per_min": 0,
+            "hits_per_min": 1.62
+          },
+          "trap": {
+            "fires_per_min": 0,
+            "hits_per_min": 0.11
+          },
+          "splitter": {
+            "fires_per_min": 0,
+            "hits_per_min": 0.12
+          },
+          "bulwark": {
+            "fires_per_min": 0,
+            "hits_per_min": 0.43
+          },
+          "hound": {
+            "fires_per_min": 0,
+            "hits_per_min": 0.33
+          },
+          "loom": {
+            "fires_per_min": 0,
+            "hits_per_min": 0.32
+          },
+          "urchin": {
+            "fires_per_min": 0,
+            "hits_per_min": 0.01
+          },
+          "borer": {
+            "fires_per_min": 0,
+            "hits_per_min": 0.01
+          },
+          "launcher": {
+            "fires_per_min": 0,
+            "hits_per_min": 0.01
+          },
+          "boss": {
+            "fires_per_min": 0,
+            "hits_per_min": 0.02
+          },
+          "sapper": {
+            "fires_per_min": 0,
+            "hits_per_min": 0.03
+          }
+        },
+        "longest_no_primary_threat_s": 5.533
+      },
+      "fingerprints": {
+        "1": "fdb1535507c0",
+        "2": "8cc8412d5d4d",
+        "3": "55c82f0ad089",
+        "4": "26992b71685b",
+        "5": "94ee1913e7dd",
+        "6": "240b928edb89",
+        "7": "cb881d1758d5",
+        "8": "d1a560f279ca",
+        "9": "e63d2b63b177",
+        "10": "af8f3fb9e66a",
+        "11": "a6718b2c70f6",
+        "12": "beace437481e",
+        "13": "d83a759ce624",
+        "14": "d00029bc6d60",
+        "15": "214f56e4689d",
+        "16": "5e1a5993b486"
+      }
+    },
+    "humanHunter": {
+      "profile": "human-limited",
+      "role": null,
+      "runs": 16,
+      "mean_score": 660989902.8,
+      "median_score": 3482960,
+      "mean_progress": 11.13,
+      "median_progress": 8,
+      "success_rate": 0.188,
+      "timed_out_rate": 0,
+      "mean_elapsed_s": 391,
+      "failures_per_run": {
+        "chaser": 0.59,
+        "loom": 0.13,
+        "charger": 0.07,
+        "splitter": 0.07
+      },
+      "usage_analysis": {
+        "action_share": {
+          "shard": 0.995,
+          "buy": 0.004,
+          "merge": 0.001,
+          "reroll": 0
+        },
+        "score_share": {
+          "kill": 1
+        },
+        "region_time_share": {
+          "early": 0.463,
+          "menu": 0.002,
+          "mid": 0.324,
+          "late": 0.207,
+          "boss": 0.004
+        },
+        "threats": {
+          "charger": {
+            "fires_per_min": 17.05,
+            "hits_per_min": 0.45
+          },
+          "dart": {
+            "fires_per_min": 36.51,
+            "hits_per_min": 0.06
+          },
+          "chaser": {
+            "fires_per_min": 0,
+            "hits_per_min": 1.52
+          },
+          "bulwark": {
+            "fires_per_min": 0,
+            "hits_per_min": 0.24
+          },
+          "trap": {
+            "fires_per_min": 0,
+            "hits_per_min": 0.02
+          },
+          "splitter": {
+            "fires_per_min": 0,
+            "hits_per_min": 0.16
+          },
+          "sapper": {
+            "fires_per_min": 0,
+            "hits_per_min": 0.01
+          },
+          "loom": {
+            "fires_per_min": 0,
+            "hits_per_min": 0.16
+          },
+          "borer": {
+            "fires_per_min": 0,
+            "hits_per_min": 0.02
+          },
+          "hound": {
+            "fires_per_min": 0,
+            "hits_per_min": 0.16
+          },
+          "boss": {
+            "fires_per_min": 0,
+            "hits_per_min": 0.03
+          },
+          "phalanx": {
+            "fires_per_min": 0,
+            "hits_per_min": 0.01
+          }
+        },
+        "longest_no_primary_threat_s": 5.317
+      },
+      "fingerprints": {
+        "1": "b97839ac6f72",
+        "2": "5adc5ff7ff4c",
+        "3": "7db246fcff68",
+        "4": "d1e45b9dc6ca",
+        "5": "735a760d5a07",
+        "6": "8e6fd1ecdd35",
+        "7": "7d6b4f1a6c0e",
+        "8": "d5af6dfb7d88",
+        "9": "e63d2b63b177",
+        "10": "c33ddbedf638",
+        "11": "a1dbdf4a1307",
+        "12": "24ee7ce0eb34",
+        "13": "6140f172f339",
+        "14": "1b25d2d4e1c5",
+        "15": "a410121ddf3b",
+        "16": "89ffcf3001c0"
+      }
+    },
+    "humfam_stream": {
+      "profile": "human-limited",
+      "role": "family",
+      "runs": 16,
+      "mean_score": 581109708.1,
+      "median_score": 5651930,
+      "mean_progress": 12.19,
+      "median_progress": 8.5,
+      "success_rate": 0.375,
+      "timed_out_rate": 0,
+      "mean_elapsed_s": 429.3,
+      "failures_per_run": {
+        "chaser": 0.36,
+        "hound": 0.07,
+        "bulwark": 0.07,
+        "charger": 0.14
+      },
+      "usage_analysis": {
+        "action_share": {
+          "shard": 0.996,
+          "buy": 0.003,
+          "merge": 0.001,
+          "reroll": 0
+        },
+        "score_share": {
+          "kill": 1
+        },
+        "region_time_share": {
+          "early": 0.431,
+          "menu": 0.002,
+          "mid": 0.312,
+          "late": 0.242,
+          "boss": 0.013
+        },
+        "threats": {
+          "charger": {
+            "fires_per_min": 17.11,
+            "hits_per_min": 0.37
+          },
+          "dart": {
+            "fires_per_min": 30.75,
+            "hits_per_min": 0.08
+          },
+          "chaser": {
+            "fires_per_min": 0,
+            "hits_per_min": 1.33
+          },
+          "splitter": {
+            "fires_per_min": 0,
+            "hits_per_min": 0.07
+          },
+          "hound": {
+            "fires_per_min": 0,
+            "hits_per_min": 0.09
+          },
+          "loom": {
+            "fires_per_min": 0,
+            "hits_per_min": 0.2
+          },
+          "urchin": {
+            "fires_per_min": 0,
+            "hits_per_min": 0.06
+          },
+          "bulwark": {
+            "fires_per_min": 0,
+            "hits_per_min": 0.21
+          },
+          "borer": {
+            "fires_per_min": 0,
+            "hits_per_min": 0.02
+          },
+          "trap": {
+            "fires_per_min": 0,
+            "hits_per_min": 0.09
+          },
+          "boss": {
+            "fires_per_min": 0,
+            "hits_per_min": 0.02
+          },
+          "sapper": {
+            "fires_per_min": 0,
+            "hits_per_min": 0.01
+          }
+        },
+        "longest_no_primary_threat_s": 5.433
+      },
+      "fingerprints": {
+        "1": "6ada231ee65f",
+        "2": "a82d629a88c1",
+        "3": "7db246fcff68",
+        "4": "cd97f383c74b",
+        "5": "bf53385fb959",
+        "6": "7277f2909609",
+        "7": "a628a38ff26f",
+        "8": "26aacaab3612",
+        "9": "db848003fce6",
+        "10": "23ddaf9d9fcd",
+        "11": "b694fbc25de7",
+        "12": "ec03dc71ddd2",
+        "13": "dd12fec43b3a",
+        "14": "c055a437222d",
+        "15": "4c1d18065ab6",
+        "16": "2913851a2598"
+      }
+    },
+    "humfam_blast": {
+      "profile": "human-limited",
+      "role": "family",
+      "runs": 16,
+      "mean_score": 3184603.8,
+      "median_score": 1227057.5,
+      "mean_progress": 7.5,
+      "median_progress": 7.5,
+      "success_rate": 0,
+      "timed_out_rate": 0,
+      "mean_elapsed_s": 247,
+      "failures_per_run": {
+        "chaser": 0.82,
+        "trap": 0.08,
+        "loom": 0.08,
+        "charger": 0.08
+      },
+      "usage_analysis": {
+        "action_share": {
+          "shard": 0.988,
+          "buy": 0.009,
+          "merge": 0.002,
+          "reroll": 0.001
+        },
+        "score_share": {
+          "kill": 1
+        },
+        "region_time_share": {
+          "early": 0.711,
+          "menu": 0.001,
+          "mid": 0.268,
+          "late": 0.02
+        },
+        "threats": {
+          "charger": {
+            "fires_per_min": 18.25,
+            "hits_per_min": 0.65
+          },
+          "dart": {
+            "fires_per_min": 35.07,
+            "hits_per_min": 0.21
+          },
+          "chaser": {
+            "fires_per_min": 0,
+            "hits_per_min": 3.2
+          },
+          "sapper": {
+            "fires_per_min": 0,
+            "hits_per_min": 0.09
+          },
+          "bulwark": {
+            "fires_per_min": 0,
+            "hits_per_min": 0.12
+          },
+          "splitter": {
+            "fires_per_min": 0,
+            "hits_per_min": 0.23
+          },
+          "trap": {
+            "fires_per_min": 0,
+            "hits_per_min": 0.09
+          },
+          "hound": {
+            "fires_per_min": 0,
+            "hits_per_min": 0.12
+          },
+          "boss": {
+            "fires_per_min": 0,
+            "hits_per_min": 0.05
+          },
+          "loom": {
+            "fires_per_min": 0,
+            "hits_per_min": 0.15
+          },
+          "urchin": {
+            "fires_per_min": 0,
+            "hits_per_min": 0.02
+          }
+        },
+        "longest_no_primary_threat_s": 3.933
+      },
+      "fingerprints": {
+        "1": "b228a90c6d71",
+        "2": "53967eef9664",
+        "3": "a1556fb1d20c",
+        "4": "1d02f304da5e",
+        "5": "52d648495c9f",
+        "6": "2b03df93676b",
+        "7": "36c2ffdc7005",
+        "8": "c58b520ec718",
+        "9": "ad97522e00d5",
+        "10": "0faab4541f64",
+        "11": "edda65a27e3e",
+        "12": "09e081350c0a",
+        "13": "2f1d5687de59",
+        "14": "b3e294e7f2ef",
+        "15": "8f2a7758878a",
+        "16": "e6dab3c7d8b8"
+      }
+    },
+    "humfam_hoard": {
+      "profile": "human-limited",
+      "role": "family",
+      "runs": 16,
+      "mean_score": 2343318109.7,
+      "median_score": 1772370,
+      "mean_progress": 11.31,
+      "median_progress": 7,
+      "success_rate": 0.313,
+      "timed_out_rate": 0,
+      "mean_elapsed_s": 391.1,
+      "failures_per_run": {
+        "chaser": 0.72
+      },
+      "usage_analysis": {
+        "action_share": {
+          "shard": 0.997,
+          "buy": 0.002,
+          "reroll": 0.001,
+          "merge": 0
+        },
+        "score_share": {
+          "kill": 1
+        },
+        "region_time_share": {
+          "early": 0.485,
+          "menu": 0.004,
+          "mid": 0.284,
+          "late": 0.221,
+          "boss": 0.006
+        },
+        "threats": {
+          "charger": {
+            "fires_per_min": 17.86,
+            "hits_per_min": 0.52
+          },
+          "dart": {
+            "fires_per_min": 35.51,
+            "hits_per_min": 0.06
+          },
+          "chaser": {
+            "fires_per_min": 0,
+            "hits_per_min": 2.02
+          },
+          "splitter": {
+            "fires_per_min": 0,
+            "hits_per_min": 0.13
+          },
+          "hound": {
+            "fires_per_min": 0,
+            "hits_per_min": 0.04
+          },
+          "loom": {
+            "fires_per_min": 0,
+            "hits_per_min": 0.12
+          },
+          "bulwark": {
+            "fires_per_min": 0,
+            "hits_per_min": 0.04
+          },
+          "sapper": {
+            "fires_per_min": 0,
+            "hits_per_min": 0.03
+          },
+          "trap": {
+            "fires_per_min": 0,
+            "hits_per_min": 0.06
+          },
+          "borer": {
+            "fires_per_min": 0,
+            "hits_per_min": 0.04
+          }
+        },
+        "longest_no_primary_threat_s": 5.333
+      },
+      "fingerprints": {
+        "1": "859fdbb263bd",
+        "2": "cd678650e60d",
+        "3": "1b66dcfe9350",
+        "4": "8e7336c07b0a",
+        "5": "95c8921591ce",
+        "6": "854e4f7320f0",
+        "7": "e0a12a7a68a7",
+        "8": "f8898c1aa5a7",
+        "9": "80855a0795f1",
+        "10": "cdb5da6f6588",
+        "11": "814400bd727a",
+        "12": "08c7714b0ed5",
+        "13": "4c5640646d89",
+        "14": "26c767b3fa42",
+        "15": "37c24917911d",
+        "16": "d211f707cb8c"
+      }
+    },
+    "strong10": {
+      "profile": "oracle",
+      "role": null,
+      "runs": 16,
+      "mean_score": 180857564.1,
+      "median_score": 11808817.5,
+      "mean_progress": 13.88,
+      "median_progress": 12.5,
+      "success_rate": 0.188,
+      "timed_out_rate": 0,
+      "mean_elapsed_s": 500.1,
+      "failures_per_run": {
+        "hound": 0.17,
+        "bulwark": 0.08,
+        "borer": 0.08,
+        "charger": 0.08,
+        "dart": 0.08,
+        "trap": 0.08,
+        "loom": 0.08,
+        "splitter": 0.08,
+        "chaser": 0.08
+      },
+      "usage_analysis": {
+        "action_share": {
+          "shard": 0.995,
+          "buy": 0.003,
+          "merge": 0.001,
+          "reroll": 0
+        },
+        "score_share": {
+          "kill": 1
+        },
+        "region_time_share": {
+          "early": 0.39,
+          "menu": 0.002,
+          "mid": 0.43,
+          "late": 0.17,
+          "boss": 0.008
+        },
+        "threats": {
+          "charger": {
+            "fires_per_min": 16.82,
+            "hits_per_min": 0.31
+          },
+          "dart": {
+            "fires_per_min": 40.38,
+            "hits_per_min": 0.07
+          },
+          "chaser": {
+            "fires_per_min": 0,
+            "hits_per_min": 0.63
+          },
+          "bulwark": {
+            "fires_per_min": 0,
+            "hits_per_min": 0.49
+          },
+          "hound": {
+            "fires_per_min": 0,
+            "hits_per_min": 0.32
+          },
+          "splitter": {
+            "fires_per_min": 0,
+            "hits_per_min": 0.1
+          },
+          "borer": {
+            "fires_per_min": 0,
+            "hits_per_min": 0.01
+          },
+          "trap": {
+            "fires_per_min": 0,
+            "hits_per_min": 0.08
+          },
+          "boss": {
+            "fires_per_min": 0,
+            "hits_per_min": 0.04
+          },
+          "loom": {
+            "fires_per_min": 0,
+            "hits_per_min": 0.3
+          },
+          "urchin": {
+            "fires_per_min": 0,
+            "hits_per_min": 0.01
+          },
+          "sapper": {
+            "fires_per_min": 0,
+            "hits_per_min": 0.01
+          },
+          "phalanx": {
+            "fires_per_min": 0,
+            "hits_per_min": 0.01
+          }
+        },
+        "longest_no_primary_threat_s": 5.083
+      },
+      "fingerprints": {
+        "1": "66035dbd2504",
+        "2": "be51e429ee6e",
+        "3": "5848841535e0",
+        "4": "ffc082aa6739",
+        "5": "bc3b1b1024c0",
+        "6": "5bfca83f0a94",
+        "7": "bb36d0cd0caa",
+        "8": "d670eb1f400c",
+        "9": "67dca2e1d6fb",
+        "10": "895b3e6185dc",
+        "11": "c17f58778f1b",
+        "12": "99f5541489d0",
+        "13": "bee2c2502016",
+        "14": "6d6c938adae5",
+        "15": "54ae34070c5f",
+        "16": "0a28ae64f74e"
+      }
+    },
+    "hunter": {
+      "profile": "oracle",
+      "role": null,
+      "runs": 16,
+      "mean_score": 227440728.1,
+      "median_score": 23390950,
+      "mean_progress": 14.69,
+      "median_progress": 13.5,
+      "success_rate": 0.25,
+      "timed_out_rate": 0,
+      "mean_elapsed_s": 530.3,
+      "failures_per_run": {
+        "hound": 0.27,
+        "loom": 0.18,
+        "charger": 0.09,
+        "chaser": 0.09,
+        "dart": 0.09,
+        "bulwark": 0.09
+      },
+      "usage_analysis": {
+        "action_share": {
+          "shard": 0.995,
+          "buy": 0.004,
+          "merge": 0.001,
+          "reroll": 0
+        },
+        "score_share": {
+          "kill": 1
+        },
+        "region_time_share": {
+          "early": 0.368,
+          "menu": 0.002,
+          "mid": 0.429,
+          "late": 0.192,
+          "boss": 0.009
+        },
+        "threats": {
+          "charger": {
+            "fires_per_min": 17.13,
+            "hits_per_min": 0.28
+          },
+          "dart": {
+            "fires_per_min": 42.98,
+            "hits_per_min": 0.09
+          },
+          "chaser": {
+            "fires_per_min": 0,
+            "hits_per_min": 0.66
+          },
+          "bulwark": {
+            "fires_per_min": 0,
+            "hits_per_min": 0.49
+          },
+          "hound": {
+            "fires_per_min": 0,
+            "hits_per_min": 0.48
+          },
+          "trap": {
+            "fires_per_min": 0,
+            "hits_per_min": 0.11
+          },
+          "hive": {
+            "fires_per_min": 0,
+            "hits_per_min": 0.01
+          },
+          "borer": {
+            "fires_per_min": 0,
+            "hits_per_min": 0.05
+          },
+          "loom": {
+            "fires_per_min": 0,
+            "hits_per_min": 0.31
+          },
+          "dome": {
+            "fires_per_min": 0,
+            "hits_per_min": 0.01
+          },
+          "splitter": {
+            "fires_per_min": 0,
+            "hits_per_min": 0.08
+          },
+          "urchin": {
+            "fires_per_min": 0,
+            "hits_per_min": 0.03
+          },
+          "phalanx": {
+            "fires_per_min": 0,
+            "hits_per_min": 0.03
+          },
+          "boss": {
+            "fires_per_min": 0,
+            "hits_per_min": 0.02
+          },
+          "sapper": {
+            "fires_per_min": 0,
+            "hits_per_min": 0.01
+          },
+          "launcher": {
+            "fires_per_min": 0,
+            "hits_per_min": 0.01
+          }
+        },
+        "longest_no_primary_threat_s": 5.267
+      },
+      "fingerprints": {
+        "1": "08d819f5d856",
+        "2": "4395b567d2bb",
+        "3": "395a7d83c381",
+        "4": "d0021ee93300",
+        "5": "bf9c53404e9e",
+        "6": "9b21c6d22bd4",
+        "7": "7d59edc9dde9",
+        "8": "e7fb39874877",
+        "9": "4515d7c97267",
+        "10": "6149ee8b1c71",
+        "11": "1e9553ccbd00",
+        "12": "eea70e034da6",
+        "13": "827261d01784",
+        "14": "93d89ba3ab21",
+        "15": "bdd4635585b5",
+        "16": "bf15889e1671"
+      }
+    },
+    "fitHunter": {
+      "profile": "oracle",
+      "role": null,
+      "runs": 16,
+      "mean_score": 412391511.6,
+      "median_score": 31904922.5,
+      "mean_progress": 15.31,
+      "median_progress": 15,
+      "success_rate": 0.313,
+      "timed_out_rate": 0,
+      "mean_elapsed_s": 555.6,
+      "failures_per_run": {
+        "hound": 0.09,
+        "chaser": 0.28,
+        "sapper": 0.09,
+        "bulwark": 0.09,
+        "borer": 0.09,
+        "charger": 0.09
+      },
+      "usage_analysis": {
+        "action_share": {
+          "shard": 0.995,
+          "buy": 0.004,
+          "merge": 0.001,
+          "reroll": 0
+        },
+        "score_share": {
+          "kill": 1
+        },
+        "region_time_share": {
+          "early": 0.351,
+          "menu": 0.002,
+          "mid": 0.415,
+          "late": 0.225,
+          "boss": 0.007
+        },
+        "threats": {
+          "charger": {
+            "fires_per_min": 17.23,
+            "hits_per_min": 0.4
+          },
+          "dart": {
+            "fires_per_min": 39.51,
+            "hits_per_min": 0.08
+          },
+          "chaser": {
+            "fires_per_min": 0,
+            "hits_per_min": 0.67
+          },
+          "bulwark": {
+            "fires_per_min": 0,
+            "hits_per_min": 0.55
+          },
+          "hound": {
+            "fires_per_min": 0,
+            "hits_per_min": 0.45
+          },
+          "loom": {
+            "fires_per_min": 0,
+            "hits_per_min": 0.26
+          },
+          "hive": {
+            "fires_per_min": 0,
+            "hits_per_min": 0.01
+          },
+          "urchin": {
+            "fires_per_min": 0,
+            "hits_per_min": 0.05
+          },
+          "splitter": {
+            "fires_per_min": 0,
+            "hits_per_min": 0.07
+          },
+          "trap": {
+            "fires_per_min": 0,
+            "hits_per_min": 0.06
+          },
+          "sapper": {
+            "fires_per_min": 0,
+            "hits_per_min": 0.03
+          },
+          "borer": {
+            "fires_per_min": 0,
+            "hits_per_min": 0.01
+          },
+          "boss": {
+            "fires_per_min": 0,
+            "hits_per_min": 0.01
+          }
+        },
+        "longest_no_primary_threat_s": 5.617
+      },
+      "fingerprints": {
+        "1": "84bab7b5e701",
+        "2": "840f169f0997",
+        "3": "d1df87aef2bd",
+        "4": "e4a5e6aee1d5",
+        "5": "fed81d404b71",
+        "6": "0d4c38400535",
+        "7": "1986c476a983",
+        "8": "e4386e410362",
+        "9": "e107f432aca3",
+        "10": "266086fb5100",
+        "11": "2aa2e6408e49",
+        "12": "8cdf976e235f",
+        "13": "38874dae7d42",
+        "14": "f01adf83b67a",
+        "15": "853ebdcfe482",
+        "16": "8095aca09334"
+      }
+    },
+    "fam_stream": {
+      "profile": "oracle",
+      "role": "family",
+      "runs": 16,
+      "mean_score": 728160453.8,
+      "median_score": 95369202.5,
+      "mean_progress": 16.63,
+      "median_progress": 19,
+      "success_rate": 0.438,
+      "timed_out_rate": 0,
+      "mean_elapsed_s": 605.4,
+      "failures_per_run": {
+        "charger": 0.1,
+        "hound": 0.2,
+        "loom": 0.1,
+        "chaser": 0.1,
+        "borer": 0.1,
+        "bulwark": 0.1
+      },
+      "usage_analysis": {
+        "action_share": {
+          "shard": 0.996,
+          "buy": 0.003,
+          "merge": 0.001,
+          "reroll": 0
+        },
+        "score_share": {
+          "kill": 1
+        },
+        "region_time_share": {
+          "early": 0.322,
+          "menu": 0.002,
+          "mid": 0.407,
+          "late": 0.261,
+          "boss": 0.008
+        },
+        "threats": {
+          "charger": {
+            "fires_per_min": 17.53,
+            "hits_per_min": 0.3
+          },
+          "dart": {
+            "fires_per_min": 36.46,
+            "hits_per_min": 0.06
+          },
+          "chaser": {
+            "fires_per_min": 0,
+            "hits_per_min": 0.54
+          },
+          "hound": {
+            "fires_per_min": 0,
+            "hits_per_min": 0.25
+          },
+          "trap": {
+            "fires_per_min": 0,
+            "hits_per_min": 0.07
+          },
+          "urchin": {
+            "fires_per_min": 0,
+            "hits_per_min": 0.02
+          },
+          "loom": {
+            "fires_per_min": 0,
+            "hits_per_min": 0.24
+          },
+          "boss": {
+            "fires_per_min": 0,
+            "hits_per_min": 0.03
+          },
+          "bulwark": {
+            "fires_per_min": 0,
+            "hits_per_min": 0.26
+          },
+          "borer": {
+            "fires_per_min": 0,
+            "hits_per_min": 0.03
+          },
+          "splitter": {
+            "fires_per_min": 0,
+            "hits_per_min": 0.03
+          },
+          "sapper": {
+            "fires_per_min": 0,
+            "hits_per_min": 0.01
+          },
+          "phalanx": {
+            "fires_per_min": 0,
+            "hits_per_min": 0.01
+          }
+        },
+        "longest_no_primary_threat_s": 5.45
+      },
+      "fingerprints": {
+        "1": "d24b78567641",
+        "2": "1a6958e6a455",
+        "3": "6bb31f9173ed",
+        "4": "c621e773a212",
+        "5": "e6c94b9121dd",
+        "6": "575df9f6418b",
+        "7": "22fcbf91dbff",
+        "8": "5df3a051725c",
+        "9": "3a8e0b098140",
+        "10": "560aafba06c5",
+        "11": "a1642624169f",
+        "12": "9571e33f6d60",
+        "13": "c7ec5f084c9e",
+        "14": "6fb00cf01b4c",
+        "15": "a0ae10ba09b2",
+        "16": "3b38ea46a420"
+      }
+    },
+    "fam_blast": {
+      "profile": "oracle",
+      "role": "family",
+      "runs": 16,
+      "mean_score": 16293087.8,
+      "median_score": 6032772.5,
+      "mean_progress": 10.75,
+      "median_progress": 10.5,
+      "success_rate": 0,
+      "timed_out_rate": 0,
+      "mean_elapsed_s": 376.3,
+      "failures_per_run": {
+        "loom": 0.06,
+        "chaser": 0.44,
+        "trap": 0.06,
+        "charger": 0.31,
+        "hound": 0.13
+      },
+      "usage_analysis": {
+        "action_share": {
+          "shard": 0.992,
+          "buy": 0.006,
+          "merge": 0.002,
+          "reroll": 0.001
+        },
+        "score_share": {
+          "kill": 1
+        },
+        "region_time_share": {
+          "early": 0.517,
+          "menu": 0.002,
+          "mid": 0.447,
+          "late": 0.034
+        },
+        "threats": {
+          "charger": {
+            "fires_per_min": 18.53,
+            "hits_per_min": 0.73
+          },
+          "dart": {
+            "fires_per_min": 40.99,
+            "hits_per_min": 0.22
+          },
+          "chaser": {
+            "fires_per_min": 0,
+            "hits_per_min": 1.45
+          },
+          "hound": {
+            "fires_per_min": 0,
+            "hits_per_min": 0.41
+          },
+          "loom": {
+            "fires_per_min": 0,
+            "hits_per_min": 0.13
+          },
+          "trap": {
+            "fires_per_min": 0,
+            "hits_per_min": 0.17
+          },
+          "bulwark": {
+            "fires_per_min": 0,
+            "hits_per_min": 0.25
+          },
+          "splitter": {
+            "fires_per_min": 0,
+            "hits_per_min": 0.19
+          },
+          "sapper": {
+            "fires_per_min": 0,
+            "hits_per_min": 0.06
+          },
+          "urchin": {
+            "fires_per_min": 0,
+            "hits_per_min": 0.02
+          },
+          "boss": {
+            "fires_per_min": 0,
+            "hits_per_min": 0.02
+          },
+          "borer": {
+            "fires_per_min": 0,
+            "hits_per_min": 0.01
+          }
+        },
+        "longest_no_primary_threat_s": 3.983
+      },
+      "fingerprints": {
+        "1": "9be30019a130",
+        "2": "fe25eb1099df",
+        "3": "22d8e6a4cd19",
+        "4": "4a97a9a9439c",
+        "5": "3bd5fe83b7ac",
+        "6": "12ed196b93ce",
+        "7": "779209715239",
+        "8": "2635297a9b29",
+        "9": "048700928086",
+        "10": "d30daab2f178",
+        "11": "1ecb5a7e2de0",
+        "12": "85134bc00944",
+        "13": "2d042a93571d",
+        "14": "a93905e2c750",
+        "15": "f458c16ebf06",
+        "16": "90ff339dfb1c"
+      }
+    },
+    "fam_field": {
+      "profile": "oracle",
+      "role": "family",
+      "runs": 16,
+      "mean_score": 284681459.1,
+      "median_score": 9884652.5,
+      "mean_progress": 12.44,
+      "median_progress": 11,
+      "success_rate": 0.125,
+      "timed_out_rate": 0,
+      "mean_elapsed_s": 442.3,
+      "failures_per_run": {
+        "hound": 0.15,
+        "sapper": 0.07,
+        "loom": 0.07,
+        "chaser": 0.37,
+        "splitter": 0.15,
+        "trap": 0.07,
+        "bulwark": 0.07
+      },
+      "usage_analysis": {
+        "action_share": {
+          "shard": 0.994,
+          "buy": 0.004,
+          "merge": 0.001,
+          "reroll": 0
+        },
+        "score_share": {
+          "kill": 1
+        },
+        "region_time_share": {
+          "early": 0.44,
+          "menu": 0.002,
+          "mid": 0.421,
+          "late": 0.135,
+          "boss": 0.002
+        },
+        "threats": {
+          "charger": {
+            "fires_per_min": 16.35,
+            "hits_per_min": 0.39
+          },
+          "dart": {
+            "fires_per_min": 39.16,
+            "hits_per_min": 0.12
+          },
+          "chaser": {
+            "fires_per_min": 0,
+            "hits_per_min": 1.15
+          },
+          "bulwark": {
+            "fires_per_min": 0,
+            "hits_per_min": 0.16
+          },
+          "splitter": {
+            "fires_per_min": 0,
+            "hits_per_min": 0.09
+          },
+          "hound": {
+            "fires_per_min": 0,
+            "hits_per_min": 0.26
+          },
+          "boss": {
+            "fires_per_min": 0,
+            "hits_per_min": 0.03
+          },
+          "borer": {
+            "fires_per_min": 0,
+            "hits_per_min": 0.03
+          },
+          "loom": {
+            "fires_per_min": 0,
+            "hits_per_min": 0.27
+          },
+          "phalanx": {
+            "fires_per_min": 0,
+            "hits_per_min": 0.02
+          },
+          "sapper": {
+            "fires_per_min": 0,
+            "hits_per_min": 0.09
+          },
+          "trap": {
+            "fires_per_min": 0,
+            "hits_per_min": 0.06
+          },
+          "hive": {
+            "fires_per_min": 0,
+            "hits_per_min": 0.01
+          },
+          "launcher": {
+            "fires_per_min": 0,
+            "hits_per_min": 0.01
+          }
+        },
+        "longest_no_primary_threat_s": 5.217
+      },
+      "fingerprints": {
+        "1": "0aa612082983",
+        "2": "c822c88dc1fc",
+        "3": "f6537853c8fc",
+        "4": "784f1c737d57",
+        "5": "7ea55fcf20a9",
+        "6": "12f9711a125a",
+        "7": "12d295b54462",
+        "8": "455a5502b382",
+        "9": "ebb3326bfd0e",
+        "10": "962494512e9d",
+        "11": "0ee4f8aaff8c",
+        "12": "33718df00a29",
+        "13": "7b3b071bcb33",
+        "14": "896dbe6aae9a",
+        "15": "89fb8f119167",
+        "16": "4f68a0e95a33"
+      }
+    },
+    "fam_edge": {
+      "profile": "oracle",
+      "role": "family",
+      "runs": 16,
+      "mean_score": 403078664.4,
+      "median_score": 19653252.5,
+      "mean_progress": 12.5,
+      "median_progress": 12.5,
+      "success_rate": 0.188,
+      "timed_out_rate": 0,
+      "mean_elapsed_s": 443.5,
+      "failures_per_run": {
+        "chaser": 0.22,
+        "loom": 0.22,
+        "bulwark": 0.07,
+        "charger": 0.22,
+        "hound": 0.07,
+        "dart": 0.07
+      },
+      "usage_analysis": {
+        "action_share": {
+          "shard": 0.995,
+          "buy": 0.004,
+          "merge": 0.001,
+          "reroll": 0
+        },
+        "score_share": {
+          "kill": 1
+        },
+        "region_time_share": {
+          "early": 0.428,
+          "menu": 0.002,
+          "mid": 0.416,
+          "late": 0.15,
+          "boss": 0.004
+        },
+        "threats": {
+          "charger": {
+            "fires_per_min": 19.12,
+            "hits_per_min": 0.62
+          },
+          "dart": {
+            "fires_per_min": 52.23,
+            "hits_per_min": 0.1
+          },
+          "chaser": {
+            "fires_per_min": 0,
+            "hits_per_min": 0.86
+          },
+          "trap": {
+            "fires_per_min": 0,
+            "hits_per_min": 0.23
+          },
+          "splitter": {
+            "fires_per_min": 0,
+            "hits_per_min": 0.15
+          },
+          "bulwark": {
+            "fires_per_min": 0,
+            "hits_per_min": 0.47
+          },
+          "hound": {
+            "fires_per_min": 0,
+            "hits_per_min": 0.19
+          },
+          "loom": {
+            "fires_per_min": 0,
+            "hits_per_min": 0.44
+          },
+          "urchin": {
+            "fires_per_min": 0,
+            "hits_per_min": 0.02
+          },
+          "sapper": {
+            "fires_per_min": 0,
+            "hits_per_min": 0.04
+          },
+          "borer": {
+            "fires_per_min": 0,
+            "hits_per_min": 0.06
+          },
+          "dome": {
+            "fires_per_min": 0,
+            "hits_per_min": 0.01
+          },
+          "boss": {
+            "fires_per_min": 0,
+            "hits_per_min": 0.03
+          }
+        },
+        "longest_no_primary_threat_s": 5.45
+      },
+      "fingerprints": {
+        "1": "0e33615e6737",
+        "2": "24350c640859",
+        "3": "40b55306285d",
+        "4": "351e625c63be",
+        "5": "6b6a5ba6eee4",
+        "6": "7bbaec122b8f",
+        "7": "2b66edfe82ac",
+        "8": "07abb5b7158f",
+        "9": "8a39e194b634",
+        "10": "1306cd59d840",
+        "11": "b77a3041963a",
+        "12": "be9bdf256cc1",
+        "13": "91d05d0f0dfc",
+        "14": "1e6f368ba1e7",
+        "15": "7f96ed5a7bb8",
+        "16": "feda3baf35ba"
+      }
+    },
+    "fam_hoard": {
+      "profile": "oracle",
+      "role": "family",
+      "runs": 16,
+      "mean_score": 6166115565.3,
+      "median_score": 2034808330,
+      "mean_progress": 14.69,
+      "median_progress": 16,
+      "success_rate": 0.5,
+      "timed_out_rate": 0,
+      "mean_elapsed_s": 522.9,
+      "failures_per_run": {
+        "splitter": 0.09,
+        "chaser": 0.44
+      },
+      "usage_analysis": {
+        "action_share": {
+          "shard": 0.997,
+          "buy": 0.002,
+          "merge": 0,
+          "reroll": 0.001
+        },
+        "score_share": {
+          "kill": 1
+        },
+        "region_time_share": {
+          "early": 0.373,
+          "menu": 0.005,
+          "mid": 0.351,
+          "late": 0.265,
+          "boss": 0.007
+        },
+        "threats": {
+          "charger": {
+            "fires_per_min": 15.73,
+            "hits_per_min": 0.28
+          },
+          "dart": {
+            "fires_per_min": 35.14,
+            "hits_per_min": 0.08
+          },
+          "chaser": {
+            "fires_per_min": 0,
+            "hits_per_min": 0.9
+          },
+          "loom": {
+            "fires_per_min": 0,
+            "hits_per_min": 0.09
+          },
+          "borer": {
+            "fires_per_min": 0,
+            "hits_per_min": 0.02
+          },
+          "bulwark": {
+            "fires_per_min": 0,
+            "hits_per_min": 0.13
+          },
+          "boss": {
+            "fires_per_min": 0,
+            "hits_per_min": 0.01
+          },
+          "sapper": {
+            "fires_per_min": 0,
+            "hits_per_min": 0.01
+          },
+          "splitter": {
+            "fires_per_min": 0,
+            "hits_per_min": 0.08
+          },
+          "hound": {
+            "fires_per_min": 0,
+            "hits_per_min": 0.07
+          },
+          "trap": {
+            "fires_per_min": 0,
+            "hits_per_min": 0.04
+          },
+          "urchin": {
+            "fires_per_min": 0,
+            "hits_per_min": 0.01
+          }
+        },
+        "longest_no_primary_threat_s": 5.333
+      },
+      "fingerprints": {
+        "1": "7849b46b2896",
+        "2": "f93e76d71f29",
+        "3": "04e8f90c73a1",
+        "4": "e446b6d3f68f",
+        "5": "bb6148fdda3a",
+        "6": "6e1e6df67b33",
+        "7": "443fd60975a5",
+        "8": "6ff45689edb9",
+        "9": "11dc837dd3c1",
+        "10": "291208a47bbd",
+        "11": "381dc84c805b",
+        "12": "30a5ed3ac9cd",
+        "13": "5288718ec08b",
+        "14": "e11eb5d38927",
+        "15": "f8970ebb1c8b",
+        "16": "bdb056459ef9"
+      }
+    },
+    "randomShop": {
+      "profile": "oracle",
+      "role": "family",
+      "runs": 16,
+      "mean_score": 716154880.6,
+      "median_score": 9054340,
+      "mean_progress": 11.56,
+      "median_progress": 9.5,
+      "success_rate": 0.188,
+      "timed_out_rate": 0,
+      "mean_elapsed_s": 401.2,
+      "failures_per_run": {
+        "splitter": 0.07,
+        "charger": 0.13,
+        "chaser": 0.47,
+        "bulwark": 0.07,
+        "hound": 0.07,
+        "loom": 0.07
+      },
+      "usage_analysis": {
+        "action_share": {
+          "shard": 0.994,
+          "buy": 0.005,
+          "merge": 0.001
+        },
+        "score_share": {
+          "kill": 1
+        },
+        "region_time_share": {
+          "early": 0.48,
+          "menu": 0.003,
+          "mid": 0.377,
+          "late": 0.138,
+          "boss": 0.002
+        },
+        "threats": {
+          "charger": {
+            "fires_per_min": 16.24,
+            "hits_per_min": 0.35
+          },
+          "dart": {
+            "fires_per_min": 37.23,
+            "hits_per_min": 0.11
+          },
+          "chaser": {
+            "fires_per_min": 0,
+            "hits_per_min": 1.17
+          },
+          "borer": {
+            "fires_per_min": 0,
+            "hits_per_min": 0.04
+          },
+          "trap": {
+            "fires_per_min": 0,
+            "hits_per_min": 0.12
+          },
+          "splitter": {
+            "fires_per_min": 0,
+            "hits_per_min": 0.07
+          },
+          "bulwark": {
+            "fires_per_min": 0,
+            "hits_per_min": 0.23
+          },
+          "loom": {
+            "fires_per_min": 0,
+            "hits_per_min": 0.07
+          },
+          "hound": {
+            "fires_per_min": 0,
+            "hits_per_min": 0.06
+          },
+          "sapper": {
+            "fires_per_min": 0,
+            "hits_per_min": 0.02
+          },
+          "urchin": {
+            "fires_per_min": 0,
+            "hits_per_min": 0.01
+          }
+        },
+        "longest_no_primary_threat_s": 5.333
+      },
+      "fingerprints": {
+        "1": "c4ae436e5e53",
+        "2": "12695772a69d",
+        "3": "b9cd73c12d7d",
+        "4": "0cf0628689c2",
+        "5": "48a3a10e6484",
+        "6": "180bf23242d3",
+        "7": "0dfebba9aa7d",
+        "8": "c555e79cd24f",
+        "9": "91460b56a05a",
+        "10": "1af1d23016f9",
+        "11": "7d30f04a2ba7",
+        "12": "921f5838fcba",
+        "13": "48a7a8887ad7",
+        "14": "b6fbee3576c9",
+        "15": "4d72ba9dc8a6",
+        "16": "90484f34c5a9"
+      }
+    }
+  }
+}

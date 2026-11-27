@@ -1,0 +1,22 @@
+--- tmp/snapshots/swath/51-traps/audio.js	2026-11-24 20:26:06.248899747 +0900
++++ tmp/video/swath/build/audio.js	2026-11-25 16:31:14.250216484 +0900
+@@ -345,8 +345,18 @@
+     return { peak: +peak.toFixed(3), peakDb: db(peak * peak), over, above07: +(bent / d.length * 100).toFixed(2), rmsDb: db(sum / d.length), loudest400msDb: db(loud / win), at };
+   }
+   let classes = null;
++  // (video capture only, not in the game) the same offline render, returning the stereo PCM as base64 int16
++  async function renderPCM(events, secs) {
++    const rate = 48000, ctx = new OfflineAudioContext(2, Math.ceil(secs * rate), rate), k = build(ctx, {});
++    for (const [t, name, arg, pan] of events) { k.advance(t); if (name === '@music') k.setState(arg, t); else k.play(name, arg, t, pan); }
++    k.advance(secs);
++    const b = await ctx.startRendering(), L = b.getChannelData(0), R = b.getChannelData(1), o = new Int16Array(L.length * 2);
++    for (let i = 0; i < L.length; i++) { o[2 * i] = Math.max(-1, Math.min(1, L[i])) * 32767; o[2 * i + 1] = Math.max(-1, Math.min(1, R[i])) * 32767; }
++    const u = new Uint8Array(o.buffer); let str = ''; for (let i = 0; i < u.length; i += 0x8000) str += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000));
++    return btoa(str);
++  }
+   window.SFX = {
+-    init, render, toggle() { muted = !muted; return muted; },
++    init, render, renderPCM, toggle() { muted = !muted; return muted; },
+     set muted(v) { muted = !!v; }, get muted() { return muted; },
+     // (S9) music and effects levels, 0 to 10
+     levels(m, f) { lv = { m, f }; if (ac) live.levels(lvGain(m), lvGain(f), ac.currentTime); },
