@@ -53,6 +53,7 @@ The code, the output of the tools and the saved recordings use Japanese names. T
 ## Present state
 
 - **On main**: the `ember-hawk` branch (90-nodevkeys) was squashed onto main as one commit, with a tile in the root `README.md`; `screenshot.gif` (240×320, 7 s at 24 fps) is the farmland's airbase and its boss, cut from the stage 1 trailer. `snapshots/`, `playtests/`, `reports/` and `shots/` stay local.
+- **91-gamepad (`snapshots/ember-hawk/91-gamepad/`, not played)**: a gamepad (standard mapping) turned into the keys; `tools/pad-test.cjs`. Not tried with a real pad.
 - **90-nodevkeys (`snapshots/ember-hawk/90-nodevkeys/`, not played)**: the development keys removed.
 - **89-pauseshake (`snapshots/ember-hawk/89-pauseshake/`, not played)**: no shake while paused.
 - **88-bosspts (`snapshots/ember-hawk/88-bosspts/`, not played)**: a boss's points shown even at ×1; the flagship's shells go out with no points; Space, Enter or Z resumes from PAUSE.

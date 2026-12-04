@@ -3508,6 +3508,30 @@ addEventListener('keydown', e => {
   // the development keys (Shift with Q L O T G H K V F) were removed in 90; the tools set the look through __proto
 });
 addEventListener('keyup', e => { keys[e.code] = false; });
+/* a gamepad (91-gamepad): read each frame and turned into the keys above, so every screen answers it as it answers the keys and the rules
+   see only [dx, dy, a] as before. Standard mapping: the D-pad or the left stick are the arrows; A (bottom) decides (Space), B (right) backs (Esc);
+   Start pauses in a run (P) and decides elsewhere (Enter). A direction held is sent again as a repeat while its key is off (the keys are cleared
+   when a run begins), as a held key's repeats do; the choice and CONTINUE ignore repeats */
+const PAD_DIRS = [['ArrowUp', 12, 1, -1], ['ArrowDown', 13, 1, 1], ['ArrowLeft', 14, 0, -1], ['ArrowRight', 15, 0, 1]]; // key, button, axis, sign
+const padHeld = {};
+const padKey = (type, code, repeat = false) => dispatchEvent(new KeyboardEvent(type, { code, repeat, bubbles: true, cancelable: true }));
+function pollPad() {
+  const pads = navigator.getGamepads ? navigator.getGamepads() : [], down = {};
+  for (const gp of pads) {
+    if (!gp || !gp.connected) continue;
+    const btn = i => !!(gp.buttons[i] && gp.buttons[i].pressed), ax = i => gp.axes[i] || 0;
+    for (const [k, bi, ai, sg] of PAD_DIRS) if (btn(bi) || ax(ai) * sg > (padHeld[k] ? 0.35 : 0.5)) down[k] = true; // a little hysteresis on the stick
+    if (btn(0)) down.Space = true;
+    if (btn(1)) down.Escape = true;
+    if (btn(9)) down.Start = true;
+  }
+  for (const k of new Set([...Object.keys(down), ...Object.keys(padHeld)])) {
+    const code = k === 'Start' ? padHeld.Start || (inPlay() ? 'KeyP' : 'Enter') : k; // Start keeps the key it pressed until it is let go
+    if (down[k] && !padHeld[k]) { padHeld[k] = code; padKey('keydown', code); }
+    else if (!down[k] && padHeld[k]) { delete padHeld[k]; padKey('keyup', code); }
+    else if (down[k] && k.startsWith('Arrow') && !keys[k] && !menu && game.state === 'play') padKey('keydown', k, true);
+  }
+}
 cv.addEventListener('pointerdown', e => { if (menu) { menuClick(e); return; }
   { const r = cv.getBoundingClientRect(), hx0 = (e.clientX - r.left) * W / r.width, hy0 = (e.clientY - r.top) * H / r.height;
     if (!SINGLE && game.state === 'result' && !attractNow()) { endGo(); return; } // a tap goes on, as a decide key
@@ -4889,7 +4913,7 @@ function fit() {
 addEventListener('resize', fit); fit();
 
 // warm up: generate terrain and run a few seconds so the first frame already shows a scene
-const BUILD = '90-nodevkeys', SLUG = 'ember-hawk';
+const BUILD = '91-gamepad', SLUG = 'ember-hawk';
 const REVIEW_MODE = !!window.REVIEW;
 if (window.REVIEW) {
   REVIEW.attach({ slug: SLUG, build: BUILD, level: 'no-adapter', key: 'KeyN',
@@ -4918,6 +4942,7 @@ function frame() {
   fpsAcc += raw; fpsN++; fpsT += raw;
   if (!paused) acc += Math.min(raw, 0.1) * (slow ? 0.25 : 1);
   let n = 0; frameDt = 0;
+  pollPad(); // input side: only turns into key events (91-gamepad)
   while (acc >= TICK && n < 4) { liveTick(); acc -= TICK; n++; frameDt += TICK; }
   attractStep(); // the attract loop goes by real time, paused or not (outside the rules)
   if (n === 4) acc = Math.min(acc, TICK);

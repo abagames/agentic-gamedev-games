@@ -1079,6 +1079,17 @@ On 72-title (seen, not played) the author: "the demo need not play music; the ti
 - REVERSE open in a browser: `localStorage` `ember-hawk-reverse` = `true` (given to the author as a line for the browser's console; the game is not changed for it).
 - Checks: `bgm-test` (24; B1 and B2 now give the person's input, since the demo has no music), `screens-test` (19: no music on the title and in the demo, music in a run), `sfx-test` 24, `smoke` 15, `run-test` 23, `review-test` pass.
 
+## 91-gamepad (not played yet)
+
+The author: "add gamepad support".
+
+- Input side only: `pollPad()` reads `navigator.getGamepads()` once a frame (before the frame's ticks) and sends key events for what changed, so the existing key handler does everything (the choice, the settings, CONTINUE, PAUSE, the end of a run, the title). The rules still see only `[dx, dy, a]`; recordings keep their form.
+- Standard mapping: D-pad or left stick → arrow keys (the stick presses past 0.5 and lets go below 0.35), A (0) → Space, B (1) → Esc, Start (9) → P in a run, Enter elsewhere (it keeps the key it pressed until let go). Every connected pad counts.
+- A direction held is sent again as a repeat while its key is off in play (a run's start clears the keys, as a held keyboard key's repeats restore them). The choice and CONTINUE ignore repeats, so a held direction moves them once.
+- Considered and left out: an analogue speed (the ship moves at one speed on each axis, as with keys; a slower speed would be a new input to the rules), menu repeats on a held direction, a button for the review's download (N), prompts that name pad buttons.
+- Known: a keyboard arrow and the same pad direction held together: letting go of one releases both (both write the same key). Not tried with a real pad (Chrome exposes a pad only after a button is pressed on the page).
+- Checks: `pad-test` 14 (new), `smoke` 15, `review-test` 8 (replays match), `touch-test` 13, `screens-test` 30.
+
 ## 90-nodevkeys (not played yet)
 
 The author: "remove the development keys" (decided on 70-capsize, to be done last).
