@@ -1,0 +1,22 @@
+// 仕掛けの加点の検査（転覆で残した砲、氷でまとめて沈める、消えた灯、油井の炎）。使い方: node tools/bonus-test.cjs
+const path = require('path'); let pw; try { pw = require('playwright-core'); } catch { pw = require('playwright'); }
+(async () => {
+  const b = await pw.chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] }), errors = [], p = await b.newPage({ viewport: { width: 540, height: 720 } }); p.on('pageerror', e => errors.push(e.message));
+  await p.goto('file://' + path.resolve(__dirname, '..', 'index.html')); await p.waitForTimeout(700);
+  const r = await p.evaluate(() => {
+    const P = window.__proto, o = {}; P.setPaused(true); window.requestAnimationFrame = () => 0; const find = f => P.enemies.find(e => !e.dead && f(e)), idle = () => { P.shots.length = 0; P.setPlayer(12, 306); P.step(1); };
+    // 転覆: 残した砲 1 門ごとに加点。4 門とも壊した沈没には付かない
+    const ship = (guns, on) => { P.setBonus(on); P.loadLevel(5); P.reset(3); P.setLives(999); let e = null; for (let i = 0; i < 4000 && !e; i++) { idle(); e = find(q => q.kind === 'dest' && q.scr && q.scr[1] > 60 && q.boxes); } for (const t of guns) { e.parts[t].hp = 1; const q = e.boxes[t]; P.shots.length = 0; P.shots.push({ x: (q[0] + q[2]) / 2, y: (q[1] + q[3]) / 2, vx: 0, vy: 0 }); P.step(1); } const b0 = (P.game.log.bonus || {}).dest || 0; let n = 0; while (!e.scored && n++ < 500) idle(); P.setBonus(true); return ((P.game.log.bonus || {}).dest || 0) - b0 + b0; };
+    o.one = ship([5], true); o.two = ship([5, 7], true); o.all = ship([5, 6, 8, 7], true); o.off = ship([5], false);
+    // 氷: 1 回で沈めるほど倍率が上がる
+    { P.loadLevel(3); let best = 0, total = 0, plain = 0; const popsX = []; for (const s of [1, 2, 3]) { P.reset(s); P.setLives(999); for (let i = 0; i < 9000; i++) { idle(); const a = find(e => e.kind === 'ammo' && e.scr && e.scr[1] > 90); if (a) { const g = P.enemies.filter(e => e.kind === 'sled' && e.lead === a && !e.dead && e.sunkT === undefined); P.kill(a); for (let k = 0; k < 150; k++) idle(); const ks = g.filter(e => e.sunkT !== undefined || e.scored).map(e => e.bonus || 1); for (const q of P.pops) { const m = /^(\d+) X(\d+)$/.exec(q.s); if (m && !q.seen) { q.seen = 1; popsX.push([+m[1], +m[2]]); } } if (ks.length > 1) { total++; best = Math.max(best, ...ks); if (new Set(ks).size === ks.length) plain++; } } } } o.ice = { best, total, distinct: plain }; o.icePops = popsX; o.sledPts = P.PTS ? P.PTS.sled : null; }
+    // 灯: 変圧器で消えた灯は 1 基 400 点。そのあと撃っても 100 点が元
+    { P.loadLevel(2); P.reset(3); P.setLives(999); let x = null; for (let i = 0; i < 9000 && !x; i++) { idle(); x = find(e => e.kind === 'xfmr' && e.scr && e.scr[1] > 60); } const mine = P.enemies.filter(e => e.kind === 'lamp' && e.src === x && !e.dead); P.kill(x); let s0 = P.game.score; for (let i = 0; i < 180; i++) idle(); o.lamp = { n: mine.length, paid: mine.filter(e => e.paid).length, gain: (P.game.log.bonus || {}).lamp || 0 }; const l = mine.find(e => e.paid && !e.dead); if (l) { l.onT = undefined; s0 = P.game.score; P.kill(l); o.lampAfter = P.game.score - s0; } }
+    // 油井の炎で焼いた敵は 2 倍（68-from まで 1.5 倍）
+    { P.loadLevel(4); let ok = 0, n = 0; for (const s of [1, 2]) { P.reset(s); P.setLives(999); for (let i = 0; i < 8000; i++) { P.setInput(Math.sin(i / 40) > 0 ? 1 : -1, -0.2); P.step(1); for (const e of P.enemies) if (e.bonus && e.scored && !e.seenB) { e.seenB = 1; n++; if (e.bonus === 2) ok++; } } } P.clearInput(); o.well = { n, ok }; }
+    P.loadLevel(0); const run = () => { P.reset(9); for (let i = 0; i < 30; i++) { P.setInput(i % 2 ? 1 : -1, 0); P.step(60); } P.clearInput(); return P.rulesHash(); }; o.same = run() === run(); return o;
+  });
+  await b.close();
+  const SLED = r.sledPts; const C = [['転覆で残した砲の分が加点される（3 門 > 2 門 > 0）', r.one >= 450 * 3 && r.two >= 450 * 2 && r.one > r.two * 1.2 && r.all === 0], ['加点を切ると付かない', r.off === 0], ['氷の倍率の表示は「倍率をかける前の点 X 倍率」（ソリ 1 台の素点 × 速さの倍率 1〜4 のどれか）', r.icePops.length > 0 && r.icePops.every(([v, k]) => [1, 2, 3, 4].some(m => v === Math.round(SLED * m / 10) * 10))], ['1 回で沈めるほど倍率が上がる（2 両目から 2、3、4 倍）', r.ice.total > 5 && r.ice.best >= 3], ['消えた灯は 1 基 400 点', r.lamp.n > 0 && r.lamp.paid > 0 && r.lamp.gain === r.lamp.paid * 400], ['消えた灯を後で撃っても二重に入らない（元が 100 点）', r.lampAfter === undefined || r.lampAfter <= 400], ['油井の炎で焼いた敵は 2 倍', r.well.n > 0 && r.well.ok === r.well.n], ['同じ入力なら同じ結果', r.same], ['ページのエラーなし', !errors.length]];
+  for (const [n, ok] of C) console.log((ok ? 'PASS ' : 'FAIL ') + n); if (!C.every(c => c[1])) console.log(JSON.stringify(r), errors.slice(0, 3)); process.exit(C.every(c => c[1]) ? 0 : 1);
+})();

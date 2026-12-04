@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EMBER HAWK 効果音と曲の試聴</title>
+<style>
+  :root { color-scheme: dark; --bg: #101217; --panel: #1a1d24; --line: #2e323c; --text: #e6e8ea; --dim: #9a9ea8; --acc: #e0a040; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.6 system-ui, "Hiragino Sans", "Noto Sans JP", sans-serif; }
+  main { max-width: 920px; margin: 0 auto; padding: 24px 20px 48px; }
+  h1 { font-size: 20px; margin: 0 0 4px; }
+  h2 { font-size: 15px; margin: 28px 0 10px; color: var(--acc); }
+  p { margin: 0 0 10px; color: var(--dim); }
+  .bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 16px 0 8px; padding: 12px; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 8px; }
+  button { font: inherit; color: var(--text); background: #262a33; border: 1px solid var(--line); border-radius: 6px; padding: 8px 10px; text-align: left; cursor: pointer; }
+  button:hover { border-color: #4a505e; } button:active { background: #30353f; }
+  button[aria-pressed="true"] { border-color: var(--acc); }
+  button small { display: block; color: var(--dim); font-size: 12px; }
+  .meter { font-variant-numeric: tabular-nums; color: var(--dim); margin-left: auto; }
+  .meter b { color: var(--text); }
+  label { color: var(--dim); }
+</style>
+</head>
+<body>
+<main>
+  <h1>効果音の試聴</h1>
+  <p>ゲームと同じ素材と同じ同時発音の規則（8音、優先度、間引き）で鳴らします。最初は小さめの音量で聴いてください。</p>
+  <div class="bar">
+    <button id="era" type="button" aria-pressed="true">質感: 基板風（約7.75kHz・ADPCM）</button>
+    <label>音量 <input id="vol" type="range" min="0" max="1" step="0.05" value="0.6"></label>
+    <span class="meter">同時 <b id="nv">0</b> / 8　鳴った <b id="np">0</b>　間引き <b id="ng">0</b>　捨てた <b id="nd">0</b>　割り込み <b id="ns">0</b></span>
+  </div>
+  <h2>曲（区間ごとの段の並び）</h2>
+  <p>押した区間の段の並びに、次の小節の頭で切り替わります（ゲームと同じ鳴らし方）。「溜め → サビ」は山場の直前の1小節のフィルからサビに入ります。ボスの曲に移るときは、道中の曲を消してから頭から鳴らします。<span id="bgmState"></span></p>
+  <div class="grid" id="bgm"></div>
+  <h2>場面（並べて聴き比べる）</h2>
+  <div class="grid" id="scenes"></div>
+  <h2>1音ずつ</h2>
+  <div class="grid" id="sounds"></div>
+</main>
+<script src="sfx.js"></script>
+<script src="bgm.js"></script>
+<script>
+'use strict';
+const K = window.SFXKIT;
+const LABEL = {
+  explodeSmall: ['爆発・小', '戦闘機、破片の着地'], explodeMedium: ['爆発・中', '戦車、砲台、爆撃機の連鎖の1発'], explodeLarge: ['爆発・大', '爆撃機、ガンシップ、重戦車'],
+  dyingPop: ['中型機の連鎖爆発の1発', '爆撃機、ガンシップ、重戦車の撃破で連打'], shotHit: ['撃ち込み音', '自機の弾が敵に当たる（乾いた短い音）'],
+  bossPart: ['ボスの部位破壊', '大爆発＋金属のきしみ'], bossChain: ['ボスの連鎖の1発', '2.4秒のあいだ連打'], bossRumble: ['ボスの連鎖の轟き', '連鎖の全体を覆う'],
+  bossKill: ['ボスの撃破', '最後の1発と余韻'], chunkLand: ['塊の着地', '鈍い衝撃＋土'], splash: ['水しぶき', '水面への墜落'],
+  shot: ['自機のショット', '連射で鳴り続ける'], enemyFire: ['敵弾の発射', '大型と重戦車、ボス'], playerDown: ['自機の破壊', '弾でも体当たりでも1機失う'],
+  extend: ['エクステンド', '小太鼓と金管の号令。得点で1機増える'], warnBehind: ['後方からの敵の警告', '2回の警告音'],
+  warnNext: ['後方からの敵の警告（2機目以降）', '来る順に1回ずつ'],
+  heavyShot: ['大型高速弾の発射', '探照灯・高射砲・飛行船が自機を見つけたとき'],
+  bossAppear: ['ボスの出現', '長い警告音（サイレン4回）'],
+  titleHit: ['タイトルのロゴの着地', '重い一打'], start: ['スタート', 'タイトルでキーを押したときの決定音'],
+};
+let AC = null, master = null, out = null, era = true;
+const bufs = { era: {}, raw: {} };
+function ensure() {
+  if (AC) return;
+  AC = new (window.AudioContext || window.webkitAudioContext)();
+  out = AC.createGain(); out.gain.value = +document.getElementById('vol').value;
+  master = AC.createGain(); master.gain.value = K.MASTER;
+  const clip = AC.createWaveShaper(), cv = new Float32Array(1025);
+  for (let i = 0; i < cv.length; i++) { const x = i / 512 - 1; cv[i] = Math.abs(x) < 0.7 ? x : Math.sign(x) * (0.7 + 0.3 * Math.tanh((Math.abs(x) - 0.7) / 0.3)); }
+  clip.curve = cv; master.connect(clip).connect(out).connect(AC.destination);
+}
+function set(name) {
+  const m = era ? 'era' : 'raw';
+  if (!bufs[m][name]) { const p = K.PROG[name]; bufs[m][name] = []; for (let v = 0; v < p.vars; v++) { const x = K.bake(name, v, era), b = AC.createBuffer(1, x.length, K.SYN); b.copyToChannel(x, 0); bufs[m][name].push(b); } }
+  return bufs[m][name];
+}
+const mixer = new K.Mixer((name, o) => {
+  const src = AC.createBufferSource(), g = AC.createGain();
+  src.buffer = set(name)[K.pickVar(name, o)];
+  g.gain.value = K.PROG[name].gain * (o.vol === undefined ? 1 : o.vol);
+  src.connect(g).connect(master); src.start(); return src;
+}, n => { try { n.stop(); } catch (e) {} });
+const emit = (name, o) => { ensure(); AC.resume(); mixer.emit(name, AC.currentTime, o); };
+// a timeline of [seconds, name, opts]
+let timers = [];
+function play(list) { ensure(); AC.resume(); for (const id of timers) clearTimeout(id); timers = list.map(([t, n, o]) => setTimeout(() => emit(n, o), t * 1000)); }
+const SCENES = [
+  ['爆発の小・中・大・ボス撃破', '間を空けて順に', () => [[0, 'explodeSmall'], [0.8, 'explodeMedium'], [2.3, 'explodeLarge'], [4.8, 'bossKill']]],
+  ['爆撃機の撃破', '中爆発の連打 0.6秒 → 大爆発 → 塊の着地', () => { const L = []; for (let t = 0; t < 0.6; t += 0.045 + Math.random() * 0.035) L.push([t, 'dyingPop']); L.push([0.6, 'explodeLarge'], [1.6, 'chunkLand'], [1.9, 'chunkLand', { vol: 0.7 }]); return L; }],
+  ['ボス戦の山場', '部位破壊 → 撃破の流れ（轟き＋連鎖 2.4秒 → 最後の1発）', () => { const L = [[0, 'bossPart'], [2.0, 'bossRumble']]; for (let t = 2.0; t < 4.4; t += 0.05 + Math.random() * 0.05) L.push([t, 'bossChain']); L.push([4.4, 'bossKill']); return L; }],
+  ['山場の混雑', 'ショットの連射、爆発、敵弾の中で 2秒の時点で被弾', () => { const L = []; for (let t = 0; t < 4; t += 1 / 18) L.push([t, 'shot']); for (let t = 0; t < 4; t += 0.15 + Math.random() * 0.3) L.push([t, Math.random() < 0.7 ? 'explodeSmall' : 'explodeMedium']); for (let t = 0.3; t < 4; t += 0.6) L.push([t, 'enemyFire']); L.push([1.0, 'warnBehind'], [2.0, 'playerDown'], [3.3, 'explodeLarge']); return L; }],
+  ['撃ち込み', 'ショットの連射で中型機に当て続ける 3秒', () => { const L = []; for (let t = 0; t < 3; t += 1 / 18) L.push([t, 'shot'], [t + 0.03, 'shotHit']); return L; }],
+  ['ショットの連射だけ', '4秒（18発/秒、80ms で間引き）', () => { const L = []; for (let t = 0; t < 4; t += 1 / 18) L.push([t, 'shot']); return L; }],
+];
+// 曲: ゲームと同じ Player を、選んだ区間の段の並びで動かす
+const BK = window.BGMKIT;
+let player = null, want = { song: null, chain: [] };
+const BGM_LIST = [
+  ...[['stage', '1面'], ['jungle', '密林の河川'], ['city', '夜の工業都市'], ['snow', '凍土'], ['desert', '砂漠の採掘基地'], ['harbour', '港と艦隊'], ['fleet', '空中艦隊']].flatMap(([song, t]) => [...Object.entries(BK.STAGE_CHAINS).map(([n, c]) => [t + ' ' + n, '道中', () => ({ song, chain: c, sec: n })]),
+    [t + ' 溜め → サビ', '山場の直前のフィルからサビへ', () => ({ song, chain: ['fill', '|', 'C'], sec: '溜め' })]]),
+  ...[1, 2, 3].map(k => ['最終ボス 第' + k + '段階', 'ボス', () => ({ song: 'final', chain: BK.BOSS_CHAINS[k], sec: 'ボス' + k })]),
+  ...[1, 2, 3].map(k => ['ボス 第' + k + '段階', 'ボス', () => ({ song: 'boss', chain: BK.BOSS_CHAINS[k], sec: 'ボス' + k })]),
+  ['止める', '', () => ({ song: null, chain: [] })],
+];
+const bg = document.getElementById('bgm');
+for (const [t, d, f] of BGM_LIST) { const b = document.createElement('button'); b.type = 'button'; b.innerHTML = `${t}<small>${d}${d ? ' ・ ' : ''}${f().chain.filter(x => x !== '|').join(' → ') || '—'}</small>`;
+  b.onclick = () => { ensure(); AC.resume(); if (!player) { player = new BK.Player(AC, master); player.setMute(false, AC.currentTime); } player.bake(era ? 'era' : 'raw'); want = f(); player.force(); }; bg.appendChild(b); }
+setInterval(() => {
+  if (!player) return;
+  player.bake(era ? 'era' : 'raw');
+  player.update(AC.currentTime, want, era ? 'era' : 'raw', 0);
+  const ready = Object.keys(player.data[era ? 'era' : 'raw']).length, all = Object.keys(BK.SONGS).length, now = AC.currentTime;
+  const cur = player.q.find(it => it.start <= now && it.end > now);
+  document.getElementById('bgmState').textContent = ready < all ? `（焼いています ${ready}/${all}）` : cur ? `（${{ boss: 'ボスの曲', stage: '1面の曲', jungle: '密林の河川の曲', city: '夜の工業都市の曲', fleet: '空中艦隊の曲', final: '最終ボスの曲', harbour: '港と艦隊の曲', desert: '砂漠の採掘基地の曲', snow: '凍土の曲' }[player.song]}: いま ${cur.seg}）` : '';
+}, 50);
+const sc = document.getElementById('scenes');
+for (const [t, d, f] of SCENES) { const b = document.createElement('button'); b.type = 'button'; b.innerHTML = `${t}<small>${d}</small>`; b.onclick = () => play(f()); sc.appendChild(b); }
+const so = document.getElementById('sounds');
+for (const n of K.names()) { const [t, d] = LABEL[n] || [n, '']; const p = K.PROG[n]; const b = document.createElement('button'); b.type = 'button';
+  b.innerHTML = `${t}<small>${d} ・ ${n} ・ 優先度${p.prio} ・ ${p.len}秒</small>`; b.onclick = () => emit(n, { level: 0 }); so.appendChild(b); }
+document.getElementById('era').onclick = e => { era = !era; e.currentTarget.setAttribute('aria-pressed', String(era)); e.currentTarget.textContent = era ? '質感: 基板風（約7.75kHz・ADPCM）' : '質感: 素のまま（31kHz）'; mixer.reset(); };
+document.getElementById('vol').oninput = e => { if (out) out.gain.value = +e.target.value; };
+setInterval(() => {
+  const S = mixer.stats, now = AC ? AC.currentTime : 0;
+  document.getElementById('nv').textContent = mixer.voices.filter(v => v.end > now).length;
+  for (const [id, k] of [['np', 'played'], ['ng', 'gated'], ['nd', 'dropped'], ['ns', 'stolen']]) document.getElementById(id).textContent = S[k];
+}, 100);
+</script>
+</body>
+</html>

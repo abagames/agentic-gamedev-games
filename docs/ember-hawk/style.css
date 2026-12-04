@@ -1,0 +1,32 @@
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none!important}
+/* Layout: 縦長のゲーム画面だけを中央に置く */
+:root{
+  color-scheme: dark;
+  --bg:#08090d; --fg:#dfe2ea; --fire:#ffa21e; --steel:#8496b4;
+  --font-dot:ui-monospace, "Osaka-Mono", monospace;
+  --font-body:system-ui, -apple-system, "Hiragino Sans", "Noto Sans JP", "Yu Gothic UI", sans-serif;
+}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.6 var(--font-body)}
+.wrap{min-height:100%;display:flex;justify-content:center;align-items:center;
+  padding:max(8px,env(safe-area-inset-top,0px)) max(8px,env(safe-area-inset-right,0px)) max(8px,env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-left,0px))}
+/* 幅はゲーム画面に合わせる（注意書きで広がらない） */
+.col{flex:0 0 auto;width:min-content;display:flex;flex-direction:column;gap:6px}
+.stage{position:relative;line-height:0}
+canvas{display:block;image-rendering:pixelated;image-rendering:crisp-edges;background:#000;touch-action:none;cursor:grab}
+canvas:active{cursor:grabbing}
+#hudcv{position:absolute;left:0;top:0;pointer-events:none;background:transparent;cursor:auto}
+.err{padding:24px;font-size:14px;color:var(--fire);max-width:240px;line-height:1.6}
+.prog{position:relative;height:14px;cursor:pointer;touch-action:none;outline:none}
+.prog .track{position:absolute;left:0;right:0;top:6px;height:3px;background:rgba(255,255,255,.10);transition:height .1s,top .1s}
+.prog:hover .track,.prog:focus-visible .track{top:4px;height:6px}
+.prog:focus-visible .track{box-shadow:0 0 0 1px var(--fire)}
+.prog .sec{position:absolute;top:0;bottom:0;border-left:1px solid rgba(11,12,16,.9)}
+.prog .sec.peak{background:rgba(242,104,26,.35)}
+.prog .sec.rest{background:rgba(132,150,180,.18)}
+.prog i{position:absolute;left:0;top:0;bottom:0;width:0;background:var(--steel);opacity:.85;pointer-events:none}
+.prog .mark{position:absolute;top:-3px;bottom:-3px;width:2px;margin-left:-1px;background:var(--fg)}
+.prog .tip{position:absolute;top:16px;transform:translateX(-50%);white-space:nowrap;font:12px/1 var(--font-dot);color:var(--fg);background:rgba(11,12,16,.85);padding:3px 5px;pointer-events:none}
+.review-note{margin:0;padding:8px 10px;border:1px solid var(--fire);color:var(--fg);font-size:12px;line-height:1.6}
+.review-note kbd{font:12px var(--font-dot);color:var(--fire)}

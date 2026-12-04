@@ -1,0 +1,163 @@
+[
+{
+"zip": "playtests/43-side2/s1/ember-hawk-43-side2-20261130-1221.zip",
+"snap": "snapshots/ember-hawk/43-side2",
+"run": 1,
+"boss": 1,
+"kind": "fortress"
+},
+{
+"zip": "playtests/55-diff/s1/ember-hawk-55-diff-20261202-0414.zip",
+"snap": "snapshots/ember-hawk/55-diff",
+"run": 1,
+"boss": 1,
+"kind": "fortress"
+},
+{
+"zip": "playtests/56-ships2/s1/ember-hawk-56-ships2-20261202-0556.zip",
+"snap": "snapshots/ember-hawk/56-ships2",
+"run": 1,
+"boss": 1,
+"kind": "fortress"
+},
+{
+"zip": "playtests/14-jungle3/s1/ember-hawk-14-jungle3-20261129-1042.zip",
+"snap": "snapshots/ember-hawk/14-jungle3",
+"run": 2,
+"boss": 1,
+"kind": "gunboat"
+},
+{
+"zip": "playtests/17-vfx2/s1/ember-hawk-17-vfx2-20261129-2240.zip",
+"snap": "snapshots/ember-hawk/17-vfx2",
+"run": 2,
+"boss": 1,
+"kind": "gunboat"
+},
+{
+"zip": "playtests/52-ships/s1/ember-hawk-52-ships-20261201-2356.zip",
+"snap": "snapshots/ember-hawk/52-ships",
+"run": 2,
+"boss": 1,
+"kind": "gunboat"
+},
+{
+"zip": "playtests/18-city/s1/ember-hawk-18-city-20261130-0009.zip",
+"snap": "snapshots/ember-hawk/18-city",
+"run": 1,
+"boss": 1,
+"kind": "train"
+},
+{
+"zip": "playtests/23-city2/s1/ember-hawk-23-city2-20261130-0127.zip",
+"snap": "snapshots/ember-hawk/23-city2",
+"run": 2,
+"boss": 1,
+"kind": "train"
+},
+{
+"zip": "playtests/53-segs/s1/ember-hawk-53-segs-20261202-0032.zip",
+"snap": "snapshots/ember-hawk/53-segs",
+"run": 1,
+"boss": 1,
+"kind": "train"
+},
+{
+"zip": "playtests/29-flash/s1/ember-hawk-29-flash-20261130-0632.zip",
+"snap": "snapshots/ember-hawk/29-flash",
+"run": 2,
+"boss": 1,
+"kind": "walker"
+},
+{
+"zip": "playtests/30-crack/s1/ember-hawk-30-crack-20261130-0652.zip",
+"snap": "snapshots/ember-hawk/30-crack",
+"run": 1,
+"boss": 1,
+"kind": "walker"
+},
+{
+"zip": "playtests/56-ships2/s1/ember-hawk-56-ships2-20261202-0556.zip",
+"snap": "snapshots/ember-hawk/56-ships2",
+"run": 1,
+"boss": 2,
+"kind": "walker"
+},
+{
+"zip": "playtests/58-rev/s1/ember-hawk-58-rev-20261202-0840.zip",
+"snap": "snapshots/ember-hawk/58-rev",
+"run": 1,
+"boss": 2,
+"kind": "walker"
+},
+{
+"zip": "playtests/35-glider/s1/ember-hawk-35-glider-20261130-0845.zip",
+"snap": "snapshots/ember-hawk/35-glider",
+"run": 1,
+"boss": 1,
+"kind": "drill"
+},
+{
+"zip": "playtests/37-raider/s1/ember-hawk-37-raider-20261130-0901.zip",
+"snap": "snapshots/ember-hawk/37-raider",
+"run": 1,
+"boss": 1,
+"kind": "drill"
+},
+{
+"zip": "playtests/39-harbour2/s1/ember-hawk-39-harbour2-20261130-1031.zip",
+"snap": "snapshots/ember-hawk/39-harbour2",
+"run": 4,
+"boss": 1,
+"kind": "battleship"
+},
+{
+"zip": "playtests/40-harbour3/s1/ember-hawk-40-harbour3-20261130-1056.zip",
+"snap": "snapshots/ember-hawk/40-harbour3",
+"run": 2,
+"boss": 1,
+"kind": "battleship"
+},
+{
+"zip": "playtests/61-truef/s1/ember-hawk-61-truef-20261202-1035.zip",
+"snap": "snapshots/ember-hawk/61-truef",
+"run": 3,
+"boss": 1,
+"kind": "truef"
+},
+{
+"zip": "playtests/62-phases/s1/ember-hawk-62-phases-20261202-1103.zip",
+"snap": "snapshots/ember-hawk/62-phases",
+"run": 1,
+"boss": 1,
+"kind": "truef"
+},
+{
+"zip": "playtests/63-final/s1/ember-hawk-63-final-20261202-1119.zip",
+"snap": "snapshots/ember-hawk/63-final",
+"run": 1,
+"boss": 1,
+"kind": "truef"
+},
+{
+"zip": "playtests/64-earnest/s1/ember-hawk-64-earnest-20261202-1234.zip",
+"snap": "snapshots/ember-hawk/64-earnest",
+"run": 1,
+"boss": 1,
+"kind": "truef"
+},
+{
+"zip": "playtests/64-earnest/s1/ember-hawk-64-earnest-20261202-1234.zip",
+"snap": "snapshots/ember-hawk/64-earnest",
+"run": 2,
+"boss": 1,
+"kind": "truef"
+},
+{
+"zip": "playtests/61-truef/s1/ember-hawk-61-truef-20261202-1035.zip",
+"snap": "snapshots/ember-hawk/61-truef",
+"run": 1,
+"boss": 1,
+"kind": "truef"
+}
+]

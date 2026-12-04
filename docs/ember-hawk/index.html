@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>EMBER HAWK</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="wrap">
+  <div class="col">
+    <div class="stage" id="stage">
+      <canvas id="cv" width="240" height="320" aria-label="縦スクロールシューティングの試作画面"></canvas>
+      <canvas id="hudcv" width="240" height="320" aria-hidden="true"></canvas>
+    </div>
+    <div class="prog" id="prog" hidden role="slider" tabindex="0" aria-label="面の中の位置（クリックかドラッグでその時刻へ飛ぶ）" aria-valuemin="0" aria-valuemax="180" aria-valuenow="0">
+      <div class="track" id="progTrack"><i id="hProg"></i></div>
+      <div class="tip" id="progTip" hidden></div>
+    </div>
+    <p class="review-note" id="reviewNote" hidden>レビュー記録中。プレイの合間に <kbd>N</kbd> を押すと、この版で遊んだ全プレイの記録（zip）をダウンロードします。始める前の自動操縦（DEMO）は記録されません。</p>
+  </div>
+</div>
+<script>/[?&]review=1(&|$)/.test(location.search) && document.write('<script src="review/review.js"><\/script>')</script>
+<script src="sfx.js"></script>
+<script src="bgm.js"></script>
+<script src="levels.js"></script>
+<script src="main.js"></script>
+</body>
+</html>

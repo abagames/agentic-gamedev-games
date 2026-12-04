@@ -27,6 +27,8 @@ The source code for each game in this repository lives under [`docs/`](./docs/).
 
 <a href="https://abagames.github.io/agentic-gamedev-games/overturn/"><img src="./docs/overturn/screenshot.gif" width="25%" loading="lazy" alt="OVERTURN gameplay"></a><a href="https://abagames.github.io/agentic-gamedev-games/parallaxia/"><img src="./docs/parallaxia/screenshot.gif" width="25%" loading="lazy" alt="PARALLAXIA gameplay"></a><a href="https://abagames.github.io/agentic-gamedev-games/pileup/"><img src="./docs/pileup/screenshot.gif" width="25%" loading="lazy" alt="PILEUP gameplay"></a><a href="https://abagames.github.io/agentic-gamedev-games/swath/"><img src="./docs/swath/screenshot.gif" width="25%" loading="lazy" alt="SWATH gameplay"></a>
 
+<a href="https://abagames.github.io/agentic-gamedev-games/ember-hawk/"><img src="./docs/ember-hawk/screenshot.gif" width="25%" loading="lazy" alt="EMBER HAWK gameplay"></a>
+
 ## More games made with Agentic Gamedev Skills
 
 The source for these games lives in [crisp-game-lib-12-games](https://github.com/abagames/crisp-game-lib-12-games).
