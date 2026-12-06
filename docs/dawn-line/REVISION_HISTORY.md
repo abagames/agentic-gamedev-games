@@ -1068,3 +1068,16 @@ Answers the user's v2 feedback:
   - the `b37-regen` replays.
 - **Checked in a browser:** `shoot.js`, the pause test, and the mobile touch test, with no errors.
 - **Not checked:** the other Playwright tools (`framing.js` timed out in the sandbox before printing, `soak.js`), and a full play-through after the cleanup.
+
+## Touch course select
+
+- **Finding (author):** on a phone, the ◀ ▶ beside the course name sit at about 30% and 70% of the width, inside the middle half, where a tap started the run. Only the outer quarters changed course, and nothing on screen said so.
+- **Change:**
+  - A tap in the course band (from SELECT COURSE to the best score) changes course: the left half goes back and the right half goes on. The band never starts a run.
+  - The outer quarters still change course, and a tap anywhere else starts.
+- **Rules:** unchanged.
+- **Checked:** in a headless phone emulation.
+  - ▶ and ◀ change course and do not start.
+  - A tap on the places line left of centre goes back.
+  - The right edge above the band goes on.
+  - TAP TO START starts.

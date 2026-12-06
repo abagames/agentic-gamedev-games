@@ -1285,7 +1285,9 @@ const onTouch = (e) => {
     const p = hudPt(e.changedTouches[0]);
     if (uPause) { if (p.y > T_COURSES.y - 0.06) quitRun(); else setPause(false); return; }
     if ((mode === 'run' || mode === 'countdown') && inPause(p)) { setPause(true); touch.id = null; touch.steer = 0; touch.brake = false; return; }
-    if (mode === 'title') { if (p.x < 0.25 || p.x > 0.75) setCourse(course + (p.x < 0.25 ? -1 : 1)); else startRun(); return; }
+    // title: the course band (SELECT COURSE to the best score) and the outer quarters change course, left half
+    // back and right half on; anywhere else starts. The band never starts, so a tap on ◀ ▶ cannot begin a run
+    if (mode === 'title') { const band = p.y > 0.66 && p.y < 0.87; if (band || p.x < 0.25 || p.x > 0.75) setCourse(course + (p.x < 0.5 ? -1 : 1)); else startRun(); return; }
     if (mode === 'dead') { if (endT > endKey()) { if (p.y > T_COURSES.y - 0.06) { mode = 'title'; newState(0); } else startRun(); } return; }
   }
   let brake = false, steerT = null;
