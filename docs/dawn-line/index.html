@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DAWN LINE</title>
+<style>
+  html,body{margin:0;height:100%;background:#05060a;overflow:hidden}
+  body{display:grid;place-items:center}
+  #box{position:relative}
+  #box canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+  #rotate{display:none;position:fixed;inset:0;z-index:2;place-items:center;background:#05060a;color:#cfd8e3;font:700 18px ui-monospace,Menlo,Consolas,monospace;letter-spacing:.1em;text-align:center}
+</style>
+</head>
+<body>
+<div id="rotate">TURN YOUR PHONE<br>SIDEWAYS</div>
+<div id="box"><canvas id="gl"></canvas><canvas id="hud" width="960" height="540"></canvas></div>
+<script>
+  // three.js: pinned CDN build when hosted, the vendored copy when testing locally
+  {
+    const local = location.protocol === 'file:' || /^(127\.0\.0\.1|localhost)$/.test(location.hostname);
+    const im = document.createElement('script'); im.type = 'importmap';
+    im.textContent = JSON.stringify({ imports: { three: local ? './vendor/three.module.min.js' : 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js' } });
+    document.currentScript.after(im);
+  }
+</script>
+<script src="sim.js"></script>
+<script type="module" src="game.js"></script>
+</body>
+</html>

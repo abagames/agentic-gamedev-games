@@ -67,3 +67,8 @@ docs/swath/evidence/
 # its ladder report is kept (the README cites it); anything else written beside it is scratch
 docs/swath/reports/*
 !docs/swath/reports/ladder.json
+
+# DAWN LINE generated output (developed in place under docs/dawn-line on the dawn-line branch)
+docs/dawn-line/shots/
+docs/dawn-line/node_modules/
+docs/dawn-line/npmcache/
