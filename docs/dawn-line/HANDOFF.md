@@ -82,4 +82,4 @@ The author's points are marked **(author)**. Work goes roughly top to bottom; wi
 - **Checked:**
   - the rules are identical to the build before the cleanup: geometry on 72 tracks, bot runs from zone 0 and from zone 65, and the `b37-regen` replays;
   - `shoot.js` and the desktop and mobile play tests.
-- **Left for release:** the root `README.md` entry and the push, done only when asked. The branch was squashed onto main.
+- **Released:** the branch was squashed onto main and pushed (GitHub Pages), and the game is listed in the root `README.md` with `screenshot.gif`.
