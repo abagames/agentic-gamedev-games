@@ -2,10 +2,12 @@
 // Checks that a game slice carries the records AGENTS.md asks for before a completion
 // report is written. It checks that things exist, not that the game is good.
 //
-//   node tools/check-done.mjs <game-dir> [--stage slice|finished] [--snapshots dir]
+//   node tools/check-done.mjs <game-dir> [--stage slice|finished] [--track arcade|feature] [--snapshots dir]
 //
 // --stage slice (default): the first playable version, before the user decides to finish it.
 // --stage finished: after the refinement loop; also needs the revision log.
+// --track feature: also needs DESIGN.md and CRITIQUE.md, and when finished HANDOFF.md and
+// CONTENT_AUTHORING.md (AGENTS.md, "Tracks").
 //
 // MISSING items fail the check. ABSENT items are optional evidence: say in the README why
 // each is absent, or produce it.
@@ -21,8 +23,9 @@ import { engineMathInRules, kitStatus } from "./lib/review-kit.mjs";
 const args = parseArgs(process.argv.slice(2));
 const gameDir = args._[0];
 const stage = args.stage || "slice";
-if (!gameDir || !["slice", "finished"].includes(stage)) {
-  console.error("usage: check-done.mjs <game-dir> [--stage slice|finished] [--snapshots dir]");
+const track = args.track || "arcade";
+if (!gameDir || !["slice", "finished"].includes(stage) || !["arcade", "feature"].includes(track)) {
+  console.error("usage: check-done.mjs <game-dir> [--stage slice|finished] [--track arcade|feature] [--snapshots dir]");
   process.exit(2);
 }
 const dir = path.resolve(gameDir);
@@ -47,6 +50,17 @@ need(readme !== null && readme.trim().length > 0, "README.md");
 // The revision log belongs to finishing; a slice has no revisions yet.
 const history = read("REVISION_HISTORY.md");
 if (stage === "finished") need(history !== null && history.trim().length > 0, "REVISION_HISTORY.md");
+
+// The feature track's documents (templates/feature/).
+const filled = (f) => { const t = read(f); return t !== null && t.trim().length > 0; };
+if (track === "feature") {
+  need(filled("DESIGN.md"), "DESIGN.md (templates/feature/DESIGN.md)");
+  need(filled("CRITIQUE.md"), "CRITIQUE.md with at least one critique round (AGENTS.md, \"Self-critique\")");
+  if (stage === "finished") {
+    need(filled("HANDOFF.md"), "HANDOFF.md (templates/feature/HANDOFF.md)");
+    need(filled("CONTENT_AUTHORING.md"), "CONTENT_AUTHORING.md (templates/feature/CONTENT_AUTHORING.md)");
+  }
+}
 
 const snaps = existsSync(snapshots) ? readdirSync(snapshots).filter((n) => /^\d+-/.test(n)) : [];
 need(snaps.length > 0, `a snapshot of the first playable build under ${path.relative(repo, snapshots)}`);
@@ -83,7 +97,7 @@ if (latest) {
   }
 }
 
-console.log(`checked ${slug} as ${stage}: ${ok.length} present`);
+console.log(`checked ${slug} as ${stage}${track === "feature" ? " (feature track)" : ""}: ${ok.length} present`);
 const kit = kitStatus(dir);
 console.log(`REVIEW  working copy: kit ${kit.present ? `PRESENT at level ${kit.level || "(not declared)"}${kit.current ? "" : "; the copy differs from tools/review/review.js"}` : "ABSENT"}`);
 if (handed) console.log(`REVIEW  newest snapshot: ${handed}`);
@@ -96,5 +110,9 @@ if (stage === "finished") {
   console.log("REMIND  REVISION_HISTORY states the intent, what was not adopted, what was never measured, and whether difficulty is calibrated (and on which build)");
 } else {
   console.log("REMIND  the completion report lists the structural weaknesses that remain, and does not rate how promising the slice is");
+}
+if (track === "feature") {
+  console.log("REMIND  DESIGN.md gives the pillar, both cores with the sensation's target figures, the content plan and the taste check; the report gives the figures against those targets");
+  console.log("REMIND  CRITIQUE.md records a decision on every finding of every round, and the questions left for the author");
 }
 process.exit(missing.length ? 1 : 0);

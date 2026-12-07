@@ -1,0 +1,77 @@
+kind,core,pleasure,study,verify
+play,build construction between waves,assembling a combination from limited offers and finding a synergy that changes how the next wave goes,arena roguelites with a shop between waves; auto-battler shops,numbers
+play,speed driven by a clock,keeping control as the same course grows faster every stretch; only steering and braking,zone or endurance modes of anti-gravity racers,motion
+play,score multiplier fed by risky pickups,deciding how far into danger to go for something that fades,twin-stick arena shooters with multipliers; Geometry Wars,numbers
+play,drift that is entered and held through corners,committing to a slide early and adjusting it to come out clean and faster,kart racers; drift racers,motion
+play,lock-on and release,sweeping a cursor over many targets and releasing at the moment that takes the most,rail shooters with multi-target lock-on; Rez; homing salvos in Project Sylpheed; PARSEC47 lock mode,numbers
+play,grazing and cancelling dense fire,staying close to danger on purpose because closeness pays,bullet-hell shooters with graze or cancel systems; Progear,motion
+play,falling while shooting downward,shots that also keep you aloft; descending through a shaft by choosing what to shoot,vertical descent action games,motion
+play,momentum on slopes,timing presses to dive on downslopes and release on upslopes to carry speed,slope-sliding momentum games,motion
+play,territory cut from a field,claiming area by drawing lines while exposed,area-capture arcade games,numbers
+play,swinging on a grapple,choosing anchor points so the arc carries you where you need to go,grapple swing platformers,motion
+play,counter timed against attacks,waiting for the attack and answering it at the right moment for a large return,parry-centred action games,motion
+play,fares against a clock in a city,choosing which passenger to take and which route through traffic,open-city taxi and delivery arcade games,numbers
+play,carving through destructible terrain,deciding where to dig to open routes and drop what is above,digging and terrain-destruction games; Dig Dug (a dropped rock as a reversal and the risk of being crushed),numbers
+play,lane-changing runner,reading a stream of obstacles ahead and choosing lanes at speed,endless runners with lanes,motion
+play,herding a flock,moving a group you only influence indirectly through gaps and past threats,herding and flocking games,motion
+play,tower and maze placement,shaping the path enemies take with what you place,maze-building tower defence,numbers
+play,boarding and stealing vehicles,leaving one machine for another mid-action to change what you can do,vehicle-hopping action games; Herzog-like battlefields where you board allied units,numbers
+play,rhythm-locked actions,acting on the beat so timing and musical structure are the same thing,rhythm action games; Soundodger+,audio
+play,stealth through light and sight,moving through gaps in what others can see,top-down stealth games,numbers
+play,pinball without flippers or with one control,steering a ball's energy through a machine of targets,pinball and ball-control games,motion
+play,growth by absorbing,becoming large enough to take what was a threat a minute ago,rolling-up and eat-to-grow games; Katamari Damacy,numbers
+play,ground and air targets with two weapons,splitting attention between what is above and what is below,vertical shooters with air and ground weapons; Xevious,numbers
+play,cutting back through aimed fire,drawing aimed fire to one side of the screen and slipping back through the gap it leaves,danmaku shooters; the cut-back in DoDonPachi,motion
+play,absorbing fire of your own colour,switching polarity so that danger of one colour becomes power while the other colour kills,polarity shooters; Ikaruga,numbers
+play,killing in sets of the same kind,ordering kills so that three of a kind fall in a row; a system hard at first and addictive once understood,Ikaruga chains,numbers
+play,charting a world your choices generate,choosing which reports to believe and finding the map that choice produced,THE ATLAS,hours
+play,hunting by radar in an open field,reading a radar to choose which distant target to go for while scrolling in every direction,New Rally-X; Bosconian,numbers
+play,choosing a power-up from a gauge,each capsule moves a cursor along a fixed bar of upgrades; taking the lit one now or collecting more to reach a later one,Gradius power meter,numbers
+play,capturing enemies to fight beside you,taking an enemy alive so that it adds to your fire; fast enemies under a fair balance,Gaplus; Galaga capture; Titanion,numbers
+play,a firing point placed away from yourself,putting down a satellite elsewhere so that where you stand and where you shoot from are split,Galaga Legions satellites,numbers
+play,a field that regrows as you clear it,clearing one half so the other half is rebuilt while the pace keeps rising,Pac-Man Championship Edition,numbers
+play,slowing time at a price,entering a slow state that pays more and returns a harsher world when it ends,Espgaluda awakening,motion
+play,destruction without a gun,having no weapon and killing only by passing through gates whose blasts you aim with your position,Geometry Wars 2 Pacifism,numbers
+play,wreckage that sticks to you,destroyed enemies attach to your craft as armour and guns and score and also make you a larger target,TUMIKI Fighters,numbers
+play,time refilled by kills at rising speed,a clock that only kills refill while the course keeps accelerating,Torus Trooper; tube shooters,numbers
+play,a network against a rival on one map,extending lines toward the cities that matter before a rival company reaches them,Railroad Tycoon; Transport Tycoon,hours
+play,a network under growing demand,redrawing a few lines as stations multiply until something overflows,Mini Metro; A-Train,numbers
+play,fighting inside a battle of autonomous squads,choosing which base to take next while computer-led squads and units fight over the same map around you,Herzog; Bladestorm: The Hundred Years' War,hours
+play,an omnidirectional dogfight with inertia,turning and thrusting a craft that keeps its momentum with enemies on every side,Time Pilot; LUFTRAUSERS,motion
+play,danger rising with the clock against stacking items,difficulty that grows with time raced by items that stack without limit,Risk of Rain,numbers
+play,boss fights with generated attacks,reading patterns made fresh each time instead of memorising them,rRootage; BulletML shooters,numbers
+play,catching and striking on a simple screen,two positions or two hammers against arrivals that come faster; bouncing falling people across to safety or striking moles before they reach the garden,Game & Watch (Fire; Vermin),numbers
+play,a loadout carried between stages,choosing weapons to fit and carrying the choice forward,Rengoku 2-like loadout action,numbers
+play,killing at close range pays more,closing in on an enemy before destroying it because the points or the multiplier grow with closeness,Ketsui (chips worth more the closer the kill; cashed in with the lock-on shot); shooters with proximity scoring,numbers
+play,knocking bodies off the field with physics,pushing physically simulated enemies over the edge instead of shooting them down,Mu-cade; ring-out and sumo games,motion
+play,pickups worth more at speed,collecting while moving fast because the value of each pickup scales with your speed,A7Xpg,numbers
+play,taking an enemy apart before finishing it,breaking a large enemy's turrets first so that destroying its hull pays a higher multiplier,Gunroar; shooters with destructible parts,numbers
+play,a classic reduced to one dimension,a familiar game folded onto a single line so that every move is a choice between two directions,PAKU PAKU; one-dimensional arcade games,numbers
+play,one button whose meaning is a choice,a single input that decides between two outcomes (turn or not; jump on or let pass) depending on the moment,the author's one-button games; one-button arcade games,numbers
+play,a rapid run of microgames,a new tiny rule every few seconds that must be read and played at once,WarioWare,numbers
+play,a body you only half control,steering a floppy physical body whose limbs and weight do half the work,Soccer Physics; ragdoll sports games,motion
+play,trading voyages between ports,choosing cargo and routes across a sea that is mapped as you sail,Uncharted Waters; trading and exploration games,hours
+sensation,mass destruction of swarms,hundreds of enemies a second torn apart by something you built,survivor-like and swarm arena shooters,numbers
+sensation,destruction of the world itself,buildings and ground broken and scorched where your fire lands and staying broken,shooters known for terrain and building destruction effects,frames
+sensation,a journey,long views where places seen far ahead are places you reach later; the scenery changing as you travel,long-distance arcade racers and journey games,frames
+sensation,speed that keeps rising,the world streaming past faster than you thought you could handle,high-speed futuristic racers,motion
+sensation,power visibly inflating,the same enemy that took ten shots now vanishing in one; numbers growing wave by wave,incremental and roguelite power curves; Risk of Rain,numbers
+sensation,chain reactions across the screen,one act setting off a cascade that keeps going,chain-reaction puzzle and arcade games,numbers
+sensation,flight and altitude,diving from clouds to the ground and climbing again,flight arcade games,motion
+sensation,night falling or day breaking over a run,the light and sky changing as the run goes on,games with a day-night cycle across a run,frames
+sensation,a world synchronised to music,every hit and spawn falling on the beat so play sounds like a track,music-synchronised shooters; Rez (effects quantised to the music so play feels like an instrument),audio
+sensation,descent into the deep,going lower and darker with the pressure of what is above,descent and abyss games,frames
+sensation,scale of an army,a crowd of your own units moving and fighting as one mass,crowd-battle and army games,frames
+sensation,restoring a place,lights coming back on and a dead place coming alive because of you,restoration and repair games,frames
+sensation,weight and impact of heavy machines,slow massive movement and hits that shake the ground,mech and heavy-vehicle games,motion
+sensation,calm glide,quiet open space crossed in long smooth arcs,gliding and exploration games,motion
+sensation,near misses at high density,threading gaps in a screen full of danger,bullet-hell shooters,motion
+sensation,a living ecosystem,creatures behaving on their own around you and reacting to what you do,simulation and creature games,hours
+sensation,a war that goes on around you,allied and enemy forces fighting on their own while you fight inside the battle and the front moves without you,Falcon 4.0 dynamic campaign; Red Storm Rising; M1 Tank Platoon; Gunship; Herzog; Bladestorm: The Hundred Years' War,hours
+sensation,mass against mass,your salvo of homing missiles meeting a swarm of enemy craft while capital ships trade fire around you,Project Sylpheed; Shining Force Neo,motion
+sensation,a world that runs by itself,trains and ships and towns going about their business whether you watch or not,Transport Tycoon; A-Train; Viva Pinata gardens,hours
+sensation,an army and its barrage pressing in,a ground army of tanks and their fire rolling toward you,DoDonPachi's tank stage,frames
+sensation,rushing into the screen,ground and objects streaming toward you in a forward 3D dash,Space Harrier; Torus Trooper,motion
+sensation,the uncharted coast filling in,a blank map becoming coastline as you sail,THE ATLAS; Uncharted Waters,frames
+sensation,a whole formation falling,an entire formation going down in one chain,Galaga Legions; Gaplus,numbers
+sensation,bodies tumbling under physics,enemies and objects knocked about and piling up with weight and momentum,Mu-cade; physics toys,motion

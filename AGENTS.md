@@ -14,6 +14,38 @@ Produce the smallest coherent game slice that feels intentional, readable, respo
 
 Prefer depth from interactions over feature quantity.
 
+## Tracks
+
+There are two tracks. Everything in this file applies to both unless a paragraph names one.
+
+- **Arcade track** (the default): a compact game with a small control vocabulary, whose depth comes from one interaction. Concepts start from drawn tags or the user's brief.
+- **Feature track**: a larger game built on two proven genre pleasures, one that asks for a decision (a play core) and one that the player feels while doing it (a sensation core), with authored content such as levels, courses or waves, in whatever rendering the sensation needs, including 3D. SWATH, EMBER HAWK and DAWN LINE under `docs/` show what this track aims at; read their `README.md`, `DESIGN.md` or design documents, and `REVISION_HISTORY.md` before the first feature-track concept of a session.
+
+Use the feature track when the user asks for it, when the brief combines existing genres or games ("A's mechanic with B's feel"), or when it names a scale the arcade track cannot hold (several levels or courses, a long journey, a build that grows over a run, a 3D world). Otherwise use the arcade track.
+
+Both tracks read `TASTE.md`: decisions of taste the author made on earlier games. Meet them unless the brief says otherwise, and add to the file when the author decides something new ("Keeping this file" in `TASTE.md`).
+
+### Scale and verification (feature track)
+
+What limits a feature-track game is not the amount of code. It is how many judgments the person can make by playing, and how much it costs the agent to verify each change. SWATH, EMBER HAWK and DAWN LINE stay inside these bounds; keep a new game inside them unless the brief asks otherwise:
+
+- a run of at most about 30 minutes, played through in one sitting, single player, on one deterministic simulation;
+- levels, courses, wave sets, enemies and items built from parameterised parts and procedural generation, keeping one skeleton. About 7 to 10 per kind is the practical ceiling, because each one needs the person to confirm it feels like another place;
+- art and sound drawn and generated in code. Character animation, story and cutscenes, hand-designed levels in quantity, recorded music, open worlds and network play are out of scope;
+- the person's judgment gathered into a few points per hand-over, never one question per change.
+
+A reference core whose pleasure emerges over hours, such as a network, a campaign or an autonomous world, must be compressed into such a run: its consequences visible within minutes (DAWN LINE puts a whole night's drive into 100 zones of about 10 seconds each). Record the compression in `DESIGN.md`. A core that cannot be compressed is rejected there with the reason, and the concept is built from the other core plus the search, as for a brief that removes an axis.
+
+Each row of `references.csv` names, under `verify`, the least an agent needs to tell whether that core works:
+
+- `numbers`: figures from the rules (kills per second, chains, bot ladders). The agent can verify these alone.
+- `frames`: still captures, read by the agent and the critic.
+- `motion`: moving play or handling feel (speed, weight, glide, a drift, near misses).
+- `audio`: hearing and latency (music sync, rhythm).
+- `hours`: pleasure that emerges over long play, or from autonomous actors whose behaviour must be interesting to watch.
+
+For a `motion`, `audio` or `hours` core, hand the person a **feel probe** before building the slice out. It is the smallest build in which that core can be felt: a minute of play, no content beyond what the core needs, snapshotted with the review kit. Ask one question: does it feel as promised. Then stop, as at the end of stage 1. Record the answer in `CRITIQUE.md`, and build the slice only on a yes or on a change the person names. Until then, figures for that core are proxies, not evidence. For an `hours` core, also give the autonomous side its own measures in `DESIGN.md` (how far the front moves, how often a base changes hands, how much happens away from the player) and check them with the bots, since the player's ladder does not measure them.
+
 ## Design constraints
 
 When the user names a concrete idea, rule, or motif for the game, use that brief without drawing random tags. When the brief names only a style (an era, a genre's look, a platform feel, such as "1980s retro arcade"), or nothing at all, the concept is left open: draw tags and apply the style alongside them. Draw tags in any case when the user explicitly requests them. For an open-ended assignment, run:
@@ -22,7 +54,15 @@ When the user names a concrete idea, rule, or motif for the game, use that brief
 
 Adopt the first successful draw. Do not reroll because of preference, difficulty, redundancy, or conflict with an optional skill.
 
-When tags are drawn or supplied by the user, record them in the new game's README.
+On the feature track, draw reference cores instead of tags when the concept is open:
+
+`node tools/pick-references.mjs`
+
+It draws one play core and one sensation core from `references.csv`. The same rule holds: adopt the first successful draw. A brief that already names genres or games to combine is used as given, with no draw.
+
+Before designing from a reference core, research it by web search: what its pleasure is, its controls, and its contact and failure rules, not only its rewards. A search that says nothing about a rule does not show the rule is absent. Take mechanics and techniques only. The title, names, characters, places, art, music and look are the game's own (see the rule against recreating an existing game).
+
+When tags or references are drawn or supplied by the user, record them in the new game's README.
 
 Treat selected tags as creative constraints rather than literal feature requests. Each should influence the game's identity, but do not force a presentation-oriented tag into an artificial mechanic.
 
@@ -42,6 +82,8 @@ For the default assignment, implementation of one minimal vertical slice is pre-
 
 Choose the smallest slice that resolves an important uncertainty about the core experience rather than the concept that merely sounds most impressive.
 
+On the feature track, write `DESIGN.md` from `templates/feature/DESIGN.md` before implementation: the pillar sentence, the research, both cores, how they meet, the run structure, the content plan for the full game, the technology, and a check against `TASTE.md`. Run `exploring-game-design-space` on the question the two cores leave open (SWATH's `DESIGN_SEARCH.md`: what makes where you fly matter, when the guns aim themselves), at the reduced budget the skill allows when a brief removes most axes. The cores fix the genre; the search finds this game's twist.
+
 ### Concept quality
 
 Prefer simple controls with non-trivial, state-dependent consequences.
@@ -56,6 +98,8 @@ Avoid concepts where the same locally optimal action remains obvious throughout 
 
 The mechanic itself should generate the primary source of satisfaction. Presentation should reinforce that payoff rather than manufacture it.
 
+On the feature track the sensation core is part of the mechanic, not presentation: mass, destruction, speed, a journey, visible growth. It qualifies when the player's actions cause it and its size can be measured, from the rules or the renderer (kills per second, volume destroyed, speed, seconds from first sight of a place to arriving there). Give it target figures in `DESIGN.md`. Build it at full size in the slice, as early as the decision, and check the figures as the decision's figures are checked. A sensation that only grows late fails the slice the same way a decision that only appears late does.
+
 Before implementation, describe the intended moment-to-moment sensation in one sentence. Check why idle play and simple repeated input patterns would lose to skilled play, adapting the examples of holding or mashing to the chosen controls.
 
 Identify the in-world event that causes progress or scoring. If challenge increases over time, state what changes and how the main decision remains readable.
@@ -66,11 +110,11 @@ Choose a coherent visual and interaction language appropriate to the concept.
 
 Rules, controls, shapes, color, motion, audio, effects, and interface should feel intentionally related.
 
-A 1980s arcade vocabulary is a useful fallback, not a requirement.
+A 1980s arcade vocabulary is a useful fallback, not a requirement. On the feature track, choose the rendering the sensation core needs (Canvas 2D, WebGL2, a vendored three.js with its license recorded). Keep the rules in a module that runs under Node, deterministic for a seed, so that the bots and replays still work.
 
 Prefer deliberate constraints, clear silhouettes, small control vocabularies, little explanatory UI, and differentiated feedback.
 
-Avoid generic prototype presentation and decorative effects without gameplay meaning.
+Avoid generic prototype presentation and decorative effects without gameplay meaning. Effects that carry a measured sensation core have gameplay meaning.
 
 ## Skills
 
@@ -78,7 +122,7 @@ Inspect the skills available in the current environment during concepting, imple
 
 Use a skill when its documented trigger conditions match the task or an observed problem. Follow its `SKILL.md` as the canonical local procedure.
 
-A check that needs a reader who has seen neither the design nor the source (an outsider naming screen elements, `gating-intent-legibility`) may use a subagent given only the captured frames and the check's question; this is authorised by this file.
+A check that needs a reader who has seen neither the design nor the source (an outsider naming screen elements, `gating-intent-legibility`) may use a subagent given only the captured frames and the check's question; this is authorised by this file. So may the critic of "Self-critique" below.
 
 Do not use skills merely because they are installed.
 
@@ -120,12 +164,26 @@ A slice that asks nothing of the player cannot be judged, so tune it as far as t
 
 Do not add a difficulty curve across many rounds, an ending, extends, a title sequence, or an attract loop unless the core experience depends on them.
 
+On the feature track the slice comes after any feel probe that "Scale and verification" requires, and is one representative stretch of the full game: the first level, a lap of one course, or the first waves up to the point where the build starts to grow. In that stretch both cores are present at full size, and the critique rounds of "Self-critique" have been run. A slice that shows the decision while the promised sensation is still small cannot be judged, because the sensation is half of what is being judged.
+
 - Save the first playable build with `node tools/snapshot.mjs tmp/games/<slug> first-playable`, and hand over a build for play as described in "Handing over for play" below.
 - In the completion report, list the structural weaknesses that remain. Do not rate how promising the slice is; that judgment is the user's.
 - State that difficulty is uncalibrated until a play session exists.
-- Run `node tools/check-done.mjs tmp/games/<slug>` before the completion report.
+- Run `node tools/check-done.mjs tmp/games/<slug>` before the completion report (with `--track feature` on the feature track).
 
 Then stop. Do not start stage 2 on your own.
+
+### Self-critique
+
+On the feature track, before a build is handed over for play, run critique rounds. A feel probe ("Scale and verification") needs none: it asks the person one question the critic cannot answer. On the arcade track they are optional. Each round:
+
+1. Capture what a player would see: frames or short clips of the moments that carry the pillar, from a simulated run (`tools/shots.mjs` or the game's own capture tool), and the figures for both cores.
+2. Give the critic, a subagent that has seen neither the source nor the design documents, only these: the captures, the figures, the pillar sentence, `TASTE.md`, and the prompt in `templates/feature/CRITIC_PROMPT.md`.
+3. Decide each finding: fix it and show the measure that changed, test it and reject it with the evidence, reject it with a reason, or leave it as a question for the author. Record the round in `CRITIQUE.md` (`templates/feature/CRITIQUE.md`).
+
+Stop after three rounds per hand-over, or earlier when a round brings nothing to fix. The critic's findings are hypotheses: a play session outranks them, and they are never evidence of how a person will feel. Questions of look and feel that neither the figures nor the critic can settle go into the completion report as questions for the author, with the options.
+
+Build a substantial batch before handing over (the critique rounds, then the next items of the plan), and do not hand over every small change.
 
 ### Stage 2: finishing
 
@@ -150,7 +208,14 @@ Required in this stage:
 
 - Keep `REVISION_HISTORY.md` in the game directory (start it earlier if the slice was revised or played): the intent, each finding with its cause and evidence, what was tried and not adopted, and what was never measured.
 - State whether difficulty is calibrated, naming the build, the play session and the rung or bracket it rests on. Without a session, say it is uncalibrated.
-- Run `node tools/check-done.mjs tmp/games/<slug> --stage finished` before the completion report.
+- Run `node tools/check-done.mjs tmp/games/<slug> --stage finished` before the completion report (with `--track feature` on the feature track).
+
+On the feature track, finishing also:
+
+- builds the content plan of `DESIGN.md` under the content tests of step 2. A level, course or wave set counts as one element. It keeps the game's skeleton and must feel like another place through what it changes in play and on the ground, not through colour. Write `CONTENT_AUTHORING.md` (`templates/feature/CONTENT_AUTHORING.md`) when the second element of a kind is built, from what the first taught;
+- keeps `HANDOFF.md` (`templates/feature/HANDOFF.md`) current, so that a new session can take over: present state, baselines, the author's decisions for this game, plan, open questions;
+- runs the critique rounds before each hand-over;
+- may run over many builds and sessions. When the user promotes the game to `docs/<slug>/` to keep developing it there, give it its own `AGENTS.md` from `templates/feature/GAME_AGENTS.md`.
 
 ### Tools
 
@@ -244,6 +309,7 @@ Do not claim behavior was validated if it was not exercised.
 In the new game's `README.md`, document:
 
 - selected tags and how they influenced the game, if tags were used,
+- on the feature track, the reference cores (drawn or from the brief), what was taken from each, and what is the game's own,
 - the envisioned full game and premise,
 - controls,
 - design and interaction language,
@@ -260,7 +326,7 @@ Once finishing has begun, keep the history of changes in `REVISION_HISTORY.md`, 
 
 Treat the deliverable as a vertical slice of a conceived game, not an isolated mechanic demo.
 
-Keep it small enough to implement, tune, and verify reliably.
+Keep it small enough to implement, tune, and verify reliably. On the feature track the game may grow large over many builds; keep each build's change small enough to verify.
 
 Preserve user changes and unrelated untracked files. Never delete, overwrite, or reset existing work merely to make validation pass.
 
@@ -289,12 +355,13 @@ Prefer removing a weak secondary feature over leaving the core interaction under
 
 Report:
 
-- selected tags, if any,
+- selected tags or reference cores, if any, and the track,
 - the game directory,
 - the full-game premise in one concise description,
 - the skills actually used,
 - the main structural tuning performed,
 - the main play-feel tuning performed,
+- on the feature track, the sensation figures against their targets, the critique rounds and what was done with each finding, and the questions of taste left for the author,
 - for a slice, the structural weaknesses already visible,
 - for a build handed over for play: the play link with `?review=1` to its snapshot directory (as `review-kit.mjs <snapshot> --check` prints it), the download key (press it between runs; the zip holds every run of that build), and two cautions: play one build in one browser, and download before closing the tab if the page says it is not saved,
 - validation performed and its results,

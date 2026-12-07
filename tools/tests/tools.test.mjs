@@ -267,6 +267,54 @@ test("check-done asks less of a slice than of a finished game", () => {
   assert.match(finished.stdout, /checked done-game as finished/);
 });
 
+test("check-done asks a feature-track game for its design and critique records", () => {
+  const game = path.join(tmp, "feature-game");
+  cpSync(fixture, game, { recursive: true });
+  const root = path.join(tmp, "feature-snaps");
+  writeFileSync(path.join(game, "README.md"), "# 題名\n");
+  run("review-kit.mjs", game);
+  run("snapshot.mjs", game, "first-playable", "--root", root);
+  assert.equal(run("check-done.mjs", game, "--snapshots", root).status, 0, "the arcade track asks for neither");
+  const before = run("check-done.mjs", game, "--track", "feature", "--snapshots", root);
+  assert.equal(before.status, 1);
+  assert.match(before.stdout, /as slice \(feature track\)/);
+  assert.match(before.stdout, /MISSING DESIGN\.md/);
+  assert.match(before.stdout, /MISSING CRITIQUE\.md/);
+  assert.doesNotMatch(before.stdout, /HANDOFF\.md|CONTENT_AUTHORING\.md/, "a slice needs no handoff or authoring guide yet");
+  writeFileSync(path.join(game, "DESIGN.md"), "# 柱\n");
+  writeFileSync(path.join(game, "CRITIQUE.md"), "## 01 round 1\n");
+  assert.equal(run("check-done.mjs", game, "--track", "feature", "--snapshots", root).status, 0);
+  writeFileSync(path.join(game, "REVISION_HISTORY.md"), "意図\n");
+  const finished = run("check-done.mjs", game, "--track", "feature", "--stage", "finished", "--snapshots", root);
+  assert.equal(finished.status, 1);
+  assert.match(finished.stdout, /MISSING HANDOFF\.md/);
+  assert.match(finished.stdout, /MISSING CONTENT_AUTHORING\.md/);
+  writeFileSync(path.join(game, "HANDOFF.md"), "state\n");
+  writeFileSync(path.join(game, "CONTENT_AUTHORING.md"), "steps\n");
+  assert.equal(run("check-done.mjs", game, "--track", "feature", "--stage", "finished", "--snapshots", root).status, 0);
+  assert.equal(run("check-done.mjs", game, "--track", "epic").status, 2);
+});
+
+test("pick-references draws one core per kind and rejects malformed decks", () => {
+  const out = run("pick-references.mjs", "--json");
+  assert.equal(out.status, 0, out.stderr);
+  const picked = JSON.parse(out.stdout);
+  assert.deepEqual(picked.map((r) => r.kind), ["play", "sensation"]);
+  for (const r of picked) assert.ok(r.core && r.pleasure && r.study && ["numbers", "frames", "motion", "audio", "hours"].includes(r.verify));
+  const two = JSON.parse(run("pick-references.mjs", "--kinds", "play,play", "--json").stdout);
+  assert.notEqual(two[0].core, two[1].core, "no core is drawn twice");
+  assert.equal(run("pick-references.mjs", "--kinds", "puzzle").status, 2);
+  const bad = path.join(tmp, "bad-references.csv");
+  writeFileSync(bad, "kind,core,pleasure,study,verify\nplay,only two\n");
+  assert.equal(run("pick-references.mjs", "--file", bad).status, 2);
+  writeFileSync(bad, "kind,core,pleasure,study,verify\nplay,a,b,c,feel\n");
+  assert.equal(run("pick-references.mjs", "--file", bad).status, 2);
+  const one = path.join(tmp, "one-reference.csv");
+  writeFileSync(one, "kind,core,pleasure,study,verify\nplay,a,b,c,motion\n");
+  assert.match(run("pick-references.mjs", "--file", one, "--kinds", "play").stdout, /feel probe required \(motion\)/);
+  assert.equal(run("pick-references.mjs", "--file", one, "--kinds", "play,play").status, 2, "cannot draw more than the deck holds");
+});
+
 test("shots captures scenes and writes a frame manifest", (t) => {
   const out = path.join(tmp, "shots");
   const r = run("shots.mjs", fixture, "--out", out, "--min-scale", "2");
