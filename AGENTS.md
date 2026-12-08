@@ -44,7 +44,7 @@ Each row of `references.csv` names, under `verify`, the least an agent needs to 
 - `audio`: hearing and latency (music sync, rhythm).
 - `hours`: pleasure that emerges over long play, or from autonomous actors whose behaviour must be interesting to watch.
 
-For a `motion`, `audio` or `hours` core, hand the person a **feel probe** before building the slice out. It is the smallest build in which that core can be felt: a minute of play, no content beyond what the core needs, snapshotted with the review kit. Ask one question: does it feel as promised. Then stop, as at the end of stage 1. Record the answer in `CRITIQUE.md`, and build the slice only on a yes or on a change the person names. Until then, figures for that core are proxies, not evidence. For an `hours` core, also give the autonomous side its own measures in `DESIGN.md` (how far the front moves, how often a base changes hands, how much happens away from the player) and check them with the bots, since the player's ladder does not measure them.
+For a `motion`, `audio` or `hours` core, hand the person a **feel probe** before building the slice out. It is the smallest build in which that core can be felt: a minute of play, no content beyond what the core needs, snapshotted with the review kit. Ask one question: does it feel as promised. Do not hand over a probe that the human-limited policy fails within its first moments: a person will fail it the same way, and the probe then measures nothing about the core. Fix it first, or report why the policy is wrong. Then stop, as at the end of stage 1. Record the answer in `CRITIQUE.md`, and build the slice only on a yes or on a change the person names. Until then, figures for that core are proxies, not evidence. For an `hours` core, also give the autonomous side its own measures in `DESIGN.md` (how far the front moves, how often a base changes hands, how much happens away from the player) and check them with the bots, since the player's ladder does not measure them.
 
 ## Design constraints
 
@@ -89,6 +89,8 @@ On the feature track the concept is chosen by the person, from pitches:
 3. Hand the pitches over and stop. This boundary blocks, unlike the concept workbench's review boundaries: the person's choice of concept is the judgment agents are weakest at, and a pitch costs far less than a game. The person may pick one, combine them, or reject all three; on a rejection, search again and write three new ones.
 
 **The hook test.** A hook is the one thing a player would tell a friend about the game. Write it in one sentence, then strike everything the genres of both cores already share (auto-fire in an arena shooter, rings to fly through in a flight game, a timer in a microgame run): what remains must still be a game. It must be a rule or system, not a theme, a setting or a look. Search for games that already have it, and record what you found. A pitch whose hook is only "core A combined with core B", or that an existing game already has, is rejected before it is shown.
+
+**The whole-game test.** A new hook on a familiar game is still that game. For each pitch, name the existing game that the whole of it is nearest to, comparing the controls, the view and screen shape, the run structure, the core loop and the look, and say how far it is from that game in each. A pitch that a player would describe as "game X with Y added" is rejected before it is shown: it must differ from its nearest game in the core loop, not only by an added system. An existing game's polished base rebuilt by an agent comes out as a weaker copy of it.
 
 After the choice, write `DESIGN.md` from `templates/feature/DESIGN.md`: the pillar sentence, the hook and its search, the research, both cores, how they meet, the run structure, the content plan for the full game, the look, the technology, and a check against `TASTE.md`.
 
@@ -191,7 +193,7 @@ On the feature track, before a build is handed over for play, run critique round
 2. Give the critic, a subagent that has seen neither the source nor the design documents, only these: the captures, the figures, the pillar sentence, `TASTE.md`, and the prompt in `templates/feature/CRITIC_PROMPT.md`.
 3. Decide each finding: fix it and show the measure that changed, test it and reject it with the evidence, reject it with a reason, or leave it as a question for the author. Record the round in `CRITIQUE.md` (`templates/feature/CRITIQUE.md`).
 
-A structural finding (the decision, where the pressure comes from, what makes the game itself rather than its genre) that the critic raises in two rounds may not be passed on untried. Before the hand-over, build one structural change that answers it: move the game's centre of gravity so the wanted play comes naturally, not a penalty for the unwanted play. Measure it against the build before, and keep or revert it on that evidence. Only then may it go to the author as a question, together with what the change showed. Readability fixes do not count as answering a structural finding.
+A structural finding (the decision, where the pressure comes from, what makes the game itself rather than its genre) that the critic raises in two rounds may not be passed on untried. Before the hand-over, build one structural change that answers it: move the game's centre of gravity so the wanted play comes naturally, not a penalty for the unwanted play. Measure it against the build before, and keep or revert it on that evidence. Only then may it go to the author as a question, together with what the change showed. Readability fixes do not count as answering a structural finding. When the critic says the build looks like an existing game, that is a structural finding from its first round: answer it as the whole-game test asks, or record why the resemblance is only on the surface.
 
 Stop after three rounds per hand-over, or earlier when a round brings nothing to fix. The critic's findings are hypotheses: a play session outranks them, and they are never evidence of how a person will feel. Questions of look and feel that neither the figures nor the critic can settle go into the completion report as questions for the author, with the options.
 
@@ -321,7 +323,7 @@ Do not claim behavior was validated if it was not exercised.
 In the new game's `README.md`, document:
 
 - selected tags and how they influenced the game, if tags were used,
-- on the feature track, the reference cores (drawn or from the brief), the hook and the search behind it, the pitch the person chose, what was taken from each core, and what is the game's own,
+- on the feature track, the reference cores (drawn or from the brief), the hook and the search behind it, the nearest whole game and how far this one is from it, the pitch the person chose, what was taken from each core, and what is the game's own,
 - the envisioned full game and premise,
 - controls,
 - design and interaction language,

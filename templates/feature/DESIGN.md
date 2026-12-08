@@ -10,7 +10,8 @@ a rule changes, change its section here and record the change in `REVISION_HISTO
   seen ahead are places you will drive through".)
 - **Brief or draw.** The user's brief, or the two cores from `tools/pick-references.mjs`, verbatim.
 - **Hook.** The chosen pitch's hook (`PITCHES.md`), what was struck from it as genre norms, and the
-  search showing no game already has it. Everything below serves the hook.
+  search showing no game already has it, and the nearest whole game with how far this one is from
+  it. Everything below serves the hook.
 - **Not this game.** The one or two things a player of the genre would expect and this game does not
   do, and why (SWATH: no enemy bullets; DAWN LINE: no route choice).
 

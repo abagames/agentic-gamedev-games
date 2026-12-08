@@ -12,6 +12,9 @@ built before the choice.
 - **Hook:** one sentence: the thing a player would tell a friend.
 - **Struck as genre norms:** what both cores' genres already have, removed from the hook to test it.
 - **Hook search:** games found that already do this, or what the search could not settle.
+- **Nearest whole game:** the existing game the whole pitch is nearest to, and how far it is from it
+  in controls, view and screen shape, run structure, core loop and look. A pitch that is "that game
+  with something added" is rejected, not shown.
 - **Pillar:** what the player does and feels, in one sentence.
 - **Look:** the style and why code can render it well (AGENTS.md, "Design language").
 - **First minute:** what happens on screen and what the player decides.
@@ -24,7 +27,8 @@ built before the choice.
 
 ## Rejected before showing
 
-Hooks that failed the test (only "A combined with B", or already done), each with the reason.
+Hooks that failed the test (only "A combined with B", or already done) and pitches that failed the
+whole-game test ("game X with Y added"), each with the reason.
 
 ## The person's choice
 

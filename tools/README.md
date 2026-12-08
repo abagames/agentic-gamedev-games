@@ -23,7 +23,12 @@ Run the tools' own tests with `npm run test:tools`.
 ## How `references.csv` is kept
 
 One row per distinct pleasure: a play core (a decision) or a sensation core (something the player
-causes and feels). Rows come from three places, kept in balance so that no one source steers the
+causes and feels). A row names the pleasure, never one game's signature system: "an attack that is
+also your movement", not "shots from your boots that keep you aloft". Its `study` column names at
+least two sources, from different genres where possible (the tool refuses a row with one); a
+pleasure that only one game embodies is generalised or left out. Two trials drew rows that were one
+game's system (a microgame series, a gunboot descent game) and came out as that game with an
+addition. Rows come from three places, kept in balance so that no one source steers the
 draw: well-known genre pleasures; the games of this repository; the author's own games and the games
 the author has said they like (their stated reasons, not the agent's reading). Among the author's
 games, weight them by how strongly they are attested: games chosen as influences, then games praised

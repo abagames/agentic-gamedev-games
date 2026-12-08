@@ -59,6 +59,10 @@ const rows = lines.map((line, n) => {
     console.error(`${file}: line ${n + 2} must have ${want.length} non-empty fields without commas inside them`);
     process.exit(2);
   }
+  if (cells[3].split(";").filter((x) => x.trim()).length < 2) {
+    console.error(`${file}: line ${n + 2}: study must name at least two sources, separated by ";" (a row is a pleasure, not one game's system)`);
+    process.exit(2);
+  }
   if (!verifies.includes(cells[4])) {
     console.error(`${file}: line ${n + 2}: verify must be one of ${verifies.join(", ")}`);
     process.exit(2);

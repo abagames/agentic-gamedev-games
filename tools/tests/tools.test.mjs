@@ -309,10 +309,12 @@ test("pick-references draws one core per kind and rejects malformed decks", () =
   const bad = path.join(tmp, "bad-references.csv");
   writeFileSync(bad, "kind,core,pleasure,study,verify\nplay,only two\n");
   assert.equal(run("pick-references.mjs", "--file", bad).status, 2);
-  writeFileSync(bad, "kind,core,pleasure,study,verify\nplay,a,b,c,feel\n");
+  writeFileSync(bad, "kind,core,pleasure,study,verify\nplay,a,b,c; d,feel\n");
+  assert.equal(run("pick-references.mjs", "--file", bad).status, 2);
+  writeFileSync(bad, "kind,core,pleasure,study,verify\nplay,a,b,only one game,motion\n");
   assert.equal(run("pick-references.mjs", "--file", bad).status, 2);
   const one = path.join(tmp, "one-reference.csv");
-  writeFileSync(one, "kind,core,pleasure,study,verify\nplay,a,b,c,motion\n");
+  writeFileSync(one, "kind,core,pleasure,study,verify\nplay,a,b,c; d,motion\n");
   assert.match(run("pick-references.mjs", "--file", one, "--kinds", "play").stdout, /feel probe required \(motion\)/);
   assert.equal(run("pick-references.mjs", "--file", one, "--kinds", "play,play").status, 2, "cannot draw more than the deck holds");
 });
