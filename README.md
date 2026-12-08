@@ -20,8 +20,9 @@ node tools/pick-tags.mjs
 For a larger game like SWATH, EMBER HAWK or DAWN LINE, ask for a feature game, or give a brief
 that combines genres or games. The agent then works on the feature track: it draws one play core
 and one sensation core from `references.csv` when the concept is open (`node tools/pick-references.mjs`),
-researches them, writes a design from [`templates/feature/`](./templates/feature/), and critiques
-each build against the author's recorded taste ([`TASTE.md`](./TASTE.md)) before handing it over.
+researches them, and stops with three pitches whose hooks no existing game has, for you to choose
+from. It then writes a design from [`templates/feature/`](./templates/feature/) and critiques each
+build against the author's recorded taste ([`TASTE.md`](./TASTE.md)) before handing it over.
 
 ## Games in this repository
 

@@ -6,7 +6,7 @@
 //
 // --stage slice (default): the first playable version, before the user decides to finish it.
 // --stage finished: after the refinement loop; also needs the revision log.
-// --track feature: also needs DESIGN.md and CRITIQUE.md, and when finished HANDOFF.md and
+// --track feature: also needs PITCHES.md, DESIGN.md and CRITIQUE.md, and when finished HANDOFF.md and
 // CONTENT_AUTHORING.md (AGENTS.md, "Tracks").
 //
 // MISSING items fail the check. ABSENT items are optional evidence: say in the README why
@@ -54,6 +54,7 @@ if (stage === "finished") need(history !== null && history.trim().length > 0, "R
 // The feature track's documents (templates/feature/).
 const filled = (f) => { const t = read(f); return t !== null && t.trim().length > 0; };
 if (track === "feature") {
+  need(filled("PITCHES.md"), "PITCHES.md with the person's choice (templates/feature/PITCHES.md)");
   need(filled("DESIGN.md"), "DESIGN.md (templates/feature/DESIGN.md)");
   need(filled("CRITIQUE.md"), "CRITIQUE.md with at least one critique round (AGENTS.md, \"Self-critique\")");
   if (stage === "finished") {
@@ -112,7 +113,7 @@ if (stage === "finished") {
   console.log("REMIND  the completion report lists the structural weaknesses that remain, and does not rate how promising the slice is");
 }
 if (track === "feature") {
-  console.log("REMIND  DESIGN.md gives the pillar, both cores with the sensation's target figures, the content plan and the taste check; the report gives the figures against those targets");
-  console.log("REMIND  CRITIQUE.md records a decision on every finding of every round, and the questions left for the author");
+  console.log("REMIND  PITCHES.md records the person's choice; DESIGN.md gives the pillar, the hook and its search, the look, both cores with the sensation's target figures, the content plan and the taste check; the report gives the figures against those targets");
+  console.log("REMIND  CRITIQUE.md records a decision on every finding of every round, a structural change tried for each structural finding raised twice, the frames beside the three games' screenshots, and the questions left for the author");
 }
 process.exit(missing.length ? 1 : 0);

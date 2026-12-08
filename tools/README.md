@@ -16,7 +16,7 @@ Scripts used while building and refining a game under `tmp/games/<slug>/`. They 
 | `replay-stats.mjs <review.zip> <snapshot-dir>` | How the person played, beside chosen policies on the same seeds; `--fit` compares a fitted rung with the person |
 | `replay-probe.mjs <review.zip> <snapshot-dir> <probe>` | Runs a small probe of your own over every replayed run |
 | `shots.mjs <game-dir>` | Captures named scenes and writes `evidence/shots/frames.json` |
-| `check-done.mjs <game-dir> [--stage slice\|finished] [--track arcade\|feature]` | Checks that the records AGENTS.md asks for at that stage and track exist (on the feature track `DESIGN.md` and `CRITIQUE.md`, and when finished `HANDOFF.md` and `CONTENT_AUTHORING.md`), and that the newest snapshot carries the review kit |
+| `check-done.mjs <game-dir> [--stage slice\|finished] [--track arcade\|feature]` | Checks that the records AGENTS.md asks for at that stage and track exist (on the feature track `PITCHES.md`, `DESIGN.md` and `CRITIQUE.md`, and when finished `HANDOFF.md` and `CONTENT_AUTHORING.md`), and that the newest snapshot carries the review kit |
 
 Run the tools' own tests with `npm run test:tools`.
 

@@ -11,8 +11,13 @@ One section per round (AGENTS.md, "Self-critique"). The critic saw only what is 
 
 ## <build> round <n>
 
-- **Given:** the frames or clips (paths), the figures (which), `TASTE.md`, the pillar sentence.
+- **Given:** the frames or clips (paths), the figures (which), `TASTE.md`, the pillar sentence, the
+  hook.
+- **Beside the three games:** the frames compared with the `screenshot.gif` of SWATH, EMBER HAWK and
+  DAWN LINE, and where this build falls short of them.
 - **Critic's findings,** verbatim, numbered.
+- **Structural findings repeated from an earlier round,** and the structural change built for each,
+  with its figures against the build before, kept or reverted.
 - **Decision on each:** fixed (what changed, and the measure that shows it), tested and rejected
   (the evidence), rejected without a test (the reason), or left for the author (the question).
 

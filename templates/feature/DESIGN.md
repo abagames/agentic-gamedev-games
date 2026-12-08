@@ -9,6 +9,8 @@ a rule changes, change its section here and record the change in `REVISION_HISTO
   (DAWN LINE: "steer a ship that keeps getting faster through one long night journey, where places
   seen ahead are places you will drive through".)
 - **Brief or draw.** The user's brief, or the two cores from `tools/pick-references.mjs`, verbatim.
+- **Hook.** The chosen pitch's hook (`PITCHES.md`), what was struck from it as genre norms, and the
+  search showing no game already has it. Everything below serves the hook.
 - **Not this game.** The one or two things a player of the genre would expect and this game does not
   do, and why (SWATH: no enemy bullets; DAWN LINE: no route choice).
 
@@ -62,12 +64,19 @@ what it changes in the best action, and how big its on-screen effect is (pixels,
 Order of building. Elements that fail `AGENTS.md`'s content tests are moved to "Rejected" with the
 reason, not deleted.
 
-## 7. Technology
+## 7. Look
+
+The style (AGENTS.md, "Design language": one that code renders with quality, with a definite rule,
+not generic flat-shaded low-poly), its palette roles (player, danger, reward, ground), how it
+carries the sensation core, and how the look changes across the content. Name the capture that will
+be compared with the `screenshot.gif` of SWATH, EMBER HAWK and DAWN LINE before each hand-over.
+
+## 8. Technology
 
 Rendering (Canvas 2D, WebGL2, three.js vendored with its license), the split between the rules
 (runnable under Node, deterministic for a seed) and the browser code, and the test hooks.
 
-## 8. Taste check
+## 9. Taste check
 
 Each line of `TASTE.md` that bears on this design, and how the design meets it or why the brief
 overrides it.

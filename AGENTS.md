@@ -23,7 +23,7 @@ There are two tracks. Everything in this file applies to both unless a paragraph
 
 Use the feature track when the user asks for it, when the brief combines existing genres or games ("A's mechanic with B's feel"), or when it names a scale the arcade track cannot hold (several levels or courses, a long journey, a build that grows over a run, a 3D world). Otherwise use the arcade track.
 
-Both tracks read `TASTE.md`: decisions of taste the author made on earlier games. Meet them unless the brief says otherwise, and add to the file when the author decides something new ("Keeping this file" in `TASTE.md`).
+Both tracks read `TASTE.md`: decisions of taste the author made on earlier games. Meet them unless the brief says otherwise. Do not edit it while making a game: the author's decisions about a game go in that game's own documents, and are raised into `TASTE.md` only as "Keeping this file" in `TASTE.md` describes.
 
 ### Scale and verification (feature track)
 
@@ -82,7 +82,15 @@ For the default assignment, implementation of one minimal vertical slice is pre-
 
 Choose the smallest slice that resolves an important uncertainty about the core experience rather than the concept that merely sounds most impressive.
 
-On the feature track, write `DESIGN.md` from `templates/feature/DESIGN.md` before implementation: the pillar sentence, the research, both cores, how they meet, the run structure, the content plan for the full game, the technology, and a check against `TASTE.md`. Run `exploring-game-design-space` on the question the two cores leave open (SWATH's `DESIGN_SEARCH.md`: what makes where you fly matter, when the guns aim themselves), at the reduced budget the skill allows when a brief removes most axes. The cores fix the genre; the search finds this game's twist.
+On the feature track the concept is chosen by the person, from pitches:
+
+1. Run `exploring-game-design-space` on the question the two cores leave open (SWATH's `DESIGN_SEARCH.md`: what makes where you fly matter, when the guns aim themselves), at the reduced budget the skill allows when a brief removes most axes. The cores fix the genre; the search looks for this game's hook.
+2. Write three pitches in `PITCHES.md` (`templates/feature/PITCHES.md`) that go in clearly different directions. Each has a hook that passes the test below, a pillar sentence, the look, and what the first minute of play would be.
+3. Hand the pitches over and stop. This boundary blocks, unlike the concept workbench's review boundaries: the person's choice of concept is the judgment agents are weakest at, and a pitch costs far less than a game. The person may pick one, combine them, or reject all three; on a rejection, search again and write three new ones.
+
+**The hook test.** A hook is the one thing a player would tell a friend about the game. Write it in one sentence, then strike everything the genres of both cores already share (auto-fire in an arena shooter, rings to fly through in a flight game, a timer in a microgame run): what remains must still be a game. It must be a rule or system, not a theme, a setting or a look. Search for games that already have it, and record what you found. A pitch whose hook is only "core A combined with core B", or that an existing game already has, is rejected before it is shown.
+
+After the choice, write `DESIGN.md` from `templates/feature/DESIGN.md`: the pillar sentence, the hook and its search, the research, both cores, how they meet, the run structure, the content plan for the full game, the look, the technology, and a check against `TASTE.md`.
 
 ### Concept quality
 
@@ -110,7 +118,9 @@ Choose a coherent visual and interaction language appropriate to the concept.
 
 Rules, controls, shapes, color, motion, audio, effects, and interface should feel intentionally related.
 
-A 1980s arcade vocabulary is a useful fallback, not a requirement. On the feature track, choose the rendering the sensation core needs (Canvas 2D, WebGL2, a vendored three.js with its license recorded). Keep the rules in a module that runs under Node, deterministic for a seed, so that the bots and replays still work.
+A 1980s arcade vocabulary is a useful fallback, not a requirement. On the feature track, choose the rendering the sensation core needs (Canvas 2D, WebGL2, a vendored three.js with its license recorded).
+
+On the feature track the look is decided with the concept, in `DESIGN.md`, not left to finishing. Choose a style that code can render with quality and that carries the sensation: neon vector lines (SWATH), voxels at a low resolution (EMBER HAWK), a neon wireframe world (DAWN LINE), flat colour shapes, dot art at a fixed low resolution, or another style with as definite a rule. Avoid generic flat-shaded low-poly models and default materials: they read as a placeholder. Use `directing-game-visuals` from the feel probe on, not only at finishing. Before each hand-over, put captured frames beside the `screenshot.gif` of SWATH, EMBER HAWK and DAWN LINE: they set the lowest acceptable standard of finish. Record the comparison in `CRITIQUE.md`. Keep the rules in a module that runs under Node, deterministic for a seed, so that the bots and replays still work.
 
 Prefer deliberate constraints, clear silhouettes, small control vocabularies, little explanatory UI, and differentiated feedback.
 
@@ -164,7 +174,7 @@ A slice that asks nothing of the player cannot be judged, so tune it as far as t
 
 Do not add a difficulty curve across many rounds, an ending, extends, a title sequence, or an attract loop unless the core experience depends on them.
 
-On the feature track the slice comes after any feel probe that "Scale and verification" requires, and is one representative stretch of the full game: the first level, a lap of one course, or the first waves up to the point where the build starts to grow. In that stretch both cores are present at full size, and the critique rounds of "Self-critique" have been run. A slice that shows the decision while the promised sensation is still small cannot be judged, because the sensation is half of what is being judged.
+On the feature track the slice comes after the person's choice among the pitches and after any feel probe that "Scale and verification" requires, and is one representative stretch of the full game: the first level, a lap of one course, or the first waves up to the point where the build starts to grow. In that stretch both cores are present at full size, and the critique rounds of "Self-critique" have been run. A slice that shows the decision while the promised sensation is still small cannot be judged, because the sensation is half of what is being judged.
 
 - Save the first playable build with `node tools/snapshot.mjs tmp/games/<slug> first-playable`, and hand over a build for play as described in "Handing over for play" below.
 - In the completion report, list the structural weaknesses that remain. Do not rate how promising the slice is; that judgment is the user's.
@@ -180,6 +190,8 @@ On the feature track, before a build is handed over for play, run critique round
 1. Capture what a player would see: frames or short clips of the moments that carry the pillar, from a simulated run (`tools/shots.mjs` or the game's own capture tool), and the figures for both cores.
 2. Give the critic, a subagent that has seen neither the source nor the design documents, only these: the captures, the figures, the pillar sentence, `TASTE.md`, and the prompt in `templates/feature/CRITIC_PROMPT.md`.
 3. Decide each finding: fix it and show the measure that changed, test it and reject it with the evidence, reject it with a reason, or leave it as a question for the author. Record the round in `CRITIQUE.md` (`templates/feature/CRITIQUE.md`).
+
+A structural finding (the decision, where the pressure comes from, what makes the game itself rather than its genre) that the critic raises in two rounds may not be passed on untried. Before the hand-over, build one structural change that answers it: move the game's centre of gravity so the wanted play comes naturally, not a penalty for the unwanted play. Measure it against the build before, and keep or revert it on that evidence. Only then may it go to the author as a question, together with what the change showed. Readability fixes do not count as answering a structural finding.
 
 Stop after three rounds per hand-over, or earlier when a round brings nothing to fix. The critic's findings are hypotheses: a play session outranks them, and they are never evidence of how a person will feel. Questions of look and feel that neither the figures nor the critic can settle go into the completion report as questions for the author, with the options.
 
@@ -309,7 +321,7 @@ Do not claim behavior was validated if it was not exercised.
 In the new game's `README.md`, document:
 
 - selected tags and how they influenced the game, if tags were used,
-- on the feature track, the reference cores (drawn or from the brief), what was taken from each, and what is the game's own,
+- on the feature track, the reference cores (drawn or from the brief), the hook and the search behind it, the pitch the person chose, what was taken from each core, and what is the game's own,
 - the envisioned full game and premise,
 - controls,
 - design and interaction language,
@@ -361,7 +373,7 @@ Report:
 - the skills actually used,
 - the main structural tuning performed,
 - the main play-feel tuning performed,
-- on the feature track, the sensation figures against their targets, the critique rounds and what was done with each finding, and the questions of taste left for the author,
+- on the feature track, the hook, the sensation figures against their targets, the frames beside the three games' screenshots, the critique rounds and what was done with each finding (structural changes tried, with their figures), and the questions of taste left for the author; when stopping at the pitches, the three pitches and their hook searches instead,
 - for a slice, the structural weaknesses already visible,
 - for a build handed over for play: the play link with `?review=1` to its snapshot directory (as `review-kit.mjs <snapshot> --check` prints it), the download key (press it between runs; the zip holds every run of that build), and two cautions: play one build in one browser, and download before closing the tab if the page says it is not saved,
 - validation performed and its results,

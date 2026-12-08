@@ -7,8 +7,7 @@ They are not rules of game design in general: they are what this author kept and
 
 Use: the critique step of AGENTS.md ("Self-critique") gives this file to the critic, and the agent
 reads it while writing `DESIGN.md`. A line that conflicts with the user's brief for a new game gives
-way to the brief. When the author decides a new matter of taste, add a line here (see "Keeping this
-file").
+way to the brief. This file is not edited while a game is being made; see "Keeping this file".
 
 ## What the core is for
 
@@ -16,14 +15,12 @@ file").
   overwhelming numbers at speed meant kills per second rising from a few to over a hundred;
   "power that inflates" meant the same enemy visibly dying faster wave by wave. (SWATH)
 - A run must keep tension to the end. Money or power piling up late with nothing to spend it on
-  against was a failure; tension is put back through waves and enemies, not by cutting what the
-  player built. (SWATH)
-- Strong combinations are the reward of a build layer. Do not remove a synergy to restore
-  difficulty; raise pressure that follows the build's power or cannot be deleted by damage. (SWATH)
-- Each wave or stretch ends at its heaviest moment, not by petering out. (SWATH)
-- Skill comes from handling and the course, not from stressful mechanics. Crosswind and a grip-loss
-  crest were both rejected; inertia, corners that need the key action, and frequent pads were kept.
-  Play feel stays comfortable. (DAWN LINE)
+  against was a failure. (SWATH)
+- What the player has built or found is the reward. Do not take it away to restore difficulty
+  (cutting a strong synergy); raise pressure that follows the player's power instead. (SWATH)
+- Each stretch of a run ends at its heaviest moment, not by petering out. (SWATH)
+- Skill comes from handling and layout, not from mechanics that disturb control (crosswind and a
+  sudden loss of grip were both rejected). Play feel stays comfortable. (DAWN LINE)
 - A failure at the end of a well-played move feels unfair: a corner that ends in a plain wall hit
   at the exit was a finding. (DAWN LINE)
 - No need to make a game much easier when the author can reach its end with effort. (EMBER HAWK)
@@ -37,20 +34,15 @@ file").
 - A new level keeps the game's skeleton and feels like another place through its terrain and its
   own set of enemies. A palette change is not another place; a changed skeleton is not wanted.
   (EMBER HAWK)
-- Choice is not variety by itself: route selection was removed from the journey. One road, varied
-  by place. (DAWN LINE)
-- Places seen in the distance are places you will reach later. No fake background landmarks.
-  (DAWN LINE)
-- A place may change from lap to lap or level to level (more windows lit, an event on the second
-  pass), so returning is not repeating. (DAWN LINE)
+- Choice is not variety by itself: route selection was removed from a journey. (DAWN LINE)
+- Scenery is honest: what is shown in the distance is part of the world the player will reach, and
+  a place returned to has changed, so returning is not repeating. (DAWN LINE)
 
 ## Readability
 
-- Every threat is a body that can be destroyed; no enemy bullets where the brief is about mass.
-  (SWATH)
 - An enemy does not attack while hidden; it shows itself first, long enough to be shot.
   (EMBER HAWK)
-- A warning before a shot is dim and steady; bright white is for the moment of firing only.
+- A warning before an attack is dim and steady; the brightest signal is for the moment it happens.
   (EMBER HAWK)
 - Anything that changes how the player's machine behaves is shown before and while it happens.
   (DAWN LINE)
@@ -61,14 +53,11 @@ file").
 
 ## Look and presentation
 
-- Simple and clean over busy: palette quantisation and outlines off because the raw look read most
-  like natural pixel art; gadgets beside the play screen removed for a simple arcade screen.
-  (EMBER HAWK)
-- A dark background, darkened further after destruction, so the action stands out. (EMBER HAWK)
-- The player's machine stays at the same place and size on screen at every speed. (DAWN LINE)
+- Simple and clean over busy: palette quantisation, outlines and gadgets beside the play screen were
+  all removed because the plainer image read better. (EMBER HAWK)
+- The background recedes so that the action stands out. (EMBER HAWK)
 - A game's identity can be a fixed condition the author chooses (DAWN LINE runs at night; the
   dawn comes only at the end). Do not move it without asking.
-- Music: per level, with a shared boss theme and a different final boss theme. (EMBER HAWK)
 - In store copy, lead with what sets the game apart in its genre, in terms of what the player does
   and feels; never pitch the genre's norms. (SWATH)
 
@@ -144,8 +133,12 @@ On design and on working with AI:
 
 ## Keeping this file
 
-When the author decides a matter of taste in any game (a look, a feel, something a game should not
-do, a rejected proposal and why), add one line to the section it belongs to, with the game's name.
-Rewrite a line the author later contradicts rather than keeping both. Do not add the agent's own
-preferences here, and do not add rules that only hold for one game's mechanics: those go in that
-game's documents.
+While a game is being made, do not edit this file. The author's decisions about that game go in its
+own documents: `HANDOFF.md` ("The author's decisions for this game") and `REVISION_HISTORY.md`.
+
+A decision is raised into this file only as a separate step, when a game is finished or promoted to
+`docs/`, and only with the author's confirmation. It qualifies when it is general, not tied to one
+game's mechanics, genre or controls, and when either the same judgment has appeared in two or more
+games or the author stated it as a general view. Write it so that it applies to a game of another
+genre; name the games it came from. Rewrite a line the author later contradicts rather than keeping
+both. Do not add the agent's own preferences.

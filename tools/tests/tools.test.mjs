@@ -278,9 +278,11 @@ test("check-done asks a feature-track game for its design and critique records",
   const before = run("check-done.mjs", game, "--track", "feature", "--snapshots", root);
   assert.equal(before.status, 1);
   assert.match(before.stdout, /as slice \(feature track\)/);
+  assert.match(before.stdout, /MISSING PITCHES\.md/);
   assert.match(before.stdout, /MISSING DESIGN\.md/);
   assert.match(before.stdout, /MISSING CRITIQUE\.md/);
   assert.doesNotMatch(before.stdout, /HANDOFF\.md|CONTENT_AUTHORING\.md/, "a slice needs no handoff or authoring guide yet");
+  writeFileSync(path.join(game, "PITCHES.md"), "## 選択\n");
   writeFileSync(path.join(game, "DESIGN.md"), "# 柱\n");
   writeFileSync(path.join(game, "CRITIQUE.md"), "## 01 round 1\n");
   assert.equal(run("check-done.mjs", game, "--track", "feature", "--snapshots", root).status, 0);

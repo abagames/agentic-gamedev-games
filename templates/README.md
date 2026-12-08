@@ -5,7 +5,8 @@ stage needs into `tmp/games/<slug>/` and fill it in; delete the guidance text as
 
 | File | When | What it is for |
 |---|---|---|
-| `DESIGN.md` | before implementation | pillar, research, both cores, how they meet, run structure, content plan, taste check |
+| `PITCHES.md` | after the design search; the work stops here for the person's choice | three pitches with hooks that pass the hook test |
+| `DESIGN.md` | after the person chooses a pitch | pillar, hook, research, both cores, how they meet, run structure, content plan, look, taste check |
 | `CRITIQUE.md` | from the first build handed over | one section per self-critique round |
 | `CRITIC_PROMPT.md` | each critique round (not copied) | the prompt given to the isolated critic |
 | `HANDOFF.md` | from the first hand-over | present state, baselines, plan, open questions for the author |
