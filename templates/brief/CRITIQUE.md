@@ -5,7 +5,7 @@ source nor the design documents) reviews captures of the game with `CRITIC_PROMP
 
 ## <build> round <n>
 
-- **Given:** the frames or clips (paths), the figures (which), `TASTE.md`, the pillar sentence, what
+- **Given:** the frames or clips (paths), the figures (which), the pillar sentence, what
   is meant to set the game apart.
 - **Critic's findings,** verbatim, numbered.
 - **Structural findings repeated from an earlier round,** and the structural change built for each,

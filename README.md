@@ -18,8 +18,7 @@ node tools/pick-tags.mjs
 ```
 
 For a larger game like SWATH, EMBER HAWK or DAWN LINE, give your own brief; the agent designs from
-it with [`templates/brief/`](./templates/brief/) and checks the design against the author's recorded
-taste ([`TASTE.md`](./TASTE.md)).
+it with [`templates/brief/`](./templates/brief/).
 
 ## Games in this repository
 

@@ -70,11 +70,6 @@ sensation; and how it changes across the content.
 Rendering (Canvas 2D, WebGL2, three.js vendored with its license), the split between the rules
 (runnable under Node, deterministic for a seed) and the browser code, and the test hooks.
 
-## 9. Taste check
-
-Each line of `TASTE.md` that bears on this design, and how the design meets it or why the brief
-overrides it.
-
 ## Rejected
 
 Ideas and elements considered and not built, each with its reason.

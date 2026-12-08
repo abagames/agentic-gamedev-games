@@ -14,8 +14,6 @@ Produce the smallest coherent game slice that feels intentional, readable, respo
 
 Prefer depth from interactions over feature quantity.
 
-Read `TASTE.md` before concepting: decisions of taste the author made on earlier games. Meet them unless the brief says otherwise. Do not edit it while making a game: the author's decisions about a game go in that game's own documents, and are raised into `TASTE.md` only as "Keeping this file" in `TASTE.md` describes.
-
 ## Design constraints
 
 When the user names a concrete idea, rule, or motif for the game, use that brief without drawing random tags. When the brief names only a style (an era, a genre's look, a platform feel, such as "1980s retro arcade"), or nothing at all, the concept is left open: draw tags and apply the style alongside them. Draw tags in any case when the user explicitly requests them. For an open-ended assignment, run:
@@ -158,7 +156,7 @@ Required in this stage:
 
 ### Larger games from a brief
 
-A game the size of SWATH, EMBER HAWK or DAWN LINE starts from the user's brief: the user supplies the concept, and the agent builds, tunes and verifies it over many builds. Use the documents in `templates/brief/` that the work needs (`templates/README.md`): `DESIGN.md` before implementation, `HANDOFF.md` from the first hand-over, `CONTENT_AUTHORING.md` when the second level, course or wave set is built, and `GAME_AGENTS.md` when the game is promoted to `docs/<slug>/`. An isolated critic (`CRITIQUE.md`, `CRITIC_PROMPT.md`) is optional; it may be a subagent given only captures, figures, the pillar and `TASTE.md`. Keep each build's change small enough to verify, and build a substantial batch before each hand-over.
+A game the size of SWATH, EMBER HAWK or DAWN LINE starts from the user's brief: the user supplies the concept, and the agent builds, tunes and verifies it over many builds. Use the documents in `templates/brief/` that the work needs (`templates/README.md`): `DESIGN.md` before implementation, `HANDOFF.md` from the first hand-over, `CONTENT_AUTHORING.md` when the second level, course or wave set is built, and `GAME_AGENTS.md` when the game is promoted to `docs/<slug>/`. An isolated critic (`CRITIQUE.md`, `CRITIC_PROMPT.md`) is optional; it may be a subagent given only captures, figures and the pillar. Keep each build's change small enough to verify, and build a substantial batch before each hand-over.
 
 ### Tools
 

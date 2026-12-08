@@ -22,7 +22,7 @@ leave the rule figures identical.
 
 ## The author's decisions for this game
 
-Decisions of taste that hold for this game only (general ones go in the repository's `TASTE.md`).
+Decisions of taste the author made for this game.
 
 ## Plan
 

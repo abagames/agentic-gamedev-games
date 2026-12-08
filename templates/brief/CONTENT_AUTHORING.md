@@ -5,7 +5,7 @@ one taught.
 
 ## 0. Premises
 
-What every element keeps (the skeleton) and what each one must change (TASTE.md: a new level keeps
+What every element keeps (the skeleton) and what each one must change (for example, a new level keeps
 the skeleton and feels like another place through its ground and its own enemies).
 
 ## 1. Data
