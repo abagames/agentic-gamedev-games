@@ -5,8 +5,7 @@ Scripts used while building and refining a game under `tmp/games/<slug>/`. They 
 
 | Script | Purpose |
 |---|---|
-| `pick-tags.mjs` | Draws design tags for an open-ended arcade-track assignment |
-| `pick-references.mjs [--kinds play,sensation] [--json]` | Draws reference cores from `references.csv` for an open-ended feature-track assignment: one play core and one sensation core by default, each with how an agent can verify it (`numbers`, `frames`, `motion`, `audio`, `hours`), and says when a feel probe is required |
+| `pick-tags.mjs` | Draws design tags for an open-ended assignment |
 | `snapshot.mjs <game-dir> <label>` | Copies a build to `tmp/snapshots/<slug>/<NN>-<label>/` |
 | `ladder.mjs <game-dir> [--variant name]` | Runs the game's simulated players over the same seeds; writes `reports/ladder.json` with results and usage telemetry |
 | `audit.mjs <ladder.json>` | Lists signals worth examining in a ladder report |
@@ -16,26 +15,9 @@ Scripts used while building and refining a game under `tmp/games/<slug>/`. They 
 | `replay-stats.mjs <review.zip> <snapshot-dir>` | How the person played, beside chosen policies on the same seeds; `--fit` compares a fitted rung with the person |
 | `replay-probe.mjs <review.zip> <snapshot-dir> <probe>` | Runs a small probe of your own over every replayed run |
 | `shots.mjs <game-dir>` | Captures named scenes and writes `evidence/shots/frames.json` |
-| `check-done.mjs <game-dir> [--stage slice\|finished] [--track arcade\|feature]` | Checks that the records AGENTS.md asks for at that stage and track exist (on the feature track `PITCHES.md`, `DESIGN.md` and `CRITIQUE.md`, and when finished `HANDOFF.md` and `CONTENT_AUTHORING.md`), and that the newest snapshot carries the review kit |
+| `check-done.mjs <game-dir> [--stage slice\|finished]` | Checks that the records AGENTS.md asks for at that stage exist, and that the newest snapshot carries the review kit |
 
 Run the tools' own tests with `npm run test:tools`.
-
-## How `references.csv` is kept
-
-One row per distinct pleasure: a play core (a decision) or a sensation core (something the player
-causes and feels). A row names the pleasure, never one game's signature system: "an attack that is
-also your movement", not "shots from your boots that keep you aloft". Its `study` column names at
-least two sources, from different genres where possible (the tool refuses a row with one); a
-pleasure that only one game embodies is generalised or left out. Two trials drew rows that were one
-game's system (a microgame series, a gunboot descent game) and came out as that game with an
-addition. Rows come from three places, kept in balance so that no one source steers the
-draw: well-known genre pleasures; the games of this repository; the author's own games and the games
-the author has said they like (their stated reasons, not the agent's reading). Among the author's
-games, weight them by how strongly they are attested: games chosen as influences, then games praised
-at length, then passing remarks. A run of recent remarks about one kind of game adds at most a row
-or two, and merges with rows that already carry the same pleasure. The `study` column names games and
-genres to research, never to copy. Check a game's rules by search or by the author's own records
-before writing its row, and set `verify` as AGENTS.md, "Scale and verification", describes.
 
 ## Which are required
 

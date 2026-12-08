@@ -17,12 +17,9 @@ To draw an optional pair manually:
 node tools/pick-tags.mjs
 ```
 
-For a larger game like SWATH, EMBER HAWK or DAWN LINE, ask for a feature game, or give a brief
-that combines genres or games. The agent then works on the feature track: it draws one play core
-and one sensation core from `references.csv` when the concept is open (`node tools/pick-references.mjs`),
-researches them, and stops with three pitches whose hooks no existing game has, for you to choose
-from. It then writes a design from [`templates/feature/`](./templates/feature/) and critiques each
-build against the author's recorded taste ([`TASTE.md`](./TASTE.md)) before handing it over.
+For a larger game like SWATH, EMBER HAWK or DAWN LINE, give your own brief; the agent designs from
+it with [`templates/brief/`](./templates/brief/) and checks the design against the author's recorded
+taste ([`TASTE.md`](./TASTE.md)).
 
 ## Games in this repository
 

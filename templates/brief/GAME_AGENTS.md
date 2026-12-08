@@ -8,8 +8,8 @@ SWATH, EMBER HAWK and DAWN LINE were. A new session reads `HANDOFF.md` first.
 This game is an exception to the rule that treats everything under `docs/` as finished. Do not
 edit the root `AGENTS.md`. Where they differ, this document and `HANDOFF.md` take precedence.
 
-- Not applied here: <list, e.g. the `tmp/games/<slug>/` location, drawing tags or references>.
-- Still applied: `TASTE.md` and the self-critique step.
+- Not applied here: <list, e.g. the `tmp/games/<slug>/` location, drawing tags>.
+- Still applied: `TASTE.md`.
 - Do not touch the other games under `docs/` or the root `README.md` unless told to.
 
 ## Hard rules
