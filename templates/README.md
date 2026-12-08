@@ -4,6 +4,9 @@
 DAWN LINE were (AGENTS.md, "Larger games from a brief"). Copy what the work needs into
 `tmp/games/<slug>/` and fill it in; delete the guidance text as you replace it. None is required.
 
+Keep each build's change small enough to verify, and build a substantial batch before each
+hand-over. The optional critic may be a subagent given only captures, figures and the pillar.
+
 | File | When | What it is for |
 |---|---|---|
 | `DESIGN.md` | before implementation | brief, pillar, what sets it apart and its nearest game, research, decision, sensation, run structure, content plan, look |

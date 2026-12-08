@@ -170,7 +170,8 @@ node tools/ladder.mjs tmp/games/<slug> --compare tmp/games/<slug>/reports/before
 ```
 
 Any difference means the change reached the rules. The baseline is read before the new report is
-written, and `--compare` refuses a baseline that is also the output file.
+written, and `--compare` refuses a baseline that is also the output file. `--compare` compares
+results only; whether recorded replays stay valid is decided by state hashes.
 
 ## Review kit
 
