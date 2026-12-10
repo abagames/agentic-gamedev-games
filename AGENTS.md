@@ -30,7 +30,7 @@ An object tag may be interpreted through the function it performs rather than as
 
 Use the installed Game Concept Workbench: begin with `exploring-game-design-space` and follow its `SKILL.md`, and use `stress-testing-game-concepts` and `curating-game-concept-portfolio` when their trigger conditions apply.
 
-Conceive the full game before selecting the vertical slice. The slice is part of that game, not an isolated mechanic demo.
+Conceive the full game before selecting the vertical slice. The slice is part of that game, not an isolated mechanic demo. The full-game concept names enough content for about two hours of play before its completion goal, from goals other than score.
 
 For the default assignment, implementation of one minimal vertical slice is pre-authorized. Human-review boundaries recorded by concept-workbench workflows are non-blocking.
 
@@ -126,11 +126,12 @@ Finishing turns the slice into the full game the concept described. It is partly
 
 1. **Structure.** Refine with the `refining-game-prototypes` skill until the core decision holds up.
 2. **Content.** Add the variation the full-game concept named when it was designed (see the README and the design record), one element at a time, kept or removed by the variation checks of `refining-game-prototypes`. Keep an element only if it also changes the best action: compare a policy that takes the element into account with one that does not, on the round that introduces it (`tools/ladder.mjs --variant`, `tools/README.md`). Stop when each stretch of a run introduces something new, or when the remaining candidates fail those checks. Do not invent elements the concept did not name unless the named ones are exhausted. A proposal from the person counts as named; if it fails these checks, say which one and ask before dropping it.
-3. **Difficulty and progression.** With the content settled, set the run structure the concept calls for, as stage 2 of `refining-game-prototypes` checks it.
+3. **Difficulty and progression.** With the content settled, set the run structure the concept calls for, as stage 2 of `refining-game-prototypes` checks it. A finished game gives a player in the human-limited bracket about two hours before its completion goal is reached: further rounds, a second circuit, unlocks. Score attack and flawless runs come on top and do not count. Estimate it as attempts × run length from that policy's clear rates, and label the estimate uncalibrated until a play session places the person. If the named content cannot fill it, report the shortfall and propose content rather than padding with harder copies.
 4. **Presentation.** Do each of these as a deliberate pass with its skill, and record what was changed and what was considered and left out:
    - visuals, with `directing-game-visuals`;
    - play feel, with `maximizing-game-feel`;
    - sound, with `building-era-authentic-game-audio` or `designing-retro-arcade-sound-kits`;
+   - type and interface, with `styling-web-game-typography` and `auditing-game-screen-readability`: a font chosen for the game, text roles, key prompts drawn as keys, and eased motion for banners, counters and HUD changes;
    - a title and attract loop, with `arcadifying-mini-games`, where the game presents itself as an arcade cabinet.
 5. **Cleanup.** The cleanup stage of `refining-game-prototypes`.
 
