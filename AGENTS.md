@@ -183,6 +183,16 @@ After structural tuning, perform an explicit play-feel pass. Tune the most impor
 
 Build, limit, sanity-check and calibrate simulated players as `evaluating-gameplay-balance` describes. This repository fixes which policy each conclusion rests on: exploits and the slice's pressure check (Stage 1) rest on the strong or oracle policy; calibration statements rest on where a play session places the person among the policies, or on their rung where one was fitted. Where a run has a defined end, the strong or oracle policy may clear it every time; the end must be reachable by the human-limited policy or the person's bracket, and top play is pressed by score. A game may set difficulty on a person's rung instead, and records that choice and its reason in `REVISION_HISTORY.md`. A play session outranks simulated results in either direction.
 
+### Measuring without long waits
+
+Waiting for simulated runs has cost more time here than writing the code. Keep the evidence, not the wait:
+
+- Run seeds in parallel: `tools/ladder.mjs` does; a game's own measuring tool uses `parallelMap` (`tools/lib/parallel.cjs`).
+- When a routine measurement takes over a minute, profile the rules once (`node --cpu-prof`) before adding seeds. Usual causes: strings or arrays rebuilt on every call, every actor scanned for every cell.
+- After a speed-up, seeded results must be identical: compare state hashes or ladder fingerprints with the build before.
+- Drop clearly bad candidates on a few seeds; spend the full seed count on the decision to keep.
+- Run long measurements in the background and go on with work that does not depend on them; never wait in a `sleep` loop. When several run at once, keep their workers together within the CPU's threads, and time a build only with nothing else running.
+
 ## Validate
 
 Verify the implementation in proportion to its complexity.

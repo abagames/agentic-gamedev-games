@@ -139,6 +139,23 @@ drawn, in the format of the `auditing-game-screen-readability` skill (rectangle,
 `shots.mjs` saves a PNG per scene and one `frames.json`; pass that file to the skill's
 `check-screen-frames.mjs`.
 
+## Running seeds in parallel
+
+`ladder.mjs` runs its seeds on 6 worker threads (fewer on a machine with fewer CPU threads);
+`--jobs N` changes that and `--jobs 1` runs everything in one process. Each worker loads its own
+copy of the adapter, and the report is the same for any number of jobs, provided a run depends only
+on its policy and seed: an adapter or policy must not carry state from one run to the next. When
+running several measurements at once, divide the CPU threads among them with `--jobs`.
+
+A game's own measuring tool gets the same from `parallelMap` in `lib/parallel.cjs`: give it the seeds
+and a function that plays one and returns its figures, and add the results up afterwards. The head of
+that file has the pattern and its limits; `JOBS=N` sets the number of workers.
+
+```js
+const { parallelMap } = require('../../../tools/lib/parallel.cjs');
+parallelMap(__filename, seeds, (seed) => measure(seed)).then((results) => report(results));
+```
+
 ## Variants: does an element change the best action?
 
 A variant changes the state right after `create`, so the same policies can be run on a later round,

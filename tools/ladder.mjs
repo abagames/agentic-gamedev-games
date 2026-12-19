@@ -4,19 +4,23 @@
 //
 //   node tools/ladder.mjs <game-dir> [--policies a,b] [--seeds 16] [--seed-start 1]
 //                                    [--max-s 600] [--variant name] [--out file] [--compare file]
+//                                    [--jobs 6]
 //
+// --jobs <n>: seeds run on n worker threads (default 6, or the number of CPU threads if lower); the
+// results do not depend on it. 1 runs everything in this process.
 // --compare <earlier report>: exit 1 unless every shared policy/seed has the same
 // fingerprint. Use it around a presentation-only change.
 // --variant <name>: run on one of the adapter's variants (adapter.variants), for example a later
 // round or an element switched off, to test whether an element changes the best action.
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
-import { checkVariant, loadAdapter, parseArgs, runPolicy } from "./lib/game.mjs";
+import { checkPolicy, checkVariant, loadAdapter, parseArgs, runPolicy, summarizePolicy } from "./lib/game.mjs";
+import { parseJobs, runPool } from "./lib/pool.mjs";
 
 const args = parseArgs(process.argv.slice(2));
 const gameDir = args._[0];
 if (!gameDir) {
-  console.error("usage: ladder.mjs <game-dir> [--policies a,b] [--seeds N] [--seed-start N] [--max-s S] [--variant name] [--out file] [--compare file]");
+  console.error("usage: ladder.mjs <game-dir> [--policies a,b] [--seeds N] [--seed-start N] [--max-s S] [--variant name] [--out file] [--compare file] [--jobs N]");
   process.exit(2);
 }
 
@@ -39,7 +43,12 @@ const start = +(args["seed-start"] || 1);
 const seeds = Array.from({ length: count }, (_, i) => start + i);
 const maxS = +(args["max-s"] || 600);
 const variant = args.variant || null;
-try { checkVariant(adapter, variant); } catch (e) { console.error(e.message); process.exit(2); }
+let jobs;
+try {
+  checkVariant(adapter, variant);
+  for (const name of names) checkPolicy(adapter, name);
+  jobs = parseJobs(args.jobs);
+} catch (e) { console.error(e.message); process.exit(2); }
 if (variant) console.log(`variant: ${variant}`);
 
 const report = {
@@ -52,13 +61,27 @@ const report = {
 
 const pad = (s, n) => String(s).padEnd(n);
 console.log(`${pad("policy", 16)}${pad("profile", 15)}${pad("score", 10)}${pad("progress", 10)}${pad("success", 9)}${pad("time(s)", 9)}failures/run`);
-for (const name of names) {
-  const r = runPolicy(adapter, name, seeds, { maxS, variant });
+const show = (name, r) => {
   report.policies[name] = r;
   const fails = Object.entries(r.failures_per_run).map(([k, v]) => `${k} ${v}`).join(", ") || "-";
   console.log(
     `${pad(name, 16)}${pad(r.profile, 15)}${pad(r.mean_score, 10)}${pad(r.mean_progress, 10)}${pad(Math.round(r.success_rate * 100) + "%", 9)}${pad(r.mean_elapsed_s, 9)}${fails}`,
   );
+};
+if (jobs === 1) {
+  for (const name of names) show(name, runPolicy(adapter, name, seeds, { maxS, variant }));
+} else {
+  // Policies are reported in order, each as soon as all its seeds are in.
+  const tasks = names.flatMap((name) => seeds.map((seed) => ({ name, seed })));
+  const runs = names.map(() => new Array(seeds.length));
+  const left = names.map(() => seeds.length);
+  let shown = 0;
+  await runPool(gameDir, tasks, { maxS, variant }, jobs, (index, run) => {
+    const p = Math.floor(index / seeds.length);
+    runs[p][index % seeds.length] = run;
+    left[p]--;
+    while (shown < names.length && left[shown] === 0) { show(names[shown], summarizePolicy(adapter, names[shown], runs[shown])); shown++; }
+  });
 }
 
 mkdirSync(path.dirname(out), { recursive: true });

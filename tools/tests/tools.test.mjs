@@ -106,6 +106,51 @@ test("ladder writes a report, and --compare detects identical and changed rules"
   assert.match(none.stdout, /nothing was checked/);
 });
 
+test("ladder gives the same report for any number of jobs", () => {
+  const one = path.join(tmp, "jobs1.json"), many = path.join(tmp, "jobs3.json");
+  const a = run("ladder.mjs", fixture, "--seeds", "7", "--variant", "fragile", "--jobs", "1", "--out", one);
+  const b = run("ladder.mjs", fixture, "--seeds", "7", "--variant", "fragile", "--jobs", "3", "--out", many);
+  assert.equal(a.status, 0, a.stderr);
+  assert.equal(b.status, 0, b.stderr);
+  assert.equal(readFileSync(many, "utf8"), readFileSync(one, "utf8"));
+  assert.equal(b.stdout.replace(many, ""), a.stdout.replace(one, ""));
+  for (const bad of ["0", "x", "1.5"]) assert.equal(run("ladder.mjs", fixture, "--jobs", bad).status, 2);
+});
+
+test("ladder fails, and writes no report, when a game throws in a worker", () => {
+  const broken = path.join(tmp, "broken-game"), out = path.join(tmp, "broken.json");
+  cpSync(fixture, broken, { recursive: true });
+  const file = path.join(broken, "tests", "adapter.cjs");
+  writeFileSync(file, readFileSync(file, "utf8") + "\nmodule.exports.step = () => { throw new Error('broken rule'); };\n");
+  const r = run("ladder.mjs", broken, "--seeds", "4", "--jobs", "2", "--out", out);
+  assert.notEqual(r.status, 0);
+  assert.match(r.stderr, /broken rule/);
+  assert.throws(() => readFileSync(out));
+});
+
+test("parallelMap gives a tool the same results for any number of jobs, and passes errors on", () => {
+  const lib = JSON.stringify(path.join(tools, "lib", "parallel.cjs"));
+  const file = path.join(tmp, "measure.cjs");
+  writeFileSync(file, `const { parallelMap } = require(${lib});
+const bad = +process.argv[2];
+parallelMap(__filename, [5, 3, 8, 1, 9, 2], (seed) => { if (seed === bad) throw new Error("bad seed " + seed); return { seed, sq: seed * seed }; })
+  .then(async (r) => { console.log(JSON.stringify(r)); await parallelMap(__filename, [1], (x) => x).catch((e) => console.log(e.message)); })
+  .catch((e) => { console.error(e.message); process.exit(1); });\n`);
+  const go = (jobs, ...args) => spawnSync(process.execPath, [file, ...args], { encoding: "utf8", env: { ...process.env, JOBS: jobs } });
+  const one = go("1"), many = go("3");
+  assert.equal(one.status, 0, one.stderr);
+  assert.equal(many.status, 0, many.stderr);
+  assert.equal(many.stdout, one.stdout);
+  assert.deepEqual(JSON.parse(one.stdout.split("\n")[0]).map((r) => r.seed), [5, 3, 8, 1, 9, 2]);
+  assert.match(one.stdout, /once per tool/);
+  for (const jobs of ["1", "3"]) {
+    const r = go(jobs, "8");
+    assert.equal(r.status, 1);
+    assert.match(r.stderr, /bad seed 8/);
+  }
+  assert.equal(go("0").status, 1);
+});
+
 test("ladder runs on an adapter's variant and will not compare across variants", () => {
   const out = path.join(tmp, "variant.json"), plain = path.join(tmp, "plain-v.json");
   const v = run("ladder.mjs", fixture, "--seeds", "3", "--variant", "fragile", "--out", out);

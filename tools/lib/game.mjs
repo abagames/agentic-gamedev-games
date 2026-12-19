@@ -127,11 +127,19 @@ export function checkVariant(adapter, variant) {
   if (!have.includes(variant)) throw new Error(`unknown variant "${variant}" (have: ${have.join(", ") || "none; the adapter defines no variants"})`);
 }
 
+export function checkPolicy(adapter, name) {
+  if (!adapter.policies[name]) throw new Error(`unknown policy "${name}" (have: ${Object.keys(adapter.policies).join(", ")})`);
+}
+
 export function runPolicy(adapter, name, seeds, options) {
   checkVariant(adapter, options && options.variant);
+  checkPolicy(adapter, name);
   const def = adapter.policies[name];
-  if (!def) throw new Error(`unknown policy "${name}" (have: ${Object.keys(adapter.policies).join(", ")})`);
-  const runs = seeds.map((seed) => runOne(adapter, def.make(seed), seed, options));
+  return summarizePolicy(adapter, name, seeds.map((seed) => runOne(adapter, def.make(seed), seed, options)));
+}
+
+export function summarizePolicy(adapter, name, runs) {
+  const def = adapter.policies[name];
   return { profile: def.profile || "unspecified", role: def.role || null, ...summarize(runs) };
 }
 
