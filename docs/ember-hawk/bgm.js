@@ -63,6 +63,17 @@ const DR = {
   bC1: { kick: 'X.XXX.XXX.XXX.XX', snare: '....X.......X...', crash: 'X...............', hat: '......x.x.x.x.x.' },
   bC8: { kick: 'X.XXX.XXX.X.X.X.', snare: '....X...X.XXXXXX', hat: 'x.x.x.x.........' },
 };
+// 変化の段（A3, B2, C2, bB2, bC2）のドラム
+Object.assign(DR, {
+  A3: { kick: 'X..X..X.X..X..X.', snare: '....X.......X...', ltom: '..........X...X.', hat: 'x.x.x.x.x.x.x.x.' },
+  A38: { kick: 'X..X..X.X.......', snare: '....X.......X.XX', ltom: '........X.XX....', hat: 'x.x.x.x.........' },
+  B2: { kick: 'X.............x.' },
+  B2b: { kick: 'X.......X.....x.', snare: '............3.3.' },
+  B28: { kick: 'X...X...X...X...', snare: '3.3.4.4.5.6.7788' },
+  C2: { kick: 'X..XX.X.X..XX.X.', snare: '....X..x.x..X..x', ohat: '..x...x...x...x.', hat: 'x...x...x...x...' },
+  bB2: { kick: 'X..X..X...X.X...', snare: '....X.......X...', ltom: '..........X...XX', hat: 'x.x.x.x.x.x.x.x.' },
+  bC2: { kick: 'X.XXX.XXX.XXX.XX', snare: '..X...X...X...X.', hat: 'x...x...x...x...' },
+});
 const rep = (a, n, last) => [...Array(n).fill(a), last];
 const R16 = 'r:16';
 
@@ -71,6 +82,7 @@ const R16 = 'r:16';
 const guitars = (bars, g) => [{ part: 'riff', patch: 'gtr', bars, gate: g || 0.8 }, { part: 'riff', patch: 'gtr', bars, tr: 7, gate: g || 0.8 }, { part: 'low', patch: 'bass', bars, tr: -12, gate: 0.85 }];
 const gal = (...ns) => (ns.length === 1 ? Array(4).fill(ns[0]) : ns).map(n => `${n}:2 ${n}:1 ${n}:1`).join(' '); // 馬の駆ける刻み
 const chug = (r, x, y) => `${r}:1 r:1 ${r}:1 ${r}:1 r:1 ${r}:1 ${r}:2 ${r}:1 ${r}:1 r:1 ${r}:1 ${x}:2 ${y}:2`;       // 食いの入った刻み
+const counter = bars => ({ part: 'counter', patch: 'lead', bars }); // 対旋律: 旋律が伸びるすき間で動く、低い歪みリード
 // 3和音の突き（3発音）。pat は 16文字: X 突き、- で伸ばす。base の近くの根音に置く
 const NOTE = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
 function stabs(chords, pat, patch, base) {
@@ -93,7 +105,7 @@ function stabs(chords, pat, patch, base) {
    段: bars 小節数 / chords 小節ごとの和音（"Bb C" は半小節ずつ）/ lead 旋律（小節ごと）/ echo 旋律の山びこ（16分3つ遅れ、小さく、わずかに高く）/
    harm 旋律の下に和音の音で重ねる / bass ベースの音型（R 根音・o 1オクターブ上・f 5度・'-' 伸ばす）/ arp 16分の分散和音（1 3 5 8 T=10度 x=12度）/
    tracks 直接書くトラック / leadPatch・harmPatch 音色（省略時 lead・brass）/ drums 小節ごとのドラム / tr 全体を移調（半音）/
-   mix その段だけのパートの大きさの倍率 */
+   mix その段だけのパートの大きさの倍率 / free 曲全体の大きさをそろえるときの山に数えない（段を足しても、ほかの段の音が変わらない） */
 const AC1 = ['Dm', 'Bb', 'Gm', 'A', 'Dm', 'Bb', 'Gm', 'A'], AP = 'X--..X....X--.X.', CC = ['Dm', 'C', 'Bb', 'A', 'Gm', 'Dm', 'Eb', 'A'], BC = ['Gm', 'Dm', 'Eb', 'Bb', 'Gm', 'Dm', 'Eb', 'A'];
 const eR1 = 'E3:1 r:1 E3:1 E3:1 r:1 E3:1 G3:2 E3:1 E3:1 r:1 E3:1 Bb3:2 A3:2', eR2 = 'E3:1 r:1 E3:1 E3:1 r:1 E3:1 G3:2 F3:4 E3:4';
 const bR = ['E3:6 r:2 F3:2 E3:2 Bb3:4', 'E3:6 r:2 A3:2 G3:2 F3:4', 'E3:6 r:2 F3:2 E3:2 Bb3:4', 'G3:4 F3:4 E3:8', 'E3:6 r:2 F3:2 E3:2 Bb3:4', 'E3:6 r:2 A3:2 G3:2 F3:4', 'C3:6 r:2 Db3:2 C3:2 Gb3:4', 'B2:4 C3:4 D3:4 D#3:4'];
@@ -150,7 +162,6 @@ SONGS.jungle = { bpm: 148, gain: 0.82, segs: {
   C: { bars: 8, chords: jC, harm: true, bass: 'RRoRRRoRRRoRRoRo', mix: { bass: 0.5, lead: 1.1, harm: 1.15, drums: 1.1 }, drums: rep(JD.C, 7, JD.C8), tracks: stabs(jC, 'X--X--X.X--X--X.', 'brass', 57),
     lead: ['E5:3 A5:3 G5:2 E5:4 C5:4', 'D5:3 G5:3 F#5:2 D5:4 B4:4', 'C5:3 F5:3 E5:2 C5:4 A4:4', 'B4:4 D5:4 G5:8', 'A5:6 G5:2 E5:4 C5:4', 'B4:3 D5:3 G5:2 B5:4 G5:4', 'F#5:6 A5:2 D5:4 F#5:4', 'E5:4 G#5:4 B5:4 E5:4'] },
 } };
-SONGS.jungle.segs.Cup = Object.assign({}, SONGS.jungle.segs.C, { tr: 2 });
 {
   const b = 'R..R..o.R..R..o.';
   addLinks('jungle', [{ c: 'F', l: 'A4:2 C5:2 F5:2 C5:2 A4:2 C5:2 F5:2 A5:2', b, d: JD.pre }, { c: 'G', l: 'B4:2 D5:2 G5:2 D5:2 B4:2 D5:2 G5:2 B5:2', b, d: JD.pre }, { c: 'D E', l: 'A4:4 F#5:4 G#4:4 E5:4', b, d: JD.A4 }, { c: 'E', l: 'E5:12 r:4', b: 'R---------------', d: JD.fill }],
@@ -172,7 +183,7 @@ const YD = {
   fill: { kick: 'X...............', snare: '4.4.5.5.66778899', riser: 'X...............' },
 };
 const yA = ['F#m', 'F#m', 'D', 'E', 'F#m', 'F#m', 'G', 'C#'], yB = ['D', 'E', 'F#m', 'C#', 'D', 'E', 'G', 'C#'], yC = ['F#m', 'D', 'A', 'E', 'F#m', 'D', 'G', 'C#'];
-SONGS.city = { bpm: 156, gain: 0.8, segs: {
+SONGS.city = { bpm: 156, gain: 0.8, pk: 2.4333027601242065, segs: {
   intro: { bars: 2, chords: ['F#m', 'G'], harm: true, bass: 'R.R.R.R.R.R.R.R.', mix: { bass: 0.5 }, drums: [YD.in1, YD.in2], tracks: stabs(['F#m', 'G'], 'X..X..X...X.X...', 'brass', 54), lead: ['F#4:4 C#5:4 C5:4 C#5:4', 'D5:4 C#5:2 B4:2 G4:4 B4:4'] },
   A: { bars: 8, chords: yA, bass: 'R.RRR.RRR.RRR.RR', mix: { bass: 0.5, arp: 0.9, lead: 0.95 }, drums: rep(YD.A, 7, YD.A8), arp: '1-5-8-5-1-5-8-5-',
     lead: ['F#4:2 A4:2 C#5:6 B4:2 A4:4', 'C#5:2 B4:2 A4:4 F#4:8', 'A4:4 D5:4 F#5:4 E5:2 D5:2', 'E5:6 D5:2 B4:8', 'F#4:2 A4:2 C#5:6 D5:2 C#5:4', 'F#5:6 E5:2 C#5:8', 'B4:4 D5:4 G5:4 F#5:2 D5:2', 'C#5:8 F5:4 G#5:4'] },
@@ -183,7 +194,6 @@ SONGS.city = { bpm: 156, gain: 0.8, segs: {
   C: { bars: 8, chords: yC, harm: true, bass: 'RRoRRRoRRRoRRRoR', mix: { bass: 0.5, lead: 1.1, harm: 1.15, drums: 1.1 }, drums: rep(YD.C, 7, YD.C8), tracks: stabs(yC, 'X-----X-----X---', 'brass', 54),
     lead: ['C#5:4 F#5:4 A5:6 G#5:2', 'F#5:6 E5:2 D5:4 A4:4', 'C#5:4 E5:4 A5:6 E5:2', 'G#5:6 F#5:2 E5:4 B4:4', 'A5:4 G#5:2 F#5:2 C#5:8', 'D5:4 F#5:4 A5:8', 'G5:6 F#5:2 D5:4 B4:4', 'C#5:4 F5:4 G#5:4 B5:4'] },
 } };
-SONGS.city.segs.Cup = Object.assign({}, SONGS.city.segs.C, { tr: 2 });
 {
   const b = 'R.RRR.RRR.RRR.RR';
   addLinks('city', [{ c: 'D', l: 'F#4:2 A4:2 D5:2 A4:2 F#4:2 A4:2 D5:2 F#5:2', b, d: YD.pre }, { c: 'E', l: 'G#4:2 B4:2 E5:2 B4:2 G#4:2 B4:2 E5:2 G#5:2', b, d: YD.pre }, { c: 'G C#', l: 'D5:4 G5:4 F5:4 G#5:4', b, d: YD.A8 }, { c: 'C#', l: 'C#5:12 r:4', b: 'R---------------', d: YD.fill }],
@@ -205,7 +215,7 @@ const ND = {
   fill: { kick: 'X...............', snare: '4.4.5.5.66778899', riser: 'X...............' },
 };
 const nA = ['Cm', 'Cm', 'Ab', 'Bb', 'Cm', 'Gm', 'Ab', 'G'], nB = ['Ab', 'Eb', 'Bb', 'Cm', 'Fm', 'Cm', 'Ab', 'G'], nC = ['Cm', 'Eb', 'Bb', 'Fm', 'Cm', 'Ab', 'Fm', 'G'];
-SONGS.snow = { bpm: 162, gain: 0.8, segs: {
+SONGS.snow = { bpm: 162, gain: 0.8, pk: 2.680977940559387, segs: {
   intro: { bars: 2, chords: ['Cm', 'G'], harm: true, leadPatch: 'brass', bass: 'R-------R-------', mix: { bass: 0.5, arp: 1.1 }, drums: [ND.in1, ND.in2], arp: '1358T8531358T853', lead: ['G4:8 C5:8', 'B4:4 D5:4 G5:8'] },
   A: { bars: 8, chords: nA, harm: true, leadPatch: 'brass', bass: 'R..R..R.R..R..R.', mix: { bass: 0.5, arp: 0.95, harm: 0.7 }, drums: rep(ND.A, 7, ND.A8), arp: '1-5-8-5-3-5-8-5-',
     lead: ['C5:6 G4:2 C5:4 D5:4', 'Eb5:8 D5:4 C5:4', 'C5:6 Ab4:2 Eb5:8', 'D5:6 F5:2 Bb4:8', 'C5:6 G4:2 C5:4 Eb5:4', 'D5:6 Bb4:2 G4:8', 'Ab4:4 C5:4 Eb5:4 F5:4', 'G5:8 D5:4 B4:4'] },
@@ -216,7 +226,6 @@ SONGS.snow = { bpm: 162, gain: 0.8, segs: {
   C: { bars: 8, chords: nC, harm: true, bass: 'RRoRRRoRRRoRRRoo', mix: { bass: 0.5, lead: 1.1, harm: 1.15, drums: 1.1 }, drums: rep(ND.C, 7, ND.C8), tracks: stabs(nC, 'X---X---X-X-X---', 'mar', 64),
     lead: ['G5:4 C6:6 Bb5:2 G5:4', 'Bb5:6 G5:2 Eb5:8', 'F5:4 Bb5:6 Ab5:2 F5:4', 'Ab5:6 G5:2 F5:8', 'G5:4 C6:6 D6:2 C6:4', 'Ab5:6 Eb5:2 C5:4 Eb5:4', 'F5:4 Ab5:4 C6:8', 'B5:4 G5:4 D5:4 G5:4'] },
 } };
-SONGS.snow.segs.Cup = Object.assign({}, SONGS.snow.segs.C, { tr: 2 });
 {
   const b = 'R..R..R.R..R..R.';
   addLinks('snow', [{ c: 'Ab', l: 'C5:2 Eb5:2 Ab5:2 Eb5:2 C5:2 Eb5:2 Ab5:2 C6:2', b, d: ND.pre }, { c: 'Bb', l: 'D5:2 F5:2 Bb5:2 F5:2 D5:2 F5:2 Bb5:2 D6:2', b, d: ND.pre }, { c: 'Fm G', l: 'C5:4 F5:4 B4:4 D5:4', b, d: ND.A8 }, { c: 'G', l: 'G5:12 r:4', b: 'R---------------', d: ND.fill }],
@@ -249,7 +258,6 @@ SONGS.desert = { bpm: 152, gain: 0.8, segs: {
   C: { bars: 8, chords: dC, harm: true, bass: 'RRoRRRoRRRoRRRoR', mix: { bass: 0.5, lead: 1.1, harm: 1.15, drums: 1.1 }, drums: rep(DD.C, 7, DD.C8), tracks: stabs(dC, 'X-----X-X--X----', 'brass', 57),
     lead: ['E5:3 A5:3 G5:2 E5:4 C5:4', 'D5:6 G5:2 B5:4 G5:4', 'A5:3 G5:3 F5:2 C5:8', 'E5:2 F5:2 G#5:4 B5:8', 'A5:6 E5:2 C5:4 E5:4', 'F5:4 A5:4 D5:8', 'C5:4 F5:4 A5:4 F5:4', 'G#5:2 A5:2 G#5:2 F5:2 E5:8'] },
 } };
-SONGS.desert.segs.Cup = Object.assign({}, SONGS.desert.segs.C, { tr: 2 });
 {
   const b = 'R..R..RRR..R..R.';
   addLinks('desert', [{ c: 'F', l: 'A4:2 C5:2 F5:2 C5:2 A4:2 C5:2 F5:2 A5:2', b, d: DD.pre }, { c: 'G', l: 'B4:2 D5:2 G5:2 D5:2 B4:2 D5:2 G5:2 B5:2', b, d: DD.pre }, { c: 'F E', l: 'A4:4 F5:4 G#4:4 E5:4', b, d: DD.A8 }, { c: 'E', l: 'E5:12 r:4', b: 'R---------------', d: DD.fill }],
@@ -282,7 +290,6 @@ SONGS.harbour = { bpm: 164, gain: 0.8, segs: {
   C: { bars: 8, chords: hC, harm: true, bass: 'RRoRRRoRRRoRRRoR', mix: { bass: 0.55, lead: 1.1, harm: 1.15, drums: 1.1 }, drums: rep(HD.C, 7, HD.C8), tracks: stabs(hC, 'X--X--X-X--X--X-', 'brass', 50),
     lead: ['F#5:6 B5:2 A5:4 F#5:4', 'G5:6 F#5:2 D5:8', 'E5:4 A5:4 C#5:4 E5:4', 'F#5:6 E5:2 C#5:4 A#4:4', 'B4:3 D5:3 F#5:2 B5:8', 'G5:6 E5:2 B4:4 E5:4', 'G5:4 E5:4 C5:4 G5:4', 'F#5:4 A#5:4 C#6:4 A#5:4'] },
 } };
-SONGS.harbour.segs.Cup = Object.assign({}, SONGS.harbour.segs.C, { tr: 2 });
 {
   const b = 'R..R..R.R..R..R.';
   addLinks('harbour', [{ c: 'G', l: 'B4:2 D5:2 G5:2 D5:2 B4:2 D5:2 G5:2 B5:2', b, d: HD.pre }, { c: 'A', l: 'C#5:2 E5:2 A5:2 E5:2 C#5:2 E5:2 A5:2 C#6:2', b, d: HD.pre }, { c: 'C F#', l: 'E5:4 G5:4 A#4:4 C#5:4', b, d: HD.A8 }, { c: 'F#', l: 'F#5:12 r:4', b: 'R---------------', d: HD.fill }],
@@ -315,7 +322,6 @@ SONGS.fleet = { bpm: 172, gain: 0.8, segs: {
   C: { bars: 8, chords: fC, harm: true, bass: 'RRoRRRoRRRoRRRoo', mix: { bass: 0.5, lead: 1.1, harm: 1.15, drums: 1.1 }, drums: rep(FD.C, 7, FD.C8), tracks: stabs(fC, 'X-----X-X-----X-', 'brass', 54),
     lead: ['G#5:6 C#6:2 B5:4 G#5:4', 'A5:6 E5:2 C#5:8', 'F#5:4 A5:4 C#6:4 A5:4', 'G#5:6 F#5:2 D#5:4 C5:4', 'C#6:6 B5:2 G#5:4 E5:4', 'B5:6 G#5:2 E5:8', 'A5:4 F#5:4 D5:4 F#5:4', 'G#5:4 C6:4 D#6:4 C6:4'] },
 } };
-SONGS.fleet.segs.Cup = Object.assign({}, SONGS.fleet.segs.C, { tr: 2 });
 {
   const b = 'RRoRRRoRRRoRRRoR';
   addLinks('fleet', [{ c: 'A', l: 'C#5:2 E5:2 A5:2 E5:2 C#5:2 E5:2 A5:2 C#6:2', b, d: FD.pre }, { c: 'B', l: 'D#5:2 F#5:2 B5:2 F#5:2 D#5:2 F#5:2 B5:2 D#6:2', b, d: FD.pre }, { c: 'D G#', l: 'F#5:4 A5:4 C5:4 D#5:4', b, d: FD.A8 }, { c: 'G#', l: 'G#5:12 r:4', b: 'R---------------', d: FD.fill }],
@@ -369,16 +375,96 @@ function addLinks(song, FB, FBB, FBA, base) {
     SONGS[song].segs[pre + n] = Object.assign({ bars: n, chords: f.map(x => x.c), lead: f.map(x => x.l), bass: f.map(x => x.b), drums: f.map(x => x.d), leadPatch: pre === 'fillB' ? 'brass' : 'lead' }, base); }
 }
 // つなぎの名前の頭: 移る先の段で決める（サビへは溜めのフィル、B へは下りるつなぎ、A へは上がるつなぎ）
-const FILL_PRE = { C: 'fill', Cup: 'fill', B: 'fillB', A: 'fillA', A2: 'fillA' };
+const FILL_PRE = { C: 'fill', C2: 'fill', Cup: 'fill', B: 'fillB', B2: 'fillB', A: 'fillA', A2: 'fillA', A3: 'fillA' };
 const breakLead = song => 4.5 * 240 / SONGS[song].bpm + 0.25, BREAK_LEAD = breakLead('stage'); // 曲の変わる区間のこの秒数前から「つなぎ」（4小節半＋少し。つなぎを置く句の切れ目を選べるように）
-// 移調した段（チップチューンでよく使う、締めでの転調）
-SONGS.stage.segs.Cup = Object.assign({}, SONGS.stage.segs.C, { tr: 2 });   // 山場3: サビを全音上げる
+// 変化の段: 2回目の展開（A3）・休み（B2）・山場（C2）を、1回目と同じ段の繰り返しにしない。旋律は A と B のものを使い、音色と伴奏を変える。
+// C2 はサビの前半に対旋律を足し、後半4小節は上へ開く別の旋律。山場3 は C のあと C2 を全音上げて締める（Cup）
+const oct = (bars, n) => bars.map(x => x.replace(/([A-G][#b]?)(\d)/g, (m, a, d) => a + (+d + n))); // オクターブ移す
+function vary(song, v) {
+  const S = SONGS[song].segs;
+  S.A3 = Object.assign({ bars: 8, chords: S.A.chords, lead: S.A.lead, free: true }, v.A3);
+  S.B2 = Object.assign({ bars: 8, chords: S.B.chords, lead: S.B.lead, free: true }, v.B2);
+  S.C2 = Object.assign({}, S.C, { free: true, drums: v.C2.drums, mix: Object.assign({}, S.C.mix, v.C2.mix), lead: [...S.C.lead.slice(0, 4), ...v.C2.lead], tracks: [...S.C.tracks, counter(v.C2.counter)] });
+  S.Cup = Object.assign({}, S.C2, { tr: 2 });
+}
+const build4 = (a, b, last) => [a, a, a, a, b, b, b, last]; // 4小節は抜いたまま、後ろの4小節で戻す
+// 農地: A3 は低い金管と歪みリード、分散和音と食いの太鼓。B2 は歪みリード1本と伸ばした低音
+vary('stage', {
+  A3: { harm: true, leadPatch: 'brass', harmPatch: 'lead', bass: 'R..R..R.R..R..R.', drums: rep(DR.A3, 7, DR.A38), mix: { lead: 1, harm: 0.65, bass: 0.42, arp: 0.9, drums: 0.9 }, arp: '1-5-8-5-3-5-8-5-' },
+  B2: { bass: 'R-------------o-', drums: build4(DR.B2, DR.B2b, DR.B28), mix: { lead: 0.85, bass: 0.5, drums: 0.8 } },
+  C2: { drums: rep(DR.C2, 7, DR.C8), lead: ['D5:4 G5:4 Bb5:4 A5:4', 'A5:6 F5:2 D5:8', 'G5:6 F5:2 Eb5:4 Bb4:4', 'C#5:4 E5:4 A5:8'],
+    counter: ['r:4 A3:2 D4:2 F4:8', 'r:4 G3:2 C4:2 E4:8', 'r:4 F3:2 Bb3:2 D4:8', 'E4:4 C#4:4 A3:8', 'r:4 G3:2 Bb3:2 D4:8', 'r:8 F4:2 E4:2 D4:4', 'r:4 Bb3:2 Eb4:2 G4:8', 'E4:4 G4:4 C#4:8'] },
+});
+// 密林: A3 は旋律を1オクターブ下げ、高い撥弦が合いの手を入れる。B2 は太鼓と割れ太鼓だけの上の歪みリード
+vary('jungle', {
+  A3: { lead: oct(SONGS.jungle.segs.A.lead, -1), bass: 'R.....o.R.....o.', mix: { lead: 1.05, bass: 0.5, counter: 1.2 }, drums: rep({ kick: 'X...X...X...X...', ltom: '..X..X.X..X..X.X', log: 'x..x..x.x..x..x.' }, 7, JD.A8),
+    tracks: [...stabs(jA, 'X..X..X.X..X..X.', 'mar', 64), { part: 'counter', patch: 'pluck', bars: ['r:12 E5:2 C5:2', 'r:8 E5:2 A5:2 E5:4', 'r:12 D5:2 B4:2', 'r:8 F#5:2 A5:2 F#5:4', 'r:12 E5:2 C5:2', 'r:8 C5:2 E5:2 A5:4', 'r:12 C5:2 F5:2', 'r:8 D5:2 B4:2 G5:4'] }] },
+  B2: { bass: 'R---------------', mix: { lead: 0.85, bass: 0.4, drums: 0.75 }, drums: build4({ ltom: 'x.....x.x.......', log: 'x..x..x.x..x..x.' }, { kick: 'X.......X.......', ltom: 'x..x..x.x..x..x.', log: 'x..x..x.x..x..x.' }, JD.B8) },
+  C2: { drums: rep({ kick: 'X..XX.X.X..XX.X.', snare: '....X.......X...', log: 'x.xxx.x.x.xxx.x.', ltom: '..X....X..X...XX' }, 7, JD.C8), mix: { drums: 0.92 }, lead: ['A5:3 C6:3 B5:2 A5:4 E5:4', 'D5:3 G5:3 B5:2 A5:4 G5:4', 'F#5:4 A5:4 B5:4 A5:4', 'G#5:6 E5:2 B5:8'],
+    counter: ['A3:8 C4:4 E4:4', 'D4:8 B3:4 G3:4', 'F3:8 A3:4 C4:4', 'B3:4 G3:4 D4:8', 'C4:8 E4:4 A3:4', 'B3:8 D4:4 G4:4', 'F#4:8 D4:4 A3:4', 'G#3:4 B3:4 E4:8'] },
+});
+// 夜の都市: A3 は旋律を低音弦が弾き、金床が前へ出る。B2 は金床の1打だけが残る
+vary('city', {
+  A3: { leadPatch: 'gtr', lead: oct(SONGS.city.segs.A.lead, -1), bass: 'R..R..R...R.R...', mix: { lead: 0.9, bass: 0.45, arp: 1 }, arp: '1-8-5-8-1-8-3-8-', drums: rep({ kick: 'X...X...X...X...', snare: '............X...', anvil: 'X..X..X..X..X.X.' }, 7, YD.A8) },
+  B2: { bass: 'R---------------', mix: { lead: 0.8, bass: 0.45, drums: 0.7 }, drums: build4({ anvil: 'X...............' }, { kick: 'X.......X.......', anvil: 'X.......X.......' }, YD.B8) },
+  C2: { drums: rep({ kick: 'X..X..X.X..X..X.', snare: '....X..x....X.x.', anvil: 'X.....X...X.....', ohat: '..x.x...x...x.x.' }, 7, YD.C8), lead: ['A5:4 C#6:4 B5:2 A5:2 F#5:4', 'F#5:6 A5:2 D6:4 A5:4', 'B5:6 A5:2 G5:4 D5:4', 'G#5:4 B5:4 C#6:8'],
+    counter: ['r:4 F#3:2 A3:2 C#4:8', 'r:4 F#3:2 A3:2 D4:8', 'r:4 E3:2 A3:2 C#4:8', 'r:4 E3:2 G#3:2 B3:8', 'C#4:4 A3:4 F#3:4 A3:4', 'D4:4 A3:4 F#3:4 A3:4', 'B3:4 D4:4 G4:4 D4:4', 'C#4:4 F4:4 G#3:8'] },
+});
+// 凍土: A3 は列車の刻みのスネアの上で、旋律を低い歪みリードが弾く。B2 は鐘の分散和音と旋律だけ
+vary('snow', {
+  A3: { lead: oct(SONGS.snow.segs.A.lead, -1), bass: 'RR.RRR.RRR.RRR.R', mix: { lead: 1.05, bass: 0.42, arp: 1.1, drums: 0.9 }, arp: '1358T8531358T853', drums: rep({ kick: 'X.......X.......', snare: '4.446.444.446.44' }, 7, ND.A8) },
+  B2: { bass: 'R---------------', mix: { lead: 0.75, bass: 0.35, arp: 1, drums: 0.75 }, arp: '1---5---8---T---', drums: build4({ hat: '..x.......x.....' }, { kick: 'X.......X.......', hat: '..x...x...x...x.' }, ND.B8) },
+  C2: { drums: rep({ kick: 'X..X..X...X.X...', snare: '....X.xx....X.xx', ohat: '..x...x...x...x.', hat: 'x...x...x...x...' }, 7, ND.C8), lead: ['Eb5:4 G5:4 C6:6 G5:2', 'C6:6 Ab5:2 Eb5:8', 'F5:4 C6:4 Bb5:4 Ab5:4', 'G5:6 B5:2 D6:8'],
+    counter: ['C4:8 G3:8', 'Bb3:8 Eb4:8', 'D4:8 F3:8', 'C4:8 Ab3:8', 'r:4 G3:4 C4:4 Eb4:4', 'Eb4:8 C4:4 Ab3:4', 'Ab3:4 C4:4 F4:8', 'D4:8 B3:4 G3:4'] },
+});
+// 砂漠: A3 は手打ち太鼓だけ（スネアなし）の上の金管。B2 はその太鼓が遠くで続く
+vary('desert', {
+  A3: { harm: true, leadPatch: 'brass', harmPatch: 'lead', bass: 'R-----R-R--R--R-', mix: { lead: 0.95, harm: 0.55, bass: 0.4, arp: 0.85, drums: 0.75 }, arp: '1-5-8-5-1-5-8-5-', drums: rep({ kick: 'X.....X.X.......', ltom: '...X..X...XX..X.', log: 'x.x..x.xx.x..x.x' }, 7, DD.A8) },
+  B2: { bass: 'R---------------', mix: { lead: 0.8, bass: 0.42, drums: 0.7 }, drums: build4({ ltom: 'x.....x...x.....' }, { kick: 'X.......X.......', ltom: 'x..x..x...x..x..' }, DD.B8) },
+  C2: { drums: rep({ kick: 'X..X..X.X..X..X.', snare: '....X.......X..X', ltom: '..X...XX..X...X.', ohat: '..x...x...x...x.', log: 'x...x...x...x...' }, 7, DD.C8), mix: { drums: 0.92 }, lead: ['C6:4 B5:2 A5:2 E5:8', 'A5:4 F5:2 D5:2 A5:8', 'C6:4 A5:4 G#5:2 A5:2 F5:4', 'G#5:4 F5:2 G#5:2 B5:8'],
+    counter: ['r:4 A3:2 B3:2 C4:8', 'r:4 G3:2 B3:2 D4:8', 'r:4 F3:2 G#3:2 A3:8', 'r:8 B3:2 G#3:2 E3:4', 'r:8 C4:2 B3:2 A3:4', 'r:8 F4:2 E4:2 D4:4', 'r:4 A3:2 C4:2 F4:8', 'r:8 D4:2 B3:2 G#3:4'] },
+});
+// 港: A3 は小太鼓の行進だけの上で、歪みリードが金管を従える。B2 は小さな小太鼓が遠くで刻む
+vary('harbour', {
+  A3: { harm: true, bass: 'R--.R--.R--.R--.', mix: { lead: 0.95, harm: 0.75, bass: 0.5, arp: 0.7 }, arp: '1---5---8---5---', drums: rep({ kick: 'X.......X.......', snare: 'X..xX.xxX..xX.xx' }, 7, HD.A8) },
+  B2: { bass: 'R---------------', mix: { lead: 0.8, bass: 0.45, drums: 0.7 }, drums: build4({ snare: '3..33...3..33...' }, { kick: 'X.......X.......', snare: '4..44.444..44.44' }, HD.B8) },
+  C2: { drums: rep({ kick: 'X.XX..X.X.XX..X.', snare: '....X.xx....X.xx', ohat: '..x...x...x...x.', hat: 'x...x...x...x...' }, 7, HD.C8), lead: ['B5:6 A5:2 F#5:4 D5:4', 'E5:4 G5:4 B5:8', 'C6:6 B5:2 G5:4 E5:4', 'C#6:4 A#5:4 F#5:8'],
+    counter: ['F#3:6 F#3:2 B3:8', 'G3:6 G3:2 D4:8', 'A3:6 A3:2 C#4:4 E4:4', 'C#4:6 A#3:2 F#3:8', 'B3:6 B3:2 D4:4 F#4:4', 'E4:6 D4:2 B3:8', 'G3:6 G3:2 C4:4 E4:4', 'F#4:6 E4:2 C#4:8'] },
+});
+// 空中艦隊: A3 は拍を半分に感じる太鼓の上の金管。B2 は低音の拍だけが走り続ける
+vary('fleet', {
+  A3: { harm: true, leadPatch: 'brass', harmPatch: 'lead', bass: 'R.R.R.R.R.R.R.R.', mix: { lead: 1, harm: 0.65, bass: 0.45 }, drums: rep({ kick: 'X.....X...X.....', snare: '........X.......', hat: 'x...x...x...x...' }, 7, FD.A8), tracks: stabs(fA, 'X--.....X--.....', 'pluck', 61) },
+  B2: { bass: 'R.R.R.R.R.R.R.R.', mix: { lead: 0.78, bass: 0.38, drums: 0.75 }, drums: build4({ kick: 'X...............' }, { kick: 'X...X...X...X...' }, FD.B8) },
+  C2: { drums: rep({ kick: 'X.X.X.X.X.X.X.X.', snare: '....X..x.x..X..X', ohat: '..x...x...x...x.', hat: 'x...x...x...x...' }, 7, FD.C8), lead: ['G#5:4 C#6:4 D#6:4 C#6:4', 'B5:6 C#6:2 G#5:8', 'A5:6 F#5:2 D6:8', 'C6:6 D#6:2 C6:4 G#5:4'],
+    counter: ['C#4:12 E4:4', 'E4:8 C#4:8', 'C#4:8 F#4:8', 'D#4:8 C4:8', 'E4:8 G#4:4 E4:4', 'E4:8 B3:8', 'D4:8 F#4:8', 'D#4:8 G#3:8'] },
+});
+// ボスの第2・第3段階の後半（16小節で一回り）
+{
+  const S = SONGS.boss.segs, aR1 = 'A2:1 r:1 A2:1 A2:1 r:1 A2:1 C3:2 A2:1 A2:1 r:1 A2:1 Eb3:2 D3:2', aR2 = 'A2:1 r:1 A2:1 A2:1 r:1 A2:1 C3:2 Bb2:4 A2:4';
+  // bB2: リフが4度上（A）へ移り、E に戻って F・G・C・B と押し上げる
+  S.bB2 = { bars: 8, chords: ['Am', 'Am', 'Em', 'Em', 'F', 'G', 'C', 'B'], harm: true, leadPatch: 'brass', drums: rep(DR.bB2, 7, DR.bB8), mix: { harm: 0.8, riff: 0.9, low: 0.85, drums: 0.92 }, free: true,
+    tracks: guitars([aR1, aR2, eR1, eR2, chug('F3', 'C4', 'A3'), chug('G3', 'D4', 'B3'), chug('C3', 'G3', 'E3'), 'B2:4 B2:1 B2:1 B2:2 C3:4 B2:4']),
+    lead: ['A4:6 B4:2 C5:4 E5:4', 'Eb5:6 D5:2 C5:4 A4:4', 'G4:6 A4:2 B4:4 E5:4', 'F5:6 E5:2 B4:8', 'A4:4 C5:4 F5:6 E5:2', 'D5:4 B4:4 G5:8', 'E5:6 D5:2 C5:4 G4:4', 'F#5:4 D#5:4 C5:4 B4:4'] };
+  // bC2: 駆ける刻みの根音が E から F、G、A へ登る。スネアは裏へ移って前のめりになる
+  S.bC2 = { bars: 8, chords: ['Em', 'F', 'Gm', 'F', 'Am', 'Gm', 'C', 'B'], harm: true, mix: { lead: 1.05, riff: 1.1, drums: 1.1 }, drums: rep(DR.bC2, 7, DR.bC8), free: true,
+    tracks: guitars([gal('E3', 'E3', 'E3', 'F3'), gal('F3', 'F3', 'F3', 'G3'), gal('G3', 'G3', 'A3', 'Bb3'), gal('F3'), gal('A3', 'A3', 'G3', 'A3'), gal('G3', 'G3', 'F3', 'G3'), gal('C3', 'C3', 'D3', 'E3'), gal('B2', 'B2', 'C3', 'D#3')], 0.7),
+    lead: ['B4:4 E5:4 G5:8', 'A5:6 G5:2 F5:4 C5:4', 'Bb4:4 D5:4 G5:8', 'F5:6 E5:2 C5:8', 'E5:4 A5:2 G5:2 E5:4 C5:4', 'D5:6 F5:2 G5:4 Bb5:4', 'G5:4 E5:4 C5:4 E5:4', 'F#5:4 A5:4 B5:4 D#5:4'] };
+}
+{ // 最終ボスも同じ形: bB2 はリフが4度上（G）へ、bC2 は根音が D から E♭、F、G へ登る
+  const S = SONGS.final.segs, r1 = 'D3:1 r:1 D3:1 D3:1 r:1 D3:1 F3:2 D3:1 D3:1 r:1 D3:1 Ab3:2 G3:2', r2 = 'D3:1 r:1 D3:1 D3:1 r:1 D3:1 F3:2 Eb3:4 D3:4', g1 = 'G3:1 r:1 G3:1 G3:1 r:1 G3:1 Bb3:2 G3:1 G3:1 r:1 G3:1 Db4:2 C4:2', g2 = 'G3:1 r:1 G3:1 G3:1 r:1 G3:1 Bb3:2 Ab3:4 G3:4';
+  S.bB2 = { bars: 8, chords: ['Gm', 'Gm', 'Dm', 'Dm', 'Bb', 'C', 'F', 'A'], harm: true, leadPatch: 'brass', drums: rep(DR.bB2, 7, DR.bB8), mix: { harm: 0.8, riff: 0.9, low: 0.85, drums: 0.92 }, free: true,
+    tracks: guitars([g1, g2, r1, r2, chug('Bb2', 'F3', 'D3'), chug('C3', 'G3', 'E3'), chug('F3', 'C4', 'A3'), 'A2:4 A2:1 A2:1 A2:2 Bb2:4 A2:4']),
+    lead: ['D5:6 Eb5:2 D5:4 Bb4:4', 'Db5:6 C5:2 Bb4:4 G4:4', 'A4:4 D5:4 F5:8', 'Ab5:6 G5:2 F5:4 D5:4', 'Bb5:4 F5:4 D5:4 F5:4', 'E5:4 G5:4 C6:8', 'A5:6 G5:2 F5:4 C5:4', 'C#5:4 E5:4 G5:4 E5:4'] };
+  S.bC2 = { bars: 8, chords: ['Dm', 'Eb', 'F', 'Eb', 'Gm', 'F', 'Bb', 'A'], harm: true, mix: { lead: 1.05, riff: 1.1, drums: 1.1 }, drums: rep(DR.bC2, 7, DR.bC8), free: true,
+    tracks: guitars([gal('D3', 'D3', 'D3', 'Eb3'), gal('Eb3', 'Eb3', 'Eb3', 'F3'), gal('F3', 'F3', 'G3', 'Ab3'), gal('Eb3'), gal('G3', 'G3', 'F3', 'G3'), gal('F3', 'F3', 'Eb3', 'F3'), gal('Bb2', 'Bb2', 'C3', 'D3'), gal('A2', 'A2', 'Bb2', 'C#3')], 0.7),
+    lead: ['A4:4 D5:4 F5:4 A5:4', 'G5:6 Bb5:2 Eb5:8', 'F5:4 A5:4 C6:8', 'Bb5:6 G5:2 Eb5:8', 'D5:4 G5:4 Bb5:4 D6:4', 'C6:6 A5:2 F5:8', 'D6:6 Bb5:2 F5:4 D5:4', 'E5:4 A5:4 C#6:4 E5:4'] };
+}
 // 区間の名前 → つなぐ段（'|' の後ろがくり返す部分）
 const STAGE_CHAINS = {
-  '導入': ['intro', '|', 'A', 'A2'], '展開': ['A', 'A2'], '山場1': ['C'], '休み': ['B'], '展開2': ['A', 'A2'],
-  '山場2': ['C'], '休み2': ['B'], '山場3': ['C', 'Cup'],
+  '導入': ['intro', '|', 'A', 'A2'], '展開': ['A', 'A2'], '山場1': ['C'], '休み': ['B'], '展開2': ['A3', 'A2'],
+  '山場2': ['C2'], '休み2': ['B2'], '山場3': ['C', 'Cup'],
 };
-const BOSS_CHAINS = { 1: ['bIntro', '|', 'bA', 'bA2'], 2: ['bB'], 3: ['bC'] };
+const BOSS_CHAINS = { 1: ['bIntro', '|', 'bA', 'bA2'], 2: ['bB', 'bB2'], 3: ['bC', 'bC2'] };
 const parseChain = c => { const i = c.indexOf('|'); return { seq: c.filter(x => x !== '|'), loop: i < 0 ? 0 : i }; };
 
 /* ---------- FM の音色 ----------
@@ -398,7 +484,7 @@ const PATCH = {
   bass: { ops: [{ r: 1, lv: 1, env: E(0.002, 0.2, 0.55, 0.03) }, { r: 1, lv: 2.8, fb: 0.6, env: E(0.001, 0.06, 0.35, 0.03), to: 0 }, { r: 2, lv: 0.7, env: E(0.001, 0.025, 0, 0.02), to: 0 }] },
 };
 // 各パートの大きさ（曲ごとに最後にまとめて正規化する）
-const PART = { lead: 0.5, echo: 0.16, harm: 0.26, bass: 0.5, arp: 0.2, riff: 0.26, stab: 0.24, low: 0.22, drums: 0.9 };
+const PART = { lead: 0.5, counter: 0.24, echo: 0.16, harm: 0.26, bass: 0.5, arp: 0.2, riff: 0.26, stab: 0.24, low: 0.22, drums: 0.9 };
 
 /* ---------- ドラム（録音の再生の扱い: 合成 → 時代の質感 → 置くだけ） ---------- */
 const DRUM = { // [組（PCM の発音）, 大きさ, 長さ（秒）, 合成]
@@ -447,34 +533,32 @@ function score(seg) {
 }
 
 /* ---------- 合成 ---------- */
-function envAt(t, dur, e) {
-  const u = Math.min(t, dur);
-  let v = u < e.a ? u / e.a : e.s + (1 - e.s) * Math.exp(-(u - e.a) / e.d);
-  if (t > dur) v *= Math.exp(-(t - dur) / e.r);
-  return v;
-}
 // 1音を out に足す。t0, dur, lim は秒。lim を過ぎたら（同じ発音の次の音が来たら）4ms で切る。arp: 1/50秒ごとに切り替える音程（半音）
 function fmNote(out, p, t0, dur, m, vel, lim, arp, cent, shift) { // shift: out の頭が段の何標本目か（句の切れ目の余韻を焼くとき）
   const ops = p.ops, k = ops.length, f = hz(m) * Math.pow(2, (cent || 0) / 1200);
   let rel = 0; for (const o of ops) if (o.to === undefined) rel = Math.max(rel, o.env.r);
   const len = Math.min(dur + rel * 6, lim), n0 = Math.round(t0 * SYN) - (shift || 0), n = Math.ceil(len * SYN);
-  const ph = new Float64Array(k), prev = new Float64Array(k), mod = new Float64Array(k), lvl = ops.map(o => o.lv * (o.to === undefined ? vel : 0.6 + 0.4 * vel));
-  for (let j = 0; j < k; j++) ph[j] = 0; // 演算子の位相をずらすと、1:1 の変調で直流が出る（音の頭で揺れ、飽和の余裕を食う）
-  const vib = p.vib, sc = p.scoop;
-  for (let i = 0; i < n && n0 + i < out.length; i++) {
-    const t = i / SYN;
+  // 演算子の値は配列に取り出しておく（1標本ごとの読み出しを軽くする。計算の式と順は変えないので、音は1標本も変わらない）
+  const ph = new Float64Array(k), prev = new Float64Array(k), mod = new Float64Array(k), lvl = new Float64Array(k), rr = new Float64Array(k), fb = new Float64Array(k), to = new Int32Array(k);
+  const ea = new Float64Array(k), ed = new Float64Array(k), es = new Float64Array(k), er = new Float64Array(k);
+  for (let j = 0; j < k; j++) { const o = ops[j], e = o.env; lvl[j] = o.lv * (o.to === undefined ? vel : 0.6 + 0.4 * vel); rr[j] = o.r; fb[j] = o.fb || 0; to[j] = o.to === undefined ? -1 : o.to; ea[j] = e.a; ed[j] = e.d; es[j] = e.s; er[j] = e.r; }
+  // 位相は 0 から: 演算子の位相をずらすと、1:1 の変調で直流が出る（音の頭で揺れ、飽和の余裕を食う）
+  const vib = p.vib, sc = p.scoop, end = Math.min(n, out.length - n0);
+  for (let i = 0; i < end; i++) {
+    const t = i / SYN, u = t < dur ? t : dur;
     let fr = f;
     if (arp) fr *= Math.pow(2, arp[Math.floor(t * 50) % arp.length] / 12);
     if (sc && t < sc.t) fr *= Math.pow(2, sc.semi * (1 - t / sc.t) / 12);
     if (vib && t > vib.delay) fr *= 1 + vib.depth * Math.min(1, (t - vib.delay) / 0.2) * Math.sin(6.283185307 * vib.rate * (t - vib.delay));
-    mod.fill(0);
+    for (let j = 0; j < k; j++) mod[j] = 0;
     let y = 0;
     for (let j = k - 1; j >= 0; j--) {
-      const o = ops[j];
-      ph[j] += fr * o.r / SYN; ph[j] -= Math.floor(ph[j]);
-      const x = Math.sin(6.283185307 * ph[j] + mod[j] + (o.fb ? o.fb * prev[j] : 0)) * envAt(t, dur, o.env);
+      let q = ph[j] + fr * rr[j] / SYN; q -= Math.floor(q); ph[j] = q;
+      let v = u < ea[j] ? u / ea[j] : es[j] + (1 - es[j]) * Math.exp(-(u - ea[j]) / ed[j]);
+      if (t > dur) v *= Math.exp(-(t - dur) / er[j]);
+      const x = Math.sin(6.283185307 * q + mod[j] + fb[j] * prev[j]) * v;
       prev[j] = x;
-      if (o.to === undefined) y += x * lvl[j]; else mod[o.to] += x * lvl[j];
+      if (to[j] < 0) y += x * lvl[j]; else mod[to[j]] += x * lvl[j];
     }
     if (t > lim - 0.004) y *= Math.max(0, (lim - t) / 0.004);
     out[n0 + i] += y;
@@ -550,8 +634,8 @@ function* bakeSong(name, era) {
   }
   // 曲全体: 一番大きい段の山を 1 にそろえ（全部の段を同じ倍率で。段どうしの大きさの違いは残す）、軽く飽和させて山を丸め、0.9 に収める。
   // 山の鋭い段（旋律と和音が重なるサビ）ほど丸められて、詰まった大きな音に聞こえる（今のチップチューンの仕上げ）
-  let pk = 0;
-  for (const [f, p] of Object.values(raw)) { for (let i = 0; i < f.length; i++) pk = Math.max(pk, Math.abs(f[i] + p[i])); yield 'peak'; } // a step per segment, so that baking a little each frame never stops the game long
+  let pk = S.pk || 0; // pk: 山の基準を決めておく曲（一番大きかった段を作り替えても、ほかの段の大きさを変えない）
+  for (const [id, [f, p]] of Object.entries(raw)) { if (S.pk || S.segs[id].free) continue; for (let i = 0; i < f.length; i++) pk = Math.max(pk, Math.abs(f[i] + p[i])); yield 'peak'; } // a step per segment, so that baking a little each frame never stops the game long
   const k = pk > 0 ? 1 / pk : 1, dn = Math.tanh(SAT);
   const fin = (f, p) => { for (let i = 0; i < f.length; i++) f[i] *= k; if (era) dac(f); for (let i = 0; i < f.length; i++) f[i] = 0.9 * (S.gain || 1) * Math.tanh((f[i] + p[i] * k) * SAT) / dn; return f; };
   res.tails = {};

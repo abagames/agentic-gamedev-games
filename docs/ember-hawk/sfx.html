@@ -94,7 +94,7 @@ const SCENES = [
 const BK = window.BGMKIT;
 let player = null, want = { song: null, chain: [] };
 const BGM_LIST = [
-  ...[['stage', '1面'], ['jungle', '密林の河川'], ['city', '夜の工業都市'], ['snow', '凍土'], ['desert', '砂漠の採掘基地'], ['harbour', '港と艦隊'], ['fleet', '空中艦隊']].flatMap(([song, t]) => [...Object.entries(BK.STAGE_CHAINS).map(([n, c]) => [t + ' ' + n, '道中', () => ({ song, chain: c, sec: n })]),
+  ...[['stage', '1面'], ['jungle', '密林の河川'], ['city', '夜の工業都市'], ['snow', '凍土'], ['desert', '砂漠の採掘基地'], ['harbour', '港と艦隊'], ['fleet', '空中艦隊']].flatMap(([song, t]) => [...Object.keys(BK.STAGE_CHAINS).map(n => [t + ' ' + n, '道中', () => ({ song, chain: BK.STAGE_CHAINS[n], sec: n })]),
     [t + ' 溜め → サビ', '山場の直前のフィルからサビへ', () => ({ song, chain: ['fill', '|', 'C'], sec: '溜め' })]]),
   ...[1, 2, 3].map(k => ['最終ボス 第' + k + '段階', 'ボス', () => ({ song: 'final', chain: BK.BOSS_CHAINS[k], sec: 'ボス' + k })]),
   ...[1, 2, 3].map(k => ['ボス 第' + k + '段階', 'ボス', () => ({ song: 'boss', chain: BK.BOSS_CHAINS[k], sec: 'ボス' + k })]),

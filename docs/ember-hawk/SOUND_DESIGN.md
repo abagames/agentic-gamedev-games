@@ -194,15 +194,18 @@ What could not be found out: the BPM of each piece (other than 134 for Gradius s
 | Section | Segments (what follows "\|" repeats) |
 |---|---|
 | Intro | Music intro \| A → A' |
-| Build, build 2 | A → A' |
+| Build | A → A' |
+| Build 2 | A3 → A' |
 | Lead-in (from about 7 s before each peak) | Fill (1 to 4 bars, from a phrase boundary) → the segments of that peak |
-| Peak 1, peak 2 | Chorus C |
-| Peak 3 | Chorus C → chorus a whole tone up |
-| Rest, rest 2 | B |
+| Peak 1 | Chorus C |
+| Peak 2 | Chorus C2 |
+| Peak 3 | Chorus C → chorus C2 a whole tone up |
+| Rest | B |
+| Rest 2 | B2 |
 | The boss's appearance (3.3 s) | No music (lets the 3.2 s warning sound of the appearance be heard) |
 | Boss phase 1 | Boss intro \| boss A → A' |
-| Boss phase 2 | Boss B (rock beat, riff and brass) |
-| Boss phase 3 (below 35% health) | Boss C (gallop, distorted lead) |
+| Boss phase 2 | Boss B (rock beat, riff and brass) → B2 |
+| Boss phase 3 (below 35% health) | Boss C (gallop, distorted lead) → C2 |
 | Destroyed or escaped, result | The music fades in 0.8 s (nothing plays on the result screen) |
 
 The section times are read from `SECTIONS` in `main.js`. The match between section names and sequences is `STAGE_CHAINS` and `BOSS_CHAINS` in `bgm.js`. When making a new stage, follow "Music per stage" below.
@@ -224,6 +227,34 @@ What to change when making stage 2 (there is one stage now, so it is not changed
 - `arrange()` receives the stage and returns that stage's music and sequence. In the boss section it returns the shared boss music (the final boss music on the final stage).
 - Bake only the music of the present stage and the boss music (baking all pieces would cause a wait when sound is enabled).
 - Repeat the items of `tools/bgm-test.cjs` (tempo, melody, simultaneous voices, order of loudness, a lead-in per peak) for each stage.
+
+### Variation segments (all seven stages, the shared boss and the final boss)
+
+Every stage played the same chorus at peaks 1 and 2 and the same segments in both rests and both builds, and the bosses' phases 2 and 3 repeated 8 bars. The author heard a trial on the farmland and the shared boss and approved it ("ok, extend it"); the other stages and `final` have not been heard by the author yet.
+
+| Where | Before | Now |
+|---|---|---|
+| Build 2 | A → A' | A3 → A' |
+| Peak 2 | C | C2: the chorus with a counter-melody (`counter`, a low distorted lead); its last 4 bars are a new melody that opens upwards |
+| Rest 2 | B | B2: B's melody alone on the distorted lead over a thinned accompaniment; the drums come back in its last 4 bars |
+| Peak 3 | C → C a tone up | C → C2 a tone up (`Cup`) |
+| Boss phase 2 | bB | bB → bB2 (the riff a 4th higher, then back home and up) |
+| Boss phase 3 | bC | bC → bC2 (the gallop's root climbs; snare on the off-beats) |
+
+| Stage | A3 | B2 |
+|---|---|---|
+| Farmland | A on low brass, broken chords, toms | held bass, a sparse bass drum |
+| Jungle | A an octave lower, high plucked answers | hand drums and log drum |
+| City | A on the low strings, anvil in front | one anvil stroke a bar |
+| Snow | A an octave lower over a train-like snare | the bell-like broken chords |
+| Desert | brass over hand drums, no snare | the hand drum far off |
+| Harbour | distorted lead over a snare march | a quiet snare |
+| Air fleet | brass over half-time drums | only the bass's pulse |
+
+- They are made by `vary` in `bgm.js` (A3, B2, C2, Cup from A, B, C). Segments marked `free` are left out when a piece's peak is measured, and `pk` (city, snow, whose loudest segment was the old `Cup`) fixes that peak; so every earlier segment except `Cup` is the same as before, sample for sample.
+- FM voices at most 7. Baking: 40 to 45% longer with the added segments, brought back to about 10% over the old time (air fleet 1.9 → 2.1 s here) by a faster `fmNote` that gives the same samples.
+- Weak: a boss phase often ends within its first 8 bars (13 s), so bB2 and bC2 are heard late or not at all.
+- To listen: `sfx.html`, the buttons of each stage's sections (展開 / 展開2, 山場1 / 山場2, 休み / 休み2).
 
 ### Joins
 

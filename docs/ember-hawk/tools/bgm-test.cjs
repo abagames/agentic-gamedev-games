@@ -25,7 +25,7 @@ const hash = y => crypto.createHash('sha256').update(Buffer.from(y.buffer, y.byt
     for (const pt of [seg.bass, seg.arp]) if (pt && !Array.isArray(pt) && pt.length !== 16) bad.push(`${sn}/${id} 音型の長さ`);
   }
   for (const c of [...Object.values(B.STAGE_CHAINS)]) for (const x of c) for (const sn of Object.keys(B.SONGS)) if (sn !== 'boss' && sn !== 'final' && x !== '|' && !B.SONGS[sn].segs[x]) bad.push('段がない ' + sn + '/' + x);
-  for (const c of Object.values(B.BOSS_CHAINS)) for (const x of c) if (x !== '|' && !B.SONGS.boss.segs[x]) bad.push('段がない ' + x);
+  for (const c of Object.values(B.BOSS_CHAINS)) for (const x of c) for (const sn of ['boss', 'final']) if (x !== '|' && !B.SONGS[sn].segs[x]) bad.push('段がない ' + sn + '/' + x);
   check('A0', '楽譜がそろっている（どの小節も16分音符16個、段の並びの名前が全部ある）', bad.length === 0, bad.slice(0, 6).join(', ') || undefined);
 }
 check('T1', 'テンポが速い（道中、ボスとも 140BPM 以上）', Object.values(B.SONGS).every(x => x.bpm >= 140), `道中 ${B.SONGS[SONG].bpm} / ボス ${B.SONGS.boss.bpm}`);
@@ -65,7 +65,7 @@ for (const mode of ['era', 'raw']) for (const n of Object.keys(B.SONGS)) { const
       for (let i = 0; i < w; i++) mx = Math.max(mx, Math.abs(seg[t.off + i] - t.y[i]));
       let e = 0; for (let i = w; i < t.y.length; i++) e = Math.max(e, Math.abs(t.y[i]));
       if (mx > 1e-4) bad.push(`${mode}/${id}@${j} 差 ${mx.toExponential(1)}`); if (e < 0.01) bad.push(`${mode}/${id}@${j} 余韻なし`);
-      for (const B8 of ['A', 'A2', 'B', 'C', 'bA', 'bA2', 'bB', 'bC']) if (!d.tails[B8] && d.segs[B8]) bad.push(`${B8} の余韻がない`);
+      for (const B8 of ['A', 'A2', 'A3', 'B', 'B2', 'C', 'C2', 'bA', 'bA2', 'bB', 'bB2', 'bC', 'bC2']) if (!d.tails[B8] && d.segs[B8]) bad.push(`${B8} の余韻がない`);
     } }
   check('A3', '句の切れ目の余韻は、移る区間で元の段と同じ値（継ぎ目が出ない）、余韻に音がある', bad.length === 0, bad.slice(0, 4).join(', ') || `${n} か所`);
 }
@@ -163,7 +163,7 @@ function simulate(runs) {
   check('B0c', 'ボスの曲は出現の警告のあとに始まる', bossStart && bossStart[0] - OFF >= BOSS_T + B.BOSS_GAP - 0.02, bossStart && `${(bossStart[0] - OFF).toFixed(2)}秒`);
   // 山場の始まりとサビの頭のずれ（最初のプレイ）
   const peaks = SECTIONS.filter(s => s[3] === 'peak'), gaps = [];
-  for (const [name, t0] of peaks) { const c = segs.find(e => (e[3] === 'C' || e[3] === 'Cup') && e[0] - OFF > t0 - 2 && e[0] - OFF < t0 + 3); gaps.push(c ? +(c[0] - OFF - t0).toFixed(2) : null); }
+  for (const [name, t0] of peaks) { const c = segs.find(e => (e[3] === 'C' || e[3] === 'C2' || e[3] === 'Cup') && e[0] - OFF > t0 - 2 && e[0] - OFF < t0 + 3); gaps.push(c ? +(c[0] - OFF - t0).toFixed(2) : null); }
   info.chorusOffset = gaps;
   check('B0d', 'サビの頭が山場の始まりから ±0.8秒以内（フィルのあと）', gaps.every(g => g !== null && Math.abs(g) <= 0.8), `ずれ ${gaps.join(', ')} 秒`);
   // 曲が鳴っている間に段の切れ目（無音）がない
