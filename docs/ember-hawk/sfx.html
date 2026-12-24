@@ -54,6 +54,10 @@ const LABEL = {
   warnNext: ['後方からの敵の警告（2機目以降）', '来る順に1回ずつ'],
   heavyShot: ['大型高速弾の発射', '探照灯・高射砲・飛行船が自機を見つけたとき'],
   bossAppear: ['ボスの出現', '長い警告音（サイレン4回）'],
+  ringFire: ['敵弾: 全方位と壁', '面で押し出す太い音'], burstFire: ['敵弾: 連射', '乾いた4打'], missileFire: ['敵弾: ミサイル', '点火と噴射'],
+  shotFast: ['ショット: GALE FALCON', '軽く鋭い'], shotPower: ['ショット: IRON CONDOR', '低く太い'],
+  shotBlock: ['撃ち込み: 効かない', '装甲、閉じた核'], shotCrit: ['撃ち込み: ボスの残りわずか', '残り2割未満'],
+  uiMove: ['画面: 動く', '選ぶ画面、設定、CONTINUE'], uiOk: ['画面: 決める', ''], uiBack: ['画面: 戻る', ''],
   titleHit: ['タイトルのロゴの着地', '重い一打'], start: ['スタート', 'タイトルでキーを押したときの決定音'],
 };
 let AC = null, master = null, out = null, era = true;
@@ -76,7 +80,7 @@ const mixer = new K.Mixer((name, o) => {
   const src = AC.createBufferSource(), g = AC.createGain();
   src.buffer = set(name)[K.pickVar(name, o)];
   g.gain.value = K.PROG[name].gain * (o.vol === undefined ? 1 : o.vol);
-  src.connect(g).connect(master); src.start(); return src;
+  src.connect(g).connect(master); src.start(); if (K.PROG[name].duck && player) player.duck(AC.currentTime, ...K.PROG[name].duck); return src;
 }, n => { try { n.stop(); } catch (e) {} });
 const emit = (name, o) => { ensure(); AC.resume(); mixer.emit(name, AC.currentTime, o); };
 // a timeline of [seconds, name, opts]
@@ -88,6 +92,9 @@ const SCENES = [
   ['ボス戦の山場', '部位破壊 → 撃破の流れ（轟き＋連鎖 2.4秒 → 最後の1発）', () => { const L = [[0, 'bossPart'], [2.0, 'bossRumble']]; for (let t = 2.0; t < 4.4; t += 0.05 + Math.random() * 0.05) L.push([t, 'bossChain']); L.push([4.4, 'bossKill']); return L; }],
   ['山場の混雑', 'ショットの連射、爆発、敵弾の中で 2秒の時点で被弾', () => { const L = []; for (let t = 0; t < 4; t += 1 / 18) L.push([t, 'shot']); for (let t = 0; t < 4; t += 0.15 + Math.random() * 0.3) L.push([t, Math.random() < 0.7 ? 'explodeSmall' : 'explodeMedium']); for (let t = 0.3; t < 4; t += 0.6) L.push([t, 'enemyFire']); L.push([1.0, 'warnBehind'], [2.0, 'playerDown'], [3.3, 'explodeLarge']); return L; }],
   ['撃ち込み', 'ショットの連射で中型機に当て続ける 3秒', () => { const L = []; for (let t = 0; t < 3; t += 1 / 18) L.push([t, 'shot'], [t + 0.03, 'shotHit']); return L; }],
+  ['敵の発射4種', '狙い撃ち → 全方位 → 連射 → ミサイル', () => [[0, 'enemyFire'], [1, 'ringFire'], [2, 'burstFire'], [3, 'missileFire']]],
+  ['ショット3機', 'EMBER HAWK → GALE FALCON → IRON CONDOR、2秒ずつ', () => { const L = []; ['shot', 'shotFast', 'shotPower'].forEach((n, k) => { for (let t = 0; t < 2; t += 1 / 18) L.push([k * 2.4 + t, n]); }); return L; }],
+  ['ボスへの撃ち込み', '効かない → いつもの音 → 残りわずか、2秒ずつ', () => { const L = []; ['shotBlock', 'shotHit', 'shotCrit'].forEach((n, k) => { for (let t = 0; t < 2; t += 1 / 18) L.push([k * 2.4 + t, 'shot'], [k * 2.4 + t + 0.03, n]); }); return L; }],
   ['ショットの連射だけ', '4秒（18発/秒、80ms で間引き）', () => { const L = []; for (let t = 0; t < 4; t += 1 / 18) L.push([t, 'shot']); return L; }],
 ];
 // 曲: ゲームと同じ Player を、選んだ区間の段の並びで動かす

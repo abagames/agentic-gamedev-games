@@ -679,7 +679,8 @@ function arrange(t, s) {
    新しい段を頭から鳴らす。切れ目では、前の段の余韻だけを焼いた素材へ移るので、鳴っている音は自然に消える。
    新しい区間の段の並びに今の段が含まれていれば切らずにそのまま続ける（例: 前奏 → A のあとに「展開」になっても A を続ける）。 */
 function Player(ac, dest) {
-  this.ac = ac; this.bus = ac.createGain(); this.bus.gain.value = 0; this.bus.connect(dest);
+  this.ac = ac; this.bus = ac.createGain(); this.bus.gain.value = 0;
+  this.dk = ac.createGain(); this.bus.connect(this.dk).connect(dest); this.dkTo = 1; this.dkEnd = 0; // 大きな爆発のあいだ曲を下げる（duck）
   this.data = { era: {}, raw: {} };
   this.q = []; this.song = null; this.chain = null; this.key = null; this.idx = 0; this.origin = 0;
   this.lastT = null; this.muted = true; this.log = []; this.fx = [];
@@ -722,6 +723,12 @@ Player.prototype.setMute = function (m, now) {
   if (m === this.muted) return; this.muted = m;
   const g = this.bus.gain; g.cancelScheduledValues(now); g.setTargetAtTime(m ? 0 : BGM_GAIN, now, 0.03);
   this.note(now, m ? 'mute' : 'unmute');
+};
+// 曲を to 倍まで下げ、hold 秒おいて rel 秒で戻す。もっと深く下げている途中なら、浅いほうでは上書きしない
+Player.prototype.duck = function (now, to, hold, rel) {
+  if (now < this.dkEnd && this.dkTo < to) return;
+  const g = this.dk.gain; g.cancelScheduledValues(now); g.setTargetAtTime(to, now, 0.012); g.setTargetAtTime(1, now + hold, rel / 3);
+  this.dkTo = to; this.dkEnd = now + hold;
 };
 // off: 段の頭からこの秒数だけ飛ばして鳴らす（つなぎを拍単位で短くするとき）。it.start は飛ばさなかったときの頭
 Player.prototype.play = function (seg, when, mode, crash, off) {

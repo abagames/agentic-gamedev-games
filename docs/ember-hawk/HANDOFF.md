@@ -53,6 +53,7 @@ The code, the output of the tools and the saved recordings use Japanese names. T
 ## Present state
 
 - **On main**: the `ember-hawk` branch (90-nodevkeys) was squashed onto main as one commit, with a tile in the root `README.md`; `screenshot.gif` (240×320, 7 s at 24 fps) is the farmland's airbase and its boss, cut from the stage 1 trailer. `snapshots/`, `playtests/`, `reports/` and `shots/` stay local.
+- **10 more sound effects (not saved in a build, not heard)**: three more kinds of enemy fire, a shot sound for each ship, hits that do no harm and hits on a dying boss, the menus; the music steps back for the heaviest explosions (`SOUND_DESIGN.md` §3, "Added after 91-gamepad"). Not done: sounds for GAME OVER and the endings, ambience.
 - **Music variation (not saved in a build)**: a second build, rest and peak of their own on all seven stages, and 16 bars instead of 8 in the bosses' phases 2 and 3 (`SOUND_DESIGN.md` §9, "Variation segments"). The author approved it on the farmland and the shared boss; the rest is not heard yet.
 - **91-gamepad (`snapshots/ember-hawk/91-gamepad/`, not played)**: a gamepad (standard mapping) turned into the keys; `tools/pad-test.cjs`. Not tried with a real pad.
 - **90-nodevkeys (`snapshots/ember-hawk/90-nodevkeys/`, not played)**: the development keys removed.

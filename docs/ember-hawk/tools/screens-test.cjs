@@ -59,6 +59,10 @@ const R = path.resolve(__dirname, '..'), OUT = path.join(R, 'shots', 'screens');
   await p.keyboard.press('ArrowDown'); await p.keyboard.press('Space'); await p.waitForTimeout(300);
   s = await p.evaluate(() => ({ page: window.__proto.menu.page }));
   check('REVERSE が開くまでは ↓ ひとつで SETTINGS、Space で設定の画面', s.page === 'set', s);
+  { const ui = () => p.evaluate(() => window.__proto.sfx.log.filter(e => /^ui/.test(e[1])).map(e => e[1])), press = async k => { const a = (await ui()).length; await p.keyboard.press(k); await p.waitForTimeout(150); return (await ui()).slice(a).join(); };
+    const got = [await press('ArrowDown'), await press('ArrowUp'), await press('Escape'), await press('Space'), await press('KeyQ')]; // 設定の中で ↓ ↑、戻る、もう一度開く、何も変わらないキー
+    check('画面の操作音: 動く・動く・戻る・決める、何も変わらないキーは鳴らない', got.join('|') === 'uiMove|uiMove|uiBack|uiOk|', got);
+    await p.evaluate(() => { window.__proto.menu.srow = 0; }); }
   await p.keyboard.press('ArrowRight'); await p.keyboard.press('ArrowDown'); await p.keyboard.press('Space'); await p.waitForTimeout(300); await shot('settings');
   s = await p.evaluate(() => ({ sound: localStorage.getItem('ember-hawk-sound'), music: localStorage.getItem('ember-hawk-music'), on: window.__proto.bgm.on }));
   check('SOUND と MUSIC を切るとブラウザに残る', s.sound === 'false' && s.music === 'false' && s.on === false, s);

@@ -16,9 +16,11 @@ const check = (name, ok, val) => { checks.push([name, !!ok, val]); };
 
 /* ---------- A. キット ---------- */
 const EVENTS = ['explodeSmall', 'explodeMedium', 'dyingPop', 'explodeLarge', 'bossPart', 'bossChain', 'bossRumble', 'bossKill', 'chunkLand', 'splash', 'shot', 'shotHit', 'enemyFire',
-  'playerDown', 'extend', 'warnBehind', 'warnNext', 'heavyShot', 'bossAppear', 'titleHit', 'start'];
-const SCREEN_EVENTS = ['titleHit', 'start']; // the title's (tools/screens-test.cjs checks that they sound); not in play
-const CAP = { shot: 0.12, shotHit: 0.1, explodeLarge: 2.4, bossPart: 2.4, bossRumble: 2.8, bossKill: 4.5, bossAppear: 3.2, titleHit: 2.6 }; // そのほかの効果音は 1.4 秒、音型（jingle）は 1.6 秒まで
+  'playerDown', 'extend', 'warnBehind', 'warnNext', 'heavyShot', 'bossAppear', 'titleHit', 'start',
+  'ringFire', 'burstFire', 'missileFire', 'shotFast', 'shotPower', 'shotBlock', 'shotCrit', 'uiMove', 'uiOk', 'uiBack'];
+const SMALL = ['shot', 'shotFast', 'shotPower', 'shotHit', 'shotBlock', 'shotCrit']; // 連射で鳴り続ける音
+const SCREEN_EVENTS = ['titleHit', 'start', 'uiMove', 'uiOk', 'uiBack']; // the title's (tools/screens-test.cjs checks that they sound); not in play
+const CAP = { shot: 0.12, shotFast: 0.12, shotPower: 0.12, shotHit: 0.1, shotBlock: 0.1, shotCrit: 0.1, explodeLarge: 2.4, bossPart: 2.4, bossRumble: 2.8, bossKill: 4.5, bossAppear: 3.2, titleHit: 2.6 }; // そのほかの効果音は 1.4 秒、音型（jingle）は 1.6 秒まで
 const capOf = n => CAP[n] || (K.PROG[n].kind === 'jingle' ? 1.6 : 1.4);
 function hpEnergy(x, fc) { // fc より上の成分の割合（2段の高域通過）
   let a1 = 0, b1 = 0, a2 = 0, b2 = 0, eh = 0, et = 0;
@@ -40,15 +42,15 @@ const M = {}, MR = {};
 for (const n of K.names()) { M[n] = measure(n, true); MR[n] = measure(n, false); }
 info.kit = Object.fromEntries(Object.entries(M).map(([n, m]) => [n, Object.fromEntries(Object.entries(m).map(([k, v]) => [k, +v.toFixed(4)]))]));
 const missing = EVENTS.filter(n => !K.PROG[n]);
-check('A1 3章の出来事とタイトルにすべて音がある（21種）', missing.length === 0 && EVENTS.length === 21 && K.names().length === 21, missing);
+check('A1 3章の出来事とタイトルにすべて音がある（31種）', missing.length === 0 && EVENTS.length === 31 && K.names().length === 31, missing);
 const long = K.names().filter(n => M[n].len > capOf(n) + 1e-6).map(n => `${n} ${M[n].len.toFixed(2)}s`);
 check('A2 長さが上限以内（効果音 1.4秒、ショット 0.12秒、撃ち込み 0.1秒、大爆発 2.4秒、轟き 2.8秒、ボス撃破 4.5秒、音型 1.6秒）', long.length === 0, long);
-const loudest = Math.max(...K.names().map(n => M[n].peak)), quiet = K.names().filter(n => n !== 'shot' && n !== 'shotHit' && M[n].peak < 0.09);
+const loudest = Math.max(...K.names().map(n => M[n].peak)), quiet = K.names().filter(n => !SMALL.includes(n) && M[n].peak < 0.09);
 check('A3 出力の大きさ: 一番大きい音が 0.5〜0.65（06 で全体を下げた）、ショットと撃ち込み以外で小さすぎる音（ピーク 0.09 未満）がない', loudest >= 0.5 && loudest <= 0.65 && quiet.length === 0, { loudest: +loudest.toFixed(2), quiet });
 const ord = ['explodeSmall', 'explodeMedium', 'explodeLarge', 'bossKill'];
 const ordOk = k => ord.every((n, i) => i === 0 || M[n][k] > M[ord[i - 1]][k]);
 check('A4 爆発の小 < 中 < 大 < ボス撃破（音の量と低音の割合の両方）', ordOk('exposure') && ordOk('low'), ord.map(n => [n, +M[n].exposure.toFixed(4), +M[n].low.toFixed(2)]));
-check('A5 ショットと撃ち込みは小さい（ピーク 0.1 以下、音の量は小爆発の 1/20 以下）', ['shot', 'shotHit'].every(n => M[n].peak <= 0.1 && M[n].exposure <= M.explodeSmall.exposure / 20), ['shot', 'shotHit'].map(n => [n, +M[n].peak.toFixed(3), +(M[n].exposure / M.explodeSmall.exposure).toFixed(3)]));
+check('A5 ショットと撃ち込みは小さい（ピーク 0.1 以下、音の量は小爆発の 1/20 以下。機体ごとのショットと、効かない・残りわずかの撃ち込みも）', SMALL.every(n => M[n].peak <= 0.1 && M[n].exposure <= M.explodeSmall.exposure / 20), SMALL.map(n => [n, +M[n].peak.toFixed(3), +(M[n].exposure / M.explodeSmall.exposure).toFixed(3)]));
 check('A5b 中型機の連鎖爆発の1発は中爆発より小さく短い（音の量が 1/3 以下）', M.dyingPop.exposure <= M.explodeMedium.exposure / 3 && M.dyingPop.len < M.explodeMedium.len, [+M.dyingPop.exposure.toFixed(4), +M.explodeMedium.exposure.toFixed(4)]);
 const hiEra = Math.max(...K.names().map(n => M[n].hi)), hiRaw = Math.max(...K.names().map(n => MR[n].hi));
 check('A6 時代の質感: 4.2kHz より上の成分がどの音でも 1% 未満（素のままでは多い）', hiEra < 0.01 && hiRaw > 0.05, { era: +hiEra.toFixed(4), raw: +hiRaw.toFixed(3) });
@@ -59,6 +61,11 @@ check('A9 ボスの撃破は連鎖の1発と別の音（2倍以上長く、低�
 const same = [];
 for (const n of K.names()) { const p = K.PROG[n]; if (p.vars < 2) continue; const a = K.bake(n, 0, true), b = K.bake(n, 1, true); let d = 0; for (let i = 0; i < a.length; i++) d += Math.abs(a[i] - b[i]); if (d / a.length < 1e-3) same.push(n); }
 check('A10 変化が別の音になっている', same.length === 0, same);
+{ // 発射の4種と撃ち込みの3種は、聞き分けられる音域の違いがある（音の重心 = 零交差の数で比べる）
+  const zc = n => { const x = K.bake(n, 0, true); let z = 0; for (let i = 1; i < x.length; i++) if (x[i - 1] * x[i] < 0) z++; return z / 2 / (x.length / SR); };
+  const diff = (a, b) => Math.max(zc(a), zc(b)) / Math.min(zc(a), zc(b));
+  const rows = [['shot', 'shotFast'], ['shot', 'shotPower'], ['shotHit', 'shotBlock'], ['shotHit', 'shotCrit'], ['enemyFire', 'ringFire'], ['enemyFire', 'burstFire'], ['enemyFire', 'missileFire']].map(([a, b]) => [a, b, +diff(a, b).toFixed(2)]);
+  check('A14 機体ごとのショット、撃ち込みの種類、発射の種類は、もとの音と音域が違う（零交差で 1.2 倍以上）', rows.every(r => r[2] >= 1.2), rows); }
 { const a = K.bake('explodeLarge', 2, true), b = K.bake('explodeLarge', 2, true); check('A11 同じ種なら同じ音（検証を繰り返せる）', a.every((v, i) => v === b[i])); }
 { const src = fs.readFileSync(path.join(root, 'sfx.js'), 'utf8'), main = fs.readFileSync(path.join(root, 'main.js'), 'utf8');
   const code = s => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '');
@@ -175,15 +182,23 @@ const SECTIONS = [['山場3', 134, 170], ['ボス', 170, 240]]; // この2区間
   const natural = ['shot', 'shotHit', 'dyingPop', 'enemyFire', 'explodeSmall', 'explodeMedium', 'explodeLarge', 'chunkLand', 'warnBehind', 'warnNext', 'playerDown', 'bossAppear'];
   const allSeen = new Set([...seen, ...Object.keys(forced).filter(k => forced[k] > 0)]); if (forced.chunkLandAfterBomber > 0) allSeen.add('chunkLand');
   check('B6 通しの自動操縦で、ふだんの出来事の音がすべて鳴る（敵弾、墜落、後方の警告、ボスの出現を含む）', natural.every(n => seen.has(n)), natural.filter(n => !seen.has(n)));
-  check('B7 プレイの19種すべての音が、通しか場面を作ったときのどちらかで鳴った', EVENTS.filter(n => !SCREEN_EVENTS.includes(n)).every(n => allSeen.has(n)), EVENTS.filter(n => !SCREEN_EVENTS.includes(n) && !allSeen.has(n)));
+  // 全7面を自動操縦で通す（機体は順に変える）: 面のボスや敵だけが出す音もここで鳴る
+  const lv = await page.evaluate(() => { const P = window.__proto, out = []; for (let l = 0; l < 7; l++) { P.loadShip(l % 3); P.loadLevel(l); P.reset(11); P.setLives(999); for (let i = 0; i < 300 && P.game.state !== 'result'; i++) P.step(60); out.push([...new Set(P.sfx.log.filter(e => e[2] !== 'gated' && e[2] !== 'dropped').map(e => e[1]))]); } P.loadShip(0); P.loadLevel(0); P.reset(5); return out; });
+  for (const l of lv) for (const n of l) allSeen.add(n);
+  check('B7b どの面でも、その機体のショットだけが鳴る', lv.every((l, i) => ['shot', 'shotFast', 'shotPower'].every((n, k) => l.includes(n) === (k === i % 3))), lv.map(l => l.filter(n => /^shot(Fast|Power)?$/.test(n))));
+  check('B7 プレイの26種すべての音が、通しか場面を作ったときのどちらかで鳴った', EVENTS.filter(n => !SCREEN_EVENTS.includes(n)).every(n => allSeen.has(n)), EVENTS.filter(n => !SCREEN_EVENTS.includes(n) && !allSeen.has(n)));
   // B8: 音を有効にする: 素材が焼けて、遊べる
   await page.evaluate(() => window.__proto.reset(5));
   await page.evaluate(() => window.__proto.audioStart()); // sound is on from the start; a browser starts it at the first key press
-  await page.waitForTimeout(4000);
+  const ready = n => page.waitForFunction(n => window.__proto.sfx.baked >= n, n, { timeout: 15000, polling: 50 }).then(() => true, () => false);
+  await ready(31);
   const on = await page.evaluate(() => { const P = window.__proto; P.step(600); return { baked: P.sfx.baked, played: P.sfx.stats.played }; });
-  await page.evaluate(() => window.__proto.toggleEra()); await page.waitForTimeout(8000); // the texture's key was removed in 90
+  await page.evaluate(() => window.__proto.toggleEra()); await ready(31); // the texture's key was removed in 90
   const raw = await page.evaluate(() => { const P = window.__proto; P.step(300); return { era: P.sfx.era, baked: P.sfx.baked }; });
-  check('B8 音を有効にすると21種の素材が焼け、素のままへの切り替え（O）でも焼けてエラーが出ない', on.baked === 21 && raw.baked === 21 && raw.era === false && errors.length === 0, { on, raw, errors: errors.slice(0, 3) });
+  check('B8 音を有効にすると31種の素材が焼け、素のままへの切り替え（O）でも焼けてエラーが出ない', on.baked === 31 && raw.baked === 31 && raw.era === false && errors.length === 0, { on, raw, errors: errors.slice(0, 3) });
+  { // 最初のキーですぐ要る音（操作、ショット、撃ち込み）は、重い爆発より先に焼ける（短い順）
+    const order = K.names().sort((a, b) => K.PROG[a].len - K.PROG[b].len), first = ['uiMove', 'uiOk', 'uiBack', ...SMALL], src = fs.readFileSync(path.join(root, 'main.js'), 'utf8');
+    check('B8b 操作音とショットと撃ち込みは、焼く順の先頭 14 種に入る', /KIT\.names\(\)\.sort\(\(a, b\) => KIT\.PROG\[a\]\.len - KIT\.PROG\[b\]\.len\)/.test(src) && first.every(n => order.indexOf(n) < 14), first.map(n => [n, order.indexOf(n)])); }
   // C: 51-bonus2 と規則が同じ
   const snap = path.join(root, 'snapshots', 'ember-hawk', '51-bonus2', 'index.html');
   const pageOld = await open(snap);

@@ -63,6 +63,25 @@ Priority 1 is the highest. "Thinning" is the shortest interval when the same sou
 | The title's logo landing (72-title; heavier and longer in 73-quiet, the author: "it could be a little heavier and longer") | `titleHit` | A heavy blow: a sharp crack, two low thuds 0.09 s apart (95→28 Hz and 70→26 Hz), a thick low body, a metallic ring at 147 Hz dying over about 1.5 s, a long rumble and a scatter of embers. Outside play: on the title, when the logo stops and flashes | 1 | 0 | 1 | 2.6 s |
 | Start (72-title) | `start` | A jingle of decision: a snare tap, then two short brass notes rising a fifth (D5, then A5 over D5). When a key or click on the title, the demo or the records opens the choice | 1 | 300 ms | 1 | 0.6 s |
 
+### Added after 91-gamepad (10 sounds; not heard by the author yet)
+
+| Event | Name | Contents of the sound (layers) | Priority | Thinning | At once | Length |
+|---|---|---|---|---|---|---|
+| Enemy fire: all round, rows and walls | `ringFire` | A thick push: noise opening from the low range, a deep core, a second push 0.09 s on | 5 | 150 ms | 2 | 0.7 s |
+| Enemy fire: a burst | `burstFire` | 4 dry knocks 0.1 s apart | 5 | 300 ms | 2 | 0.5 s |
+| Enemy fire: a missile | `missileFire` | A crack of ignition, then a jet of noise that rises | 5 | 150 ms | 2 | 0.8 s |
+| GALE FALCON's shot | `shotFast` | `shot` higher, shorter and sharper | 6 | 80 ms | 1 | 0.08 s |
+| IRON CONDOR's shot | `shotPower` | `shot` lower and thicker | 6 | 80 ms | 1 | 0.12 s |
+| A hit that does no harm (armour, a shut core) | `shotBlock` | A muffled thud, no ring | 6 | 60 ms | 1 | 0.08 s |
+| A hit on a boss with under a fifth of its strength left | `shotCrit` | `shotHit` with grains breaking off | 6 | 60 ms | 1 | 0.1 s |
+| The choice, the settings, CONTINUE: move / decide / back | `uiMove`, `uiOk`, `uiBack` | One blip / two rising / one low | 2 | 40 ms | 1 | 0.07 to 0.2 s |
+
+- `enemyFire` stays for aimed shots and fans. None of the new fire sounds has a pitch or falls in pitch.
+- **The music steps back for the heaviest moments** (`duck` in `sfx.js`, `Player.duck` in `bgm.js`): `explodeLarge` to 0.7, `bossPart` 0.6, `bossKill` and `playerDown` 0.5, back within 0.5 to 1.6 s. The explosions themselves are as loud as before.
+- A short high note over ×4 kills was tried and removed (the author: "not needed").
+- The sounds are baked shortest first, so the choice's sounds and the shots are ready at the first keys.
+- The rules are untouched (`same-rules 91-gamepad` passes on all seven levels).
+
 The result-screen jingles (`jingleClear` for destroying the boss, `jingleFled` for its escape) were removed after 09 (the author: "not needed"). Nothing sounds on the result screen (B3 of `tools/sfx-test.cjs` watches for it).
 
 ### What was decided when making the list (changes and additions to the original guidelines)
@@ -106,7 +125,7 @@ The result-screen jingles (`jingleClear` for destroying the boss, `jingleFled` f
 
 | # | What is confirmed |
 |---|---|
-| A1 to A2 | The 19 kinds of §3 are all there. Lengths are within the limits (sound effects 1.4 s, shot 0.12 s, strike 0.1 s, large explosion 2.4 s, roar 2.8 s, boss destruction 4.5 s, boss appearance 3.2 s, note figures 1.6 s) |
+| A1 to A2 | The 31 kinds of §3 are all there. Lengths are within the limits (sound effects 1.4 s, shot 0.12 s, strike 0.1 s, large explosion 2.4 s, roar 2.8 s, boss destruction 4.5 s, boss appearance 3.2 s, note figures 1.6 s) |
 | A3 | Output level: the loudest sound is 0.5 to 0.65. No sound other than the shot and the strike is too quiet |
 | A4 to A5 | Explosion small < medium < large < boss destruction (both in the amount of sound and the proportion of low end). The shot and the strike peak at 0.1 or below, and their amount of sound is 1/20 of the small explosion or below. One shot of a medium craft's chained explosions is 1/3 of the medium explosion or below |
 | A6 | Board-like, the components above 4.2kHz are below 1% in every sound |
@@ -185,7 +204,7 @@ What could not be found out: the BPM of each piece (other than 134 for Gradius s
 | Form of the music | Segments are joined. The sequence of segments is set per section, and when the section changes, the present segment is cut **at its next phrase boundary** (every 4 bars, or the end of the segment) and the new segment plays from its start (the stage is matched in advance by links; the boss waits for the next bar, at most 1.67 s). If the new sequence contains the present segment, it continues without a cut. The story is in "Joins" below |
 | Entering a peak | From about 7.5 s before a peak (4 and a half bars + 0.25 s), a "lead-in". The fill is 1 to 4 bars (the last 1 bar is a snare roll, rising noise and a sustained bass; before that, a melody of rising broken chords and drums). From whichever phrase boundary of the previous segment **brings the start of the chorus closest to the start of the peak**, a fill of the remaining number of bars plays, and the chorus follows the fill. The measured offsets are 0.07 s at all 3 peaks |
 | Fixed material | Baked with seeded random numbers only. Uses neither the rules' random numbers `rnd()` nor `Math.random`. The music only reads the game's time and state |
-| Loudness | Whole music `BGM_GAIN = 0.5`. Each piece aligns the peak of its loudest segment to 1, saturates lightly (`SAT = 1.8`) to round the peaks, and fits within 0.9 × the piece's `gain` (stage 0.79, boss 0.95: the level at which the trials were heard, within 0.5 dB). The loudness of parts is `PART`, the factor per segment is the segment's `mix`. There is no mechanism that lowers the music for sound effects (the author: the sound effects do not have to be the lead) |
+| Loudness | Whole music `BGM_GAIN = 0.5`. Each piece aligns the peak of its loudest segment to 1, saturates lightly (`SAT = 1.8`) to round the peaks, and fits within 0.9 × the piece's `gain` (stage 0.79, boss 0.95: the level at which the trials were heard, within 0.5 dB). The loudness of parts is `PART`, the factor per segment is the segment's `mix`. The music is lowered only for the heaviest explosions (§3, "Added after 91-gamepad") |
 | When it stops | Sound disabled, music off (B), paused, when the page is hidden (when hidden, it stops together with the sound effects and on return resumes only if sound is enabled). It plays during autopilot (DEMO) too |
 | Baking | Needs no AudioContext, so it starts as the page opens, in slices of 8 ms, the stage piece first (the sound effects too). If the first key comes before the stage piece is done, it is finished on the spot (under 1 s), so that a run starts with its music. A browser allows no sound before the first key or click, so the first DEMO is silent. When the texture is switched, the new material starts from the next segment after baking finishes |
 
@@ -292,6 +311,6 @@ Measurement (RMS per segment, board-like): music intro 0.198, A 0.176, A' 0.184,
 
 - The author has heard the 16-bar trials only. Not heard: the stage's intro, A' second half, rest, links and raised chorus; the boss's intro, A' and phase 2.
 - How saturation is applied (`SAT`). Stronger makes the sound denser and louder, but muddies the clear sound of FM.
-- The balance with the sound effects. Lowering the music briefly at large explosions was offered in the trials and is not in the game.
+- The balance with the sound effects. Lowering the music briefly at large explosions is in the game now; its depth is not judged yet.
 - Whether the switches moved to phrase boundaries sound natural, and whether the crash is noisy (the fix after 09; the author has not listened yet).
 - Whether the links matched to the start of a section (links descending to a rest and rising to a build section, the place where the beat grid shifts in a link shortened by skipping beats at its head, the snare before the boss's phases) sound natural (the author has not listened yet; `reports/bgm-joins/`). The last about 3 s of peak 2 is the link to the rest.

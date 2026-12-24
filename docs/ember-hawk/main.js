@@ -987,17 +987,19 @@ const mixer = new KIT.Mixer((name, o) => {
   src.buffer = set[v];
   g.gain.value = KIT.PROG[name].gain * (o.vol === undefined ? 1 : o.vol);
   src.connect(g).connect(master); src.start();
+  if (KIT.PROG[name].duck && bgm) bgm.duck(AC.currentTime, ...KIT.PROG[name].duck); // the music steps back for the heaviest moments
   return src;
 }, node => { try { node.stop(); } catch (e) { /* already ended */ } });
-// bake every sound for one mode, a few at a time so the page does not stall
+// bake every sound for one mode, one variation at a time so the page does not stall. The short ones come first (the choice's, the shots, the
+// hits: under 0.1 s of work in all), so that they are there for the first keys; the great explosions take the most and are needed last
 function bakeAll(mode) {
   const out = sfxBufs[mode]; if (out.started) return; out.started = true;
-  const jobs = []; for (const n of KIT.names()) jobs.push(n);
+  const jobs = KIT.names().sort((a, b) => KIT.PROG[a].len - KIT.PROG[b].len); let set = [];
   const next = () => {
-    const n = jobs.shift(); if (!n) return;
-    const p = KIT.PROG[n], set = [];
-    for (let v = 0; v < p.vars; v++) { set.push(KIT.bake(n, v, mode === 'era')); }
-    out[n] = set; setTimeout(next, 0);
+    const n = jobs[0]; if (!n) return;
+    set.push(KIT.bake(n, set.length, mode === 'era'));
+    if (set.length >= KIT.PROG[n].vars) { out[n] = set; set = []; jobs.shift(); }
+    setTimeout(next, 0);
   };
   next();
 }
@@ -1863,12 +1865,12 @@ function gunboatUpdate(e, dt) {
   const m9 = mid(9) || e.scr;
   e.coreCd -= dt * DIFF.rate;
   if (e.coreCd <= 0) {
-    if (e.phase === 1) { e.coreCd = 2.8; sfx('enemyFire'); const ph = rnd() * 6.283; for (let i = 0; i < 12; i++) eFire(m9[0], m9[1], ph + i * 6.283 / 12, 95, 3); }
+    if (e.phase === 1) { e.coreCd = 2.8; sfx('ringFire'); const ph = rnd() * 6.283; for (let i = 0; i < 12; i++) eFire(m9[0], m9[1], ph + i * 6.283 / 12, 95, 3); }
     else if (e.phase === 2) { // a fan with a gap where the player was, then an aimed pair through it
       e.coreCd = 2.0; sfx('enemyFire'); const a = ang(m9[0], m9[1]);
       if ((e.fm = (e.fm || 0) + 1) % 2) { for (const o of fanK(5, 0.17, true)) eFire(m9[0], m9[1], a + o, 125, 1); timers.push({ t: 0.5, fn: () => { if (e.state === 0 && !e.dead) { const b = ang(m9[0], m9[1]); for (const sp of [165, 190]) eFire(m9[0], m9[1], b, sp, 2); } } }); }
       else { const ph = rnd() * 6.283; for (let i = 0; i < 16; i++) eFire(m9[0], m9[1], ph + i * 6.283 / 16, 105, 3); }
-    } else { e.coreCd = 1.5; sfx('enemyFire'); const ph = rnd() * 6.283; for (let i = 0; i < 18; i++) eFire(m9[0], m9[1], ph + i * 6.283 / 18, 112, 3); const a = ang(m9[0], m9[1]); for (const o of fan([-0.16, 0, 0.16])) eFire(m9[0], m9[1], a + o, 170, 2); }
+    } else { e.coreCd = 1.5; sfx('ringFire'); const ph = rnd() * 6.283; for (let i = 0; i < 18; i++) eFire(m9[0], m9[1], ph + i * 6.283 / 18, 112, 3); const a = ang(m9[0], m9[1]); for (const o of fan([-0.16, 0, 0.16])) eFire(m9[0], m9[1], a + o, 170, 2); }
   }
 }
 // screen box of each part (and the core) from its live voxels
@@ -1978,7 +1980,7 @@ function truefUpdate(e, dt) {
   const cb = e.boxes[9], cx = cb ? (cb[0] + cb[2]) / 2 : e.scr[0], cy = cb ? (cb[1] + cb[3]) / 2 : e.scr[1];
   e.coreCd -= dt * DIFF.rate;
   if (e.phase === 1) {
-    if (e.coreCd <= 0) { e.coreCd = 2.6; sfx('enemyFire'); const ph = rnd() * 6.283; for (let i = 0; i < 18; i++) { eFire(cx, cy, ph + i * 6.283 / 18, 100, 3); eFire(cx, cy, ph + (i + 0.5) * 6.283 / 18, 76, 3); } }
+    if (e.coreCd <= 0) { e.coreCd = 2.6; sfx('ringFire'); const ph = rnd() * 6.283; for (let i = 0; i < 18; i++) { eFire(cx, cy, ph + i * 6.283 / 18, 100, 3); eFire(cx, cy, ph + (i + 0.5) * 6.283 / 18, 76, 3); } }
   } else if (e.phase === 2) {
     // a curtain: while it shifts, each live engine drops shells straight down, so its path becomes a wall; stopped, an aimed seven-way
     truefCurtain(e, dt);
@@ -2097,7 +2099,7 @@ function bossUpdate(e, dt) {
   const cb = e.boxes[9], cx = cb ? (cb[0] + cb[2]) / 2 : e.scr[0], cy = cb ? (cb[1] + cb[3]) / 2 : e.scr[1];
   e.coreCd -= dt * DIFF.rate;
   if (e.phase === 1) {
-    if (e.coreCd <= 0) { e.coreCd = 2.2; sfx('enemyFire'); const ph = rnd() * 6.283; for (let i = 0; i < 18; i++) eFire(cx, cy, ph + i * 6.283 / 18, 100, 3); }
+    if (e.coreCd <= 0) { e.coreCd = 2.2; sfx('ringFire'); const ph = rnd() * 6.283; for (let i = 0; i < 18; i++) eFire(cx, cy, ph + i * 6.283 / 18, 100, 3); }
   } else if (e.phase === 2) {
     if (e.spinT > 0) { e.spinT -= dt; e.spin += dt * 4.2; if ((e.spinT * 8 | 0) !== ((e.spinT + dt) * 8 | 0)) for (const o of [0, Math.PI]) eFire(cx, cy, e.spin + o, 115, 3); }
     else if (e.coreCd <= 0) {
@@ -2107,7 +2109,7 @@ function bossUpdate(e, dt) {
     }
   } else {
     if (e.coreCd <= 0) {
-      e.coreCd = 1.3; sfx('enemyFire');
+      e.coreCd = 1.3; sfx('ringFire');
       const ph = rnd() * 6.283; for (let i = 0; i < 24; i++) eFire(cx, cy, ph + i * 6.283 / 24, 115, 3);
       const a = ang(cx, cy); for (const sp of [160, 185, 210]) eFire(cx, cy, a, sp, 2);
     }
@@ -2216,7 +2218,7 @@ function samUpdate(e, dt) {
 }
 // a missile climbs, turns after the ship for MISSILE_T at a limited rate, then flies straight. h: its heading, in (x, depth), 0 = to the right
 const MISSILE_T = 2.0, BEAM_HALF = 0.15;
-function fireMissile(x, y, rel, h, src) { fireSrc = src; sfx('enemyFire'); airEnemy('missile', T_MISSILE, { hp: 2, x, rel, y, y0: y, h, hb: [8, 9], src }); game.log.missiles++; }
+function fireMissile(x, y, rel, h, src) { fireSrc = src; sfx('missileFire'); airEnemy('missile', T_MISSILE, { hp: 2, x, rel, y, y0: y, h, hb: [8, 9], src }); game.log.missiles++; }
 function spawnGyro(n, side, y = 80) { for (let i = 0; i < n; i++) airEnemy('gyro', T_GYRO, { hp: 7, x: side * 60, rel: relOfScreenY(y), hy: y, cx: side * 60, cr: relOfScreenY(y), side, a: i * 6.283 / n, hb: [11, 11], cd: 1.6 + i * 0.55 }); }
 function spawnBats(n, side) {
   const lead = airEnemy('batl', T_BATL, { hp: 12, x: side * 22, rel: 70, vx: -side * 7.5, vrel: -15, side, hb: [13, 12] });
@@ -2337,13 +2339,13 @@ function trainUpdate(e, dt) {
     if (e.gunCd <= 0) { e.gunCd = 1.2; const a = ang(mx, last[3] - 4); for (const o of fan([-0.2, 0, 0.2])) eFire(mx, last[3] - 4, a + o, 150, 1); }
   } else if (e.phase === 2) { // rows of shells across the road, with a gap that steps to one side; aimed shells through the gap
     if (e.coreCd <= 0) {
-      e.coreCd = 1.15; sfx('enemyFire'); const N = 9; if (e.gap === undefined) { e.gap = 4; e.gd = 1; } e.gap += e.gd; if (e.gap >= 7 || e.gap <= 1) e.gd = -e.gd; else if (rnd() < 0.25) e.gd = -e.gd;
+      e.coreCd = 1.15; sfx('ringFire'); const N = 9; if (e.gap === undefined) { e.gap = 4; e.gd = 1; } e.gap += e.gd; if (e.gap >= 7 || e.gap <= 1) e.gd = -e.gd; else if (rnd() < 0.25) e.gd = -e.gd;
       for (let k = 0; k < N; k++) { if (k === e.gap || k === e.gap + (e.gap < 4 ? 1 : -1)) continue; const gx = 16 + k * 26, vx = (gx - mx) / 1.9, vy = 108; eFire(mx, last[3] - 6, Math.atan2(vy, vx), Math.hypot(vx, vy), 2); }
     }
     if (e.gunCd <= 0) { e.gunCd = 1.9; for (const sp of [140, 165]) eFire(mx, my, ang(mx, my), sp, 1); }
   } else { // the turret turns: streams that sweep over the player and back; a ring now and then
     if (e.gunCd <= 0) { e.gunCd = 0.13; e.ta += 0.13; const a = ang(mx, my) + Math.sin(e.ta * 1.5) * 0.95; for (const o of [-0.5, 0.5]) eFire(mx, my + 8, a + o, 150, 1); if (e.ta > 3.4) { e.ta = 0; e.gunCd = 1.0; } }
-    if (e.coreCd <= 0) { e.coreCd = 2.6; sfx('enemyFire'); const ph = rnd() * 6.283; for (let i = 0; i < 16; i++) eFire(mx, my, ph + i * 6.283 / 16, 105, 3); }
+    if (e.coreCd <= 0) { e.coreCd = 2.6; sfx('ringFire'); const ph = rnd() * 6.283; for (let i = 0; i < 16; i++) eFire(mx, my, ph + i * 6.283 / 16, 105, 3); }
   }
 }
 // a shot against the train: only the last car can be hurt; on the others it glances off
@@ -2351,7 +2353,7 @@ function trainShot(e, s) {
   for (const tag of [5, 6, 7]) {
     const b = (e.boxes || {})[tag]; if (!b || !(s.x > b[0] && s.x < b[2] && s.y > b[1] && s.y < b[3])) continue;
     const p = e.parts[tag], w = fromScreen(s.x, s.y, e.y + 5);
-    addP(K_SPARK, w[0], e.y + 5, w[1], R(-4, 4), R(2, 6), R(-4, 4) + e.wvz, 0.2, 0.25); sfx('shotHit');
+    addP(K_SPARK, w[0], e.y + 5, w[1], R(-4, 4), R(2, 6), R(-4, 4) + e.wvz, 0.2, 0.25); sfx(tag !== e.car ? 'shotBlock' : 'shotHit');
     vfx.hit(e, s.x, s.y, tag !== e.car); if (tag !== e.car) return true;
     p.hp--; e.hp--; e.flash = 0.04; if (rnd() < 0.28) chip(e, w[0], e.y + 4, w[1], 2);
     if (p.hp <= 0) { if (tag < 7) trainBreak(e, tag); else if (e.state === 0) { e.hp = 0; game.log.bossParts.push([+time.toFixed(2), tag]); killEnemy(e); } }
@@ -2481,7 +2483,7 @@ function snowAir(e, dt, pw, shot, ang) {
   if (e.kind === 'tilt') { // from one side to the other, twice: rows of shells straight down with a gap, and aimed pairs
     const out = e.t > 13, leg = Math.floor(e.t / 3.4), tx = out ? e.side * 80 : e.side * (leg % 2 ? -13 : 13), ty = relOfScreenY(out ? 30 : e.hy + Math.sin(e.t * 1.4) * 5);
     e.vx += (clamp((tx - e.x) * 1.1, -15, 15) - e.vx) * Math.min(1, dt * 2.2); e.x += e.vx * dt; e.rel += clamp((ty - e.rel) * 1.2, -12, 12) * dt; e.roll = clamp(-e.vx * 0.025, -0.35, 0.35);
-    if (e.row > 0) { e.rt -= dt; if (e.rt <= 0 && scr) { e.warn = false; e.row = 0; sfx('enemyFire'); const n = 8, g = e.gap; for (let k = 0; k < n; k++) if (k !== g && k !== g + 1 && (!SIDE || inX(scr[0] - 66 + k * 19, 2))) eFire(scr[0] - 66 + k * 19, scr[1] + 12, Math.PI / 2, 125, 1); e.cd = 0.9; } }
+    if (e.row > 0) { e.rt -= dt; if (e.rt <= 0 && scr) { e.warn = false; e.row = 0; sfx('ringFire'); const n = 8, g = e.gap; for (let k = 0; k < n; k++) if (k !== g && k !== g + 1 && (!SIDE || inX(scr[0] - 66 + k * 19, 2))) eFire(scr[0] - 66 + k * 19, scr[1] + 12, Math.PI / 2, 125, 1); e.cd = 0.9; } }
     else if (shot(e.cd <= 0 && !out)) { if ((e.fm = (e.fm || 0) + 1) % 2) { e.row = 1; e.rt = 0.5; e.warn = true; e.gap = clamp(Math.round((player.sx - scr[0] + 66) / 19) + (rnd() < 0.5 ? -2 : 1), 0, 6); } else { e.cd = 1.25; for (const o of [-26, 26]) for (const sp of tier() === 3 ? [145, 168] : [150]) eFire(scr[0] + o, scr[1] + 8, Math.atan2(player.sy - scr[1] - 8, player.sx - scr[0] - o), sp, 0); } }
     if (e.hp < e.max * 0.5 && rnd() < dt * 14) smoke(e.x + R(-3, 3), e.y + 2, e.z + R(-4, 4), 0.7); return true;
   }
@@ -2525,10 +2527,10 @@ function walkerUpdate(e, dt) {
   if (e.stomp) { const t = e.stomp, m = mid(t), q = qrot(entQ(e), [WALK[t][0] * 0.5, 0, WALK[t][1] * 0.5]); e.stomp = 0; if (m && m[1] > 0) { sfx('chunkLand', { vol: 0.6 }); shake(0.08, 1); vfx.puff(e.x + q[0], e.z + q[2], 3, 10); crackFrom(e, e.x + q[0], e.z + q[2], m[0] < (mid(9) || e.scr)[0] ? -1 : 1); } }
   const m9 = mid(9) || e.scr; e.gunCd -= dt * DIFF.rate; e.coreCd -= dt * DIFF.rate;
   // walking: the two bow guns fire straight down, a fence under the body between its left legs and its right ones
-  if (!e.open) { if (e.gunCd <= 0) { if (!(e.gk > 0)) { e.gk = 9; sfx('enemyFire'); } e.gk--; e.gunCd = e.gk ? 0.1 : 1.1; for (const o of [-18, 18]) eFire(m9[0] + o, m9[1] + 14, Math.PI / 2, 170, 1); } return; }
+  if (!e.open) { if (e.gunCd <= 0) { if (!(e.gk > 0)) { e.gk = 9; sfx('burstFire'); } e.gk--; e.gunCd = e.gk ? 0.1 : 1.1; for (const o of [-18, 18]) eFire(m9[0] + o, m9[1] + 14, Math.PI / 2, 170, 1); } return; }
   // kneeling: the open core throws its fire up; it rains down from one side of the screen to the other, then back
   if (e.coreCd <= 0) {
-    if (!(e.fk > 0)) { e.fk = 9; e.fs = -(e.fs || 1); e.fo = R(0, 26); sfx('enemyFire'); } e.fk--; const i = 8 - e.fk, two = e.phase === 3;
+    if (!(e.fk > 0)) { e.fk = 9; e.fs = -(e.fs || 1); e.fo = R(0, 26); sfx('burstFire'); } e.fk--; const i = 8 - e.fk, two = e.phase === 3;
     const toss = (tx, up, g) => { const vy = -Math.sqrt(2 * g * up), T = 2.15, n = ebullets.length; eFire(m9[0], m9[1], Math.atan2(vy, (tx - m9[0]) / T), Math.hypot(vy, (tx - m9[0]) / T), 1); ebullets[n].g = g; };
     const at = k => (e.fs > 0 ? 4 : 236) + e.fs * (k * 26 + e.fo * 0.5); toss(at(i), 74, 130); if (two) toss(240 - at(i), 92, 130);
     e.coreCd = e.fk ? 0.11 : two ? 0.9 : 1.1;
@@ -2555,7 +2557,7 @@ function updateCracks(dt) {
 function walkerShot(e, s) {
   const bx = e.boxes || {};
   for (const tag of [5, 6, 7, 8]) { const b = bx[tag], p = e.parts[tag]; if (!b || p.dead || !(s.x > b[0] && s.x < b[2] && s.y > b[1] && s.y < b[3])) continue; p.hp--; e.flash = 0.04; vfx.hit(e, s.x, s.y); sfx('shotHit'); addP(K_SPARK, b[4], b[5] + 2, b[6], R(-4, 4), R(2, 6), R(-4, 4) + e.wvz, 0.2, 0.25); if (p.hp <= 0) bossPartBreak(e, tag); return true; }
-  const b = bx[9]; if (b && s.x > b[0] - 4 && s.x < b[2] + 4 && s.y > b[1] && s.y < b[3]) { if (e.open) hitEnemy(e, s.x, s.y, 1); else { vfx.hit(e, s.x, s.y, true); const w = fromScreen(s.x, s.y, e.y + 7); addP(K_SPARK, w[0], e.y + 7, w[1], R(-4, 4), R(2, 6), R(-4, 4) + e.wvz, 0.2, 0.25); sfx('shotHit'); } return true; }
+  const b = bx[9]; if (b && s.x > b[0] - 4 && s.x < b[2] + 4 && s.y > b[1] && s.y < b[3]) { if (e.open) hitEnemy(e, s.x, s.y, 1); else { vfx.hit(e, s.x, s.y, true); const w = fromScreen(s.x, s.y, e.y + 7); addP(K_SPARK, w[0], e.y + 7, w[1], R(-4, 4), R(2, 6), R(-4, 4) + e.wvz, 0.2, 0.25); sfx('shotBlock'); } return true; }
   return false;
 }
 // ---- the desert ----
@@ -2633,7 +2635,7 @@ function desertAir(e, dt, pw, shot, ang) {
     const out = e.t > 11.5, tx = Math.sin(e.t * 0.62) * 14, ty = relOfScreenY(out ? -80 : 62 + Math.sin(e.t * 1.24) * 14); e.vx += (clamp((tx - e.x) * 1.2, -12, 12) - e.vx) * Math.min(1, dt * 2); e.x += e.vx * dt; e.vrel += (clamp((ty - e.rel) * 1.2, -14, 12) - e.vrel) * Math.min(1, dt * 2); e.rel += e.vrel * dt; e.roll = clamp(-e.vx * 0.02, -0.25, 0.25);
     // a beat: both wings rise (0.4 s), one comes down with a crescent of shells
     e.cd -= 0; const up = e.beat > 0 ? Math.sin(clamp(1 - e.beat / 0.55, 0, 1) * Math.PI) : 0, idle = Math.sin(e.t * 4) * 0.5; for (const t of [5, 6]) e.leg[t].y = idle + up * 3;
-    if (e.beat > 0) { const b0 = e.beat; e.beat -= dt; if (b0 > 0.14 && e.beat <= 0.14 && shot(!out)) { sfx('enemyFire'); e.side = -e.side; for (const sd of tier() === 3 && (e.bn = (e.bn || 0) + 1) % 3 === 0 ? [-1, 1] : [e.side]) { const x = scr[0] + sd * 34; for (let k = 0; k < 8; k++) eFire(x, scr[1] + 4, Math.PI / 2 - sd * (-0.28 + k * 0.17), 112, 1); } } }
+    if (e.beat > 0) { const b0 = e.beat; e.beat -= dt; if (b0 > 0.14 && e.beat <= 0.14 && shot(!out)) { sfx('ringFire'); e.side = -e.side; for (const sd of tier() === 3 && (e.bn = (e.bn || 0) + 1) % 3 === 0 ? [-1, 1] : [e.side]) { const x = scr[0] + sd * 34; for (let k = 0; k < 8; k++) eFire(x, scr[1] + 4, Math.PI / 2 - sd * (-0.28 + k * 0.17), 112, 1); } } }
     else if (shot(e.cd <= 0 && !out)) { e.beat = 0.55; e.cd = 1.25; if ((e.fm = (e.fm || 0) + 1) % 2 === 0) for (const sp of [150, 175]) eFire(scr[0], scr[1] + 20, ang(), sp, 0); }
     return true;
   }
@@ -2673,7 +2675,7 @@ function drillUpdate(e, dt) {
   // up through the sand: boulders that stop, hang, and go with the wind
   if (e.breach) { e.breach = false; if (q[1] > 0) { explode(b0.x, b0.y + 1, b0.z, 1.2); const n = e.phase === 3 ? 12 : 9, ph = R(0, 6.28); for (let i = 0; i < n; i++) { const k = ebullets.length, a = ph + i * 6.283 / n; eFire(q[0], q[1], a, 120 + (i % 3) * 40, 3); const b = ebullets[k]; b.c = 2; b.drag = 2.0; b.light = 3.2; b.life = 4.2; } } }
   // broadsides: each car in turn, to both sides of the way it faces
-  e.ripT -= dt * DIFF.rate; if (e.ripT <= 0) { if (e.rip < 0) { e.rip = 1; sfx('enemyFire'); } while (e.rip <= DRILL_N && S[e.rip].dead) e.rip++; if (e.rip <= DRILL_N) { const g = S[e.rip]; if (on(g)) for (const sd of [-1, 1]) { const a = Math.atan2(-Math.sin(g.h), Math.cos(g.h)) + sd * Math.PI / 2; eFire(g.scr[0] + Math.cos(a) * 12, g.scr[1] + Math.sin(a) * 12, a, 112, 1); } e.rip++; e.ripT = 0.13; } if (e.rip > DRILL_N) { e.rip = -1; e.ripT = 0.9; } }
+  e.ripT -= dt * DIFF.rate; if (e.ripT <= 0) { if (e.rip < 0) { e.rip = 1; sfx('burstFire'); } while (e.rip <= DRILL_N && S[e.rip].dead) e.rip++; if (e.rip <= DRILL_N) { const g = S[e.rip]; if (on(g)) for (const sd of [-1, 1]) { const a = Math.atan2(-Math.sin(g.h), Math.cos(g.h)) + sd * Math.PI / 2; eFire(g.scr[0] + Math.cos(a) * 12, g.scr[1] + Math.sin(a) * 12, a, 112, 1); } e.rip++; e.ripT = 0.13; } if (e.rip > DRILL_N) { e.rip = -1; e.ripT = 0.9; } }
   // the head: shells that start slow in its aim and gather speed
   e.gunCd -= dt * DIFF.rate; if (e.gunCd <= 0 && on(b0) && q[1] < player.sy - 50) { e.gunCd = S.every((g, i) => !i || g.dead) ? 0.8 : e.phase === 3 ? 1.1 : e.phase === 2 ? 1.3 : 1.5; sfx('enemyFire'); const a = Math.atan2(player.sy - q[1], player.sx - q[0]); for (const o of fanPlain(e.phase === 1 ? [-0.3, 0, 0.3] : e.phase === 2 ? [-0.28, 0, 0.28] : [-0.42, -0.14, 0.14, 0.42])) { const k = ebullets.length; eFire(q[0], q[1], a + o, 48, 2); const b = ebullets[k]; b.vx = Math.cos(a + o) * 48; b.vy = Math.sin(a + o) * 48; b.acc = 150; b.top = 245; } }
 }
@@ -2757,7 +2759,7 @@ function harbourAir(e, dt, pw, shot, ang) {
   }
   if (e.kind === 'broad') {
     e.vrel += ((e.t > 9 ? 30 : 13) - e.vrel) * Math.min(1, dt); e.rel += e.vrel * dt; e.x += (e.side * (22 + Math.sin(e.t * 1.2) * 1.5) - e.x) * Math.min(1, dt * 2); e.roll = Math.sin(e.t * 1.2) * 0.08;
-    if (scr && scr[1] > 20 && scr[1] < H - 20) { e.warn = e.cd < 0.4; if (e.cd <= 0) { e.k = (e.k + 1) % 4; e.cd = e.k ? 0.12 : 1.4; if (e.k) { if (e.k === 1) sfx('enemyFire'); const d = e.side > 0 ? Math.PI : 0; for (const o of [-14, 0, 14]) if (Math.hypot(scr[0] - player.sx, scr[1] + o - player.sy) > 50) eFire(scr[0] - e.side * 12, scr[1] + o, d, tier() === 3 ? 150 : 130, 1); } } } return true;
+    if (scr && scr[1] > 20 && scr[1] < H - 20) { e.warn = e.cd < 0.4; if (e.cd <= 0) { e.k = (e.k + 1) % 4; e.cd = e.k ? 0.12 : 1.4; if (e.k) { if (e.k === 1) sfx('burstFire'); const d = e.side > 0 ? Math.PI : 0; for (const o of [-14, 0, 14]) if (Math.hypot(scr[0] - player.sx, scr[1] + o - player.sy) > 50) eFire(scr[0] - e.side * 12, scr[1] + o, d, tier() === 3 ? 150 : 130, 1); } } } return true;
   }
   if (e.kind === 'zig') { // square corners: down, across, down
     e.pt -= dt; if (e.pt <= 0) { e.mv = 1 - e.mv; if (!e.mv) e.dir = -e.dir; e.pt = e.mv ? 0.62 : 0.5; e.k++; if (shot(e.k < 6 && (e.k & 1))) eFire(scr[0], scr[1], e.mv ? (e.dir > 0 ? 0.5 : Math.PI - 0.5) : ang(), 135, 0); }
@@ -2812,11 +2814,11 @@ function bshipUpdate(e, dt) {
   if (e.cook) { e.cookT -= dt; const m = mid(e.cook); if (e.cookT <= 0) { if (on(m)) { explode(e.boxes[e.cook][4], e.boxes[e.cook][5], e.boxes[e.cook][6], 1.0); sfx('explodeMedium'); for (let k = 0; k < 5; k++) eFire(m[0], m[1] + 8, Math.PI / 2 + (k - 2) * 0.24 + R(-0.06, 0.06), 88 + ((k * 2) % 5) * 13, 1); } e.cook = 0; e.cookCd = n >= 5 ? 1.2 : n >= 3 ? 2.0 : 3.2; } }
   else { e.cookCd -= dt * DIFF.rate; if (e.cookCd <= 0) { const l = holes.filter(t => on(mid(t))); if (l.length) { e.cook = l[Math.floor(rnd() * l.length)]; e.cookT = 0.5; } } }
   // a wall along the side: straight down, one after another; nothing from a hole
-  if (e.wallCd <= 0) { e.wallCd = e.phase === 3 ? 3.2 : 4.4; e.wd = -(e.wd || 1); sfx('enemyFire'); for (let q = 0; q < 18; q++) { const k = e.wd > 0 ? q : 17 - q; timers.push({ t: q * 0.07, fn: () => { if (e.dead || e.state || P[10 + Math.floor(k / 3)].dead) return; const b = e.boxes[10 + Math.floor(k / 3)], x = (b[0] + b[2]) / 2 + ((k % 3) - 1) * 20; if (!inX(x, 2)) return; fireSrc = e; eFire(x, b[3] - 4, Math.PI / 2, 128, 2); } }); } }
+  if (e.wallCd <= 0) { e.wallCd = e.phase === 3 ? 3.2 : 4.4; e.wd = -(e.wd || 1); sfx('burstFire'); for (let q = 0; q < 18; q++) { const k = e.wd > 0 ? q : 17 - q; timers.push({ t: q * 0.07, fn: () => { if (e.dead || e.state || P[10 + Math.floor(k / 3)].dead) return; const b = e.boxes[10 + Math.floor(k / 3)], x = (b[0] + b[2]) / 2 + ((k % 3) - 1) * 20; if (!inX(x, 2)) return; fireSrc = e; eFire(x, b[3] - 4, Math.PI / 2, 128, 2); } }); } }
 }
 function bshipShot(e, s) {
   for (let t = 10; t < 16; t++) { const b = e.boxes[t], p = e.parts[t]; if (s.x < b[0] || s.x > b[2] || s.y < b[1] || s.y > b[3]) continue; if (p.dead) { hitEnemy(e, s.x, s.y, 1); e.flash = 0; return true; } p.hp--; vfx.hit(e, s.x, s.y); sfx('shotHit'); if (p.hp <= 0) bshipBreak(e, t); return true; }
-  const y0 = e.boxes[10][1] - 6; if (s.y < y0 && s.y > y0 - 34 && s.x > e.scr[0] - 200 && s.x < e.scr[0] + 200) { vfx.hit(e, s.x, s.y, true); sfx('shotHit'); return true; } return false;
+  const y0 = e.boxes[10][1] - 6; if (s.y < y0 && s.y > y0 - 34 && s.x > e.scr[0] - 200 && s.x < e.scr[0] + 200) { vfx.hit(e, s.x, s.y, true); sfx('shotBlock'); return true; } return false;
 }
 function bshipBreak(e, t) {
   const p = e.parts[t], b = e.boxes[t]; p.dead = true; const vox = e.model.filter(v => v.alive && v.tag === t), q = entQ(e), gx = SHIP_GUNS[t - 10]; explode(b[4], b[5] + 1, b[6], 2.0); sfx('bossPart'); shake(0.25, 3); splash(b[4], 0.6, b[6] - 4, 50, true);
@@ -2842,7 +2844,7 @@ function spawnAa(list) { for (const [x, dz] of list) fixedGun('aa', T_AA, x, cam
 function aaUpdate(e, dt) {
   const s = e.scr; if (!s) return; e.cd -= dt * DIFF.rate; const can = s[1] > 16 && s[1] < H * 0.66 && inX(s[0], 6);
   if (e.k > 0) { e.ct -= dt; if (e.ct <= 0 && can) { e.ct = 0.075; e.k--; fireSrc = e; eFire(s[0], s[1], e.aim, 175, 0); if (!e.k) e.cd = 2.0; } if (!can) e.k = 0; }
-  else if (e.warn) { e.wt -= dt; if (!can || !farOff(s)) { e.warn = false; e.cd = 0.4; } else if (e.wt <= 0) { e.warn = false; e.aim = Math.atan2(player.sy - s[1], player.sx - s[0]); e.k = tier() === 1 ? 3 : 5; e.ct = 0; sfx('enemyFire', { vol: 0.5 }); } }
+  else if (e.warn) { e.wt -= dt; if (!can || !farOff(s)) { e.warn = false; e.cd = 0.4; } else if (e.wt <= 0) { e.warn = false; e.aim = Math.atan2(player.sy - s[1], player.sx - s[0]); e.k = tier() === 1 ? 3 : 5; e.ct = 0; sfx('burstFire', { vol: 0.5 }); } }
   else if (e.cd <= 0 && can && farOff(s)) { e.warn = true; e.wt = 0.5; }
 }
 function plateOff(e) { const q = entQ(e), vox = e.model.filter(v => v.alive && v.tag === 5); if (!vox.length) return; chunks.push({ o: vox.map(v => [v.x * e.vs, v.y * e.vs, (v.z + 6) * e.vs, v.c]), x: e.x, y: e.y, z: e.z - 3, q: [...q], vs: e.vs, mass: 10, vx: R(-5, 5), vy: R(3, 6), vz: -R(2, 6), w: [R(-5, 5), R(-3, 3), R(-5, 5)], g: 30, smoke: true, fire: false, sm: 0 }); for (const v of vox) v.alive = false; explode(e.x, e.y, e.z - 3, 0.6); sfx('explodeSmall'); addScore(60); e.hb = [10, 11]; }
@@ -2905,11 +2907,11 @@ function arkUpdate(e, dt) {
     if (g.i < 2) { // engines: arcs that breathe
       if (g.cd <= 0) { g.cd = alive.length === 1 ? 1.7 : 2.4; sfx('enemyFire'); const a = ang(g); for (const o of fanK(5, 0.27, false, true)) { const i = ebullets.length, t = a + o; eFire(q[0], q[1] + 18, t, 100, 3); const b = ebullets[i]; b.pv = 104; b.pt = 0; b.ux = Math.cos(t); b.uy = Math.sin(t); } g.k++; if (g.k % 2 === 0 && alive.length === 1) for (const sp of [150, 180]) eFire(q[0], q[1] + 18, a, sp, 2); }
     } else if (g.i === 2 || g.i === 4) { // side batteries: slanting lines, the two sides half a beat apart
-      if (g.cd <= 0) { g.cd = alive.length <= 2 ? 0.46 : 0.56; const sd = g.i === 2 ? 1 : -1; g.k++; if (g.k % 9 < 7) for (const a of [0.62, 1.0, 1.38]) eFire(q[0], q[1] + 12, sd > 0 ? a : Math.PI - a, 102, 1); if (g.k % 9 === 0) sfx('enemyFire'); }
+      if (g.cd <= 0) { g.cd = alive.length <= 2 ? 0.46 : 0.56; const sd = g.i === 2 ? 1 : -1; g.k++; if (g.k % 9 < 7) for (const a of [0.62, 1.0, 1.38]) eFire(q[0], q[1] + 12, sd > 0 ? a : Math.PI - a, 102, 1); if (g.k % 9 === 0) sfx('burstFire'); }
     } else if (g.i === 3 || g.i === 5 || g.i === 6) { // middle battery and towers: shells that stop and turn
-      if (g.cd <= 0) { const n = g.i === 3 ? 6 : 4; g.cd = g.i === 3 ? (alive.length === 1 ? 1.2 : 2.2) : 2.0; sfx('enemyFire'); for (let k = 0; k < n; k++) { const i = ebullets.length, t = Math.PI * (0.06 + 0.88 * k / (n - 1)); eFire(q[0], q[1], t, 175, 2); const b = ebullets[i]; b.vx = Math.cos(t) * 175; b.vy = Math.sin(t) * 175; b.turn = 1.0 + k * 0.1; b.tv = g.i === 3 ? 135 : 150; } }
+      if (g.cd <= 0) { const n = g.i === 3 ? 6 : 4; g.cd = g.i === 3 ? (alive.length === 1 ? 1.2 : 2.2) : 2.0; sfx('ringFire'); for (let k = 0; k < n; k++) { const i = ebullets.length, t = Math.PI * (0.06 + 0.88 * k / (n - 1)); eFire(q[0], q[1], t, 175, 2); const b = ebullets[i]; b.vx = Math.cos(t) * 175; b.vy = Math.sin(t) * 175; b.turn = 1.0 + k * 0.1; b.tv = g.i === 3 ? 135 : 150; } }
     } else if (open) { // the core: orbits, one way and then the other; hurt, lines as well
-      e.orbCd -= dt * DIFF.rate; if (e.orbCd <= 0) { e.orbCd = core.hp < core.hp0 * 0.4 ? 0.15 : 0.19; g.k++; const way = Math.floor(g.k / 22) % 2 ? -1 : 1; if (g.k % 22 < 17) { e.oa = (e.oa || 0) + way * 0.42; for (const o of [0, Math.PI]) { const i = ebullets.length, a = e.oa + o; eFire(q[0] + Math.cos(a) * 12, q[1] + Math.sin(a) * 12, a + way * Math.PI / 2, 60, 3); ebullets[i].orb = { x: q[0], y: q[1], r: 12, a, w: way * 0.85, vr: 40 }; } if (g.k % 22 === 0) sfx('enemyFire'); } }
+      e.orbCd -= dt * DIFF.rate; if (e.orbCd <= 0) { e.orbCd = core.hp < core.hp0 * 0.4 ? 0.15 : 0.19; g.k++; const way = Math.floor(g.k / 22) % 2 ? -1 : 1; if (g.k % 22 < 17) { e.oa = (e.oa || 0) + way * 0.42; for (const o of [0, Math.PI]) { const i = ebullets.length, a = e.oa + o; eFire(q[0] + Math.cos(a) * 12, q[1] + Math.sin(a) * 12, a + way * Math.PI / 2, 60, 3); ebullets[i].orb = { x: q[0], y: q[1], r: 12, a, w: way * 0.85, vr: 40 }; } if (g.k % 22 === 0) sfx('burstFire'); } }
       e.latCd -= dt * DIFF.rate; if (core.hp < core.hp0 * 0.45 && e.latCd <= 0) { e.latCd = 1.5; sfx('enemyFire'); const a = ang(g); for (const sp of [140, 165, 190]) eFire(q[0], q[1] + 10, a, sp, 2); }
     }
   }
@@ -2917,8 +2919,8 @@ function arkUpdate(e, dt) {
 function arkShot(e, s) {
   const open = e.segs[5].dead || e.segs[6].dead;
   for (const g of e.segs) { if (g.dead || g.gone || g.hid || !g.scr) continue; const r = g.i < 2 ? [19, 34] : g.i === 7 ? [29, 27] : g.i === 3 ? [24, 23] : g.i > 4 ? [17, 19] : [21, 22]; if (Math.abs(s.x - g.scr[0]) > r[0] || Math.abs(s.y - g.scr[1]) > r[1]) continue;
-    if (g.i === 7 && !open || g.st !== e.st || !e.stuck) { vfx.hit(e, s.x, s.y, true); sfx('shotHit'); return true; }
-    g.hp--; e.hp--; g.flash = 0.04; vfx.hit(e, s.x, s.y); sfx('shotHit'); if (g.hp <= 0) { g.dead = true; e.hp = Math.max(1, e.segs.reduce((n, z) => n + (z.dead ? 0 : z.hp), 0)); const mul = quickMul(e.stT, 8 + g.hp0 * FAST_PART_HP); addScore(PTS_PART * 2 * mul); popScore({ scr: g.scr }, PTS_PART * 2 * mul, mul); game.log.bossParts.push([+time.toFixed(2), 20 + g.i]); if (g.i === 7) arkClear(e); /* its shells go out only when it goes down (84: at every part until 83; the author: it lowers the difficulty more than needed) */ shake(0.35, 4); segBlow(e, g.i, 2.6); sfx('bossPart'); if (g.i === 7) { e.hp = 0; for (const z of e.segs) if (!z.gone && !z.passed) { z.dead = true; segBlow(e, z.i, 2); } killEnemy(e); } }
+    if (g.i === 7 && !open || g.st !== e.st || !e.stuck) { vfx.hit(e, s.x, s.y, true); sfx('shotBlock'); return true; }
+    g.hp--; e.hp--; g.flash = 0.04; vfx.hit(e, s.x, s.y); sfx(g.i === 7 && g.hp < g.hp0 * 0.2 ? 'shotCrit' : 'shotHit'); if (g.hp <= 0) { g.dead = true; e.hp = Math.max(1, e.segs.reduce((n, z) => n + (z.dead ? 0 : z.hp), 0)); const mul = quickMul(e.stT, 8 + g.hp0 * FAST_PART_HP); addScore(PTS_PART * 2 * mul); popScore({ scr: g.scr }, PTS_PART * 2 * mul, mul); game.log.bossParts.push([+time.toFixed(2), 20 + g.i]); if (g.i === 7) arkClear(e); /* its shells go out only when it goes down (84: at every part until 83; the author: it lowers the difficulty more than needed) */ shake(0.35, 4); segBlow(e, g.i, 2.6); sfx('bossPart'); if (g.i === 7) { e.hp = 0; for (const z of e.segs) if (!z.gone && !z.passed) { z.dead = true; segBlow(e, z.i, 2); } killEnemy(e); } }
     return true; }
   return false;
 }
@@ -3259,7 +3261,7 @@ function hitEnemy(e, sx, sy, dmg) {
   // part boxes wear away at the old rate (with one, parts broke more: sweep 2.6 -> 3.0 per run over 10 seeds)
   if (rnd() < 0.28) chip(e, w[0], e.y, w[1], e.type === 'B' ? 2 : 1);
   rnd(); // this draw once picked whether a hit ticked; kept so the rules' random sequence (and recorded runs) stay the same
-  sfx('shotHit');
+  sfx(e.type === 'B' && e.hp < (e.max || e.hp0) * 0.2 ? 'shotCrit' : 'shotHit'); // a boss with under a fifth left sounds as if it were breaking
   if (e.hp <= 0) killEnemy(e);
 }
 function killEnemy(e) {
@@ -3490,7 +3492,7 @@ addEventListener('keydown', e => {
   if (menu && !e.repeat) { if (!/^Key[PN]$/.test(k)) { e.preventDefault(); menuKey(k); } return; }
   if (game.state === 'cont') { // YES / NO chosen with ←→ (YES first), decided; Esc or X says NO at once; nothing in the first second (an arrow held from play does not move it)
     e.preventDefault(); if (e.repeat || game.contT > CONT_T - 1) return;
-    if (/^(ArrowLeft|ArrowRight|KeyA|KeyD)$/.test(k)) contSel ^= 1; else if (isGo(k)) pendingCont = contSel ? 2 : 3; else if (isBack(k)) pendingCont = 3;
+    if (/^(ArrowLeft|ArrowRight|KeyA|KeyD)$/.test(k)) { contSel ^= 1; sfx('uiMove'); } else if (isGo(k)) { pendingCont = contSel ? 2 : 3; sfx(contSel ? 'uiOk' : 'uiBack'); } else if (isBack(k)) { pendingCont = 3; sfx('uiBack'); }
     return;
   }
   if (!SINGLE && game.state === 'result' && !attractNow() && !e.repeat && isGo(k)) { e.preventDefault(); endGo(); return; }
@@ -3581,6 +3583,7 @@ const SHIPS = [
   { id: 'power', name: 'IRON CONDOR', speed: 130, diff: { rate: 1.1 }, diffRev: { rate: 1.08 }, /* 82: 1.05 left it level with FALCON, 1.15 gave 9.6 continues */ bossDiff: { rate: 1.35 }, /* 81-diff: the hardest of the three; slow, it is hurt most by REVERSE's faster shells (rate 1.3 more there gave 12.7 continues) */ /* bosses: it lost about 0.55 times EMBER HAWK's ships to them */ guns: [{ s: fanOf([-0.2, -0.1, 0, 0.1, 0.2]), max: 10, look: 0 }, { s: [[0, 0]], max: 5, look: 2 }], model: () => T_CONDOR }
 ];
 const SHOT_CD = 1 / 18, SHOT_V = 620;
+const SHOT_SFX = { standard: 'shot', fast: 'shotFast', power: 'shotPower' }; // each ship's own shot sound
 const SHIP0 = Math.max(0, Math.min(SHIPS.length - 1, (parseInt((/[?&]ship=(\d+)/.exec(location.search) || [])[1], 10) || 1) - 1));
 let shipI = 0, SHIP = SHIPS[0];
 function loadShip(i) { shipI = clamp(i | 0, 0, SHIPS.length - 1); SHIP = SHIPS[shipI]; playerModel = makeModel(SHIP.model()); setDiff(); buildScript(); }
@@ -3658,7 +3661,7 @@ function updatePlayer(dt) {
       for (const [o, a] of G.s) pshots.push({ x: player.sx + o, y: player.sy - 12, vx: Math.sin(a) * SHOT_V, vy: -Math.cos(a) * SHOT_V, g });
       fired = true;
     }
-    if (fired) { player.fireCd = SHOT_CD; if (!endFlying()) sfx('shot'); } // the rules fire on after a run's end; once the ship has left nothing is heard (80-noland)
+    if (fired) { player.fireCd = SHOT_CD; if (!endFlying()) sfx(SHOT_SFX[SHIP.id] || 'shot'); } // the rules fire on after a run's end; once the ship has left nothing is heard (80-noland)
   }
 }
 function updateEnemies(dt) {
@@ -3832,7 +3835,7 @@ function updateShots(dt) {
     for (const e of enemies) {
       if (e.dead || !e.scr || e.state === 1 || e.hidden || e.sunkT !== undefined || e.kind === 'ammo' && e.scr[1] < 10 || e.burrowed || e.capT !== undefined) continue; // ammunition only once it and what stands before it can be seen
       if (e.type === 'B') { if (bossShot(e, s)) { pshots.splice(i, 1); break; } continue; }
-      if (Math.abs(s.x - e.scr[0]) < e.hb[0] && Math.abs(s.y - e.scr[1]) < e.hb[1]) { if (e.kind === 'dest') { if (!destShot(e, s)) continue; } else if (e.kind === 'tort' && e.plate > 0) { e.plate--; vfx.hit(e, s.x, s.y); sfx('shotHit'); if (e.plate <= 0) plateOff(e); } else if (e.kind === 'carr') { if (!carrShot(e, s)) continue; } else if (e.kind === 'clam' && e.op < 0.4) { vfx.hit(e, s.x, s.y, true); sfx('shotHit'); } else hitEnemy(e, s.x, s.y, 1); pshots.splice(i, 1); break; }
+      if (Math.abs(s.x - e.scr[0]) < e.hb[0] && Math.abs(s.y - e.scr[1]) < e.hb[1]) { if (e.kind === 'dest') { if (!destShot(e, s)) continue; } else if (e.kind === 'tort' && e.plate > 0) { e.plate--; vfx.hit(e, s.x, s.y); sfx('shotHit'); if (e.plate <= 0) plateOff(e); } else if (e.kind === 'carr') { if (!carrShot(e, s)) continue; } else if (e.kind === 'clam' && e.op < 0.4) { vfx.hit(e, s.x, s.y, true); sfx('shotBlock'); } else hitEnemy(e, s.x, s.y, 1); pshots.splice(i, 1); break; }
     }
   }
   for (let i = ebullets.length - 1; i >= 0; i--) {
@@ -4045,7 +4048,17 @@ function toggleFull() {
   try { const r = isFull() ? (d.exitFullscreen || d.webkitExitFullscreen).call(d) : (el.requestFullscreen || el.webkitRequestFullscreen).call(el); if (r && r.catch) r.catch(() => {}); } catch (_) {}
 }
 const SET_ROWS = FS_OK ? ['sound', 'music', 'full', 'erase', 'exit'] : ['sound', 'music', 'erase', 'exit'];
-function menuKey(k) {
+// the sounds of the choice and the settings: what changed decides which (nothing changed, nothing heard)
+const menuSig = () => menu && { page: menu.page, sure: menu.sure === undefined ? null : menu.sure, rest: [menu.row, menu.ship, menu.order, menu.srow, soundOn, bgmOn].join() };
+function menuSound(a, yes) {
+  const b = menuSig(); if (!a) return;
+  if (!b) sfx(attract ? 'uiBack' : 'uiOk'); // left for the title, or a run began
+  else if (a.page !== b.page) sfx(b.page === 'set' ? 'uiOk' : 'uiBack');
+  else if (a.sure !== b.sure) sfx(b.sure === null && !yes ? 'uiBack' : a.sure === null || b.sure === null ? 'uiOk' : 'uiMove');
+  else if (a.rest !== b.rest) sfx('uiMove');
+}
+function menuKey(k) { const a = menuSig(), yes = a && a.sure === 1 && isGo(k); menuKeyDo(k); menuSound(a, yes); }
+function menuKeyDo(k) {
   const m = menu; m.t = nowMs();
   const L = k === 'ArrowLeft' || k === 'KeyA', Rt = k === 'ArrowRight' || k === 'KeyD', U = k === 'ArrowUp' || k === 'KeyW', D = k === 'ArrowDown' || k === 'KeyS', go = isGo(k), back = isBack(k);
   if (m.page === 'set') {
@@ -4079,16 +4092,17 @@ function eraseRecords() {
   hi = 0; menu.order = 'normal'; menu.row = 0;
 }
 // a click on the choice: by the row it falls on (HUD dots)
-function menuClick(e) {
+function menuClick(e) { const a = menuSig(), n = hi; menuClickDo(e); menuSound(a, a && a.sure !== null && hi !== n); }
+function menuClickDo(e) {
   const r = cv.getBoundingClientRect(), x = (e.clientX - r.left) * W / r.width, y = (e.clientY - r.top) * H / r.height, m = menu; m.t = nowMs();
   if (m.page === 'set') {
     if (m.sure !== null) { if (y > 150 && y < 190) { if (x < W / 2) eraseRecords(); m.sure = null; } return; }
     const i = Math.floor((y - SET_Y + 7) / SET_DY); if (i >= 0 && i < SET_ROWS.length) { m.srow = i; setAct(SET_ROWS[i], true); }
     return;
   }
-  if (y < 180) { m.row = 0; if (x < W / 3) menuKey('ArrowLeft'); else if (x > W * 2 / 3) menuKey('ArrowRight'); return; } // the ship's middle does nothing (a look at the ship started the run)
-  if (reverseOpen() && y > ORDER_Y - 5 && y < ORDER_Y + 20) { m.row = 1; menuKey('ArrowRight'); return; }
-  if (Math.abs(y - (SETS_Y + 3)) < 9) { m.row = menuRows().length - 1; menuKey('Space'); return; }
+  if (y < 180) { m.row = 0; if (x < W / 3) menuKeyDo('ArrowLeft'); else if (x > W * 2 / 3) menuKeyDo('ArrowRight'); return; } // the ship's middle does nothing (a look at the ship started the run)
+  if (reverseOpen() && y > ORDER_Y - 5 && y < ORDER_Y + 20) { m.row = 1; menuKeyDo('ArrowRight'); return; }
+  if (Math.abs(y - (SETS_Y + 3)) < 9) { m.row = menuRows().length - 1; menuKeyDo('Space'); return; }
   if (y > 286) beginRun(); // the prompt's row (PRESS SPACE / TAP TO START) starts
 }
 const runSeed = (sd, more) => RUN ? Object.assign({ seed: RUN.seed0, run: RUN.order, ship: RUN.ship, credits: RUN.credits0 }, RUN.from ? { from: RUN.from } : {}) : LV.index || SIDE || shipI || more || posSet() ? Object.assign({ seed: sd }, more, LV.index ? { level: LV.index } : {}, SIDE ? { side: SIDE } : {}, shipI ? { ship: shipI } : {}, posSet() || {}) : sd; // what a recording keeps: the seed, the level unless it is the first, the width of the field unless it is the screen's, the ship unless STANDARD

@@ -247,6 +247,52 @@ def('bossAppear', { prio: 1, gap: 0, poly: 1, gain: 0.5, len: 3.2, vars: 1, sat:
   }
 });
 
+// 敵弾の発射の撃ち分け（enemyFire は狙い撃ちと扇のまま）。どれも音程のない音で作る（下がる音程はコミカルに、金属の鳴りは耳障りに聞こえた）
+// 全方位と壁: 面で押し出す太い「ブワッ」。低域から開く雑音 ＋ 深い芯 ＋ 少し遅れたもう一押し
+def('ringFire', { prio: 5, gap: 150, poly: 2, gain: 0.36, len: 0.7, vars: 3, sat: 1.8 }, (c) => {
+  layer(c, { src: 'noise', filt: 'bp', fc: rise(320 + c.r() * 60, 1150, 0.1), q: 0.9, a: 0.02, tau: 0.13, drive: 2 });
+  layer(c, { t0: 0.09, src: 'noise', filt: 'lp', fc: () => 620, a: 0.015, tau: 0.13, gain: 0.7 });
+  L.thud(c, 0, 0.8, 80, 42, 0.06, 0.16);
+});
+// 連射: 乾いた「タタタタ」。弾の間隔（約0.1秒）に合わせた4打
+def('burstFire', { prio: 5, gap: 300, poly: 2, gain: 0.3, len: 0.5, vars: 3, sat: 1.6 }, (c) => {
+  for (let k = 0; k < 4; k++) { const t0 = k * 0.1; L.crack(c, t0, 0.5, 0.008, 900); L.body(c, t0, 1.0 - 0.1 * k, 0.03, 1900 + c.r() * 200, 500, 0.02); L.thud(c, t0, 0.5, 170, 95, 0.015, 0.03); }
+});
+// ミサイル: 点火の破裂 ＋ 上がっていく噴射の雑音
+def('missileFire', { prio: 5, gap: 150, poly: 2, gain: 0.3, len: 0.8, vars: 3, sat: 1.5 }, (c) => {
+  L.crack(c, 0, 0.7, 0.012, 800); L.thud(c, 0, 0.5, 110, 55, 0.04, 0.08);
+  layer(c, { t0: 0.02, src: 'noise', filt: 'bp', fc: rise(550 + c.r() * 80, 2500, 0.4), q: 1.3, a: 0.04, tau: 0.2, gain: 1.0 });
+});
+// 自機のショット（機体ごと。shot は EMBER HAWK）: FALCON は軽く鋭く、CONDOR は低く太い
+def('shotFast', { prio: 6, gap: 80, poly: 1, gain: 0.09, len: 0.08, vars: 3 }, (c) => {
+  layer(c, { src: 'square', f: sweep(1650 + c.r() * 120, 850, 0.018), filt: 'lp', fc: () => 3200, a: 0.001, tau: 0.017 });
+  layer(c, { src: 'noise', filt: 'hp', fc: () => 1800, a: 0.0005, tau: 0.007, len: 0.03, gain: 0.5 });
+});
+def('shotPower', { prio: 6, gap: 80, poly: 1, gain: 0.11, len: 0.12, vars: 3 }, (c) => {
+  layer(c, { src: 'square', f: sweep(620 + c.r() * 60, 230, 0.03), filt: 'lp', fc: () => 1500, a: 0.001, tau: 0.03 });
+  layer(c, { src: 'noise', filt: 'lp', fc: () => 1000, a: 0.0005, tau: 0.018, len: 0.06, gain: 0.8 });
+});
+// 撃ち込み: 効かないところに当たった（装甲、閉じた核）。こもった「ドッ」
+def('shotBlock', { prio: 6, gap: 60, poly: 1, gain: 0.12, len: 0.08, vars: 3 }, (c) => {
+  layer(c, { src: 'noise', filt: 'lp', fc: () => 380, q: 0.8, a: 0.002, tau: 0.02 });
+  L.thud(c, 0, 0.6, 130 + c.r() * 20, 80, 0.01, 0.02);
+});
+// 撃ち込み: ボスの残りがわずか（2割未満）。いつもの音に、細かく砕ける粒が混じる
+def('shotCrit', { prio: 6, gap: 60, poly: 1, gain: 0.16, len: 0.1, vars: 3 }, (c) => {
+  layer(c, { src: 'noise', filt: 'lp', fc: sweep(2600 + c.r() * 300, 700, 0.025), q: 0.6, a: 0.0008, tau: 0.022 });
+  L.thud(c, 0, 0.5, 220 + c.r() * 40, 110, 0.01, 0.015);
+  L.crackle(c, 0.008, 0.9, 0.09, 900, 1500, 0.04);
+});
+// 画面の操作（選ぶ画面、設定、CONTINUE）: 動く・決める・戻る
+def('uiMove', { prio: 2, gap: 40, poly: 1, gain: 0.17, len: 0.07, vars: 1 }, (c) => layer(c, { src: 'square', f: () => 587, filt: 'lp', fc: () => 2200, a: 0.001, tau: 0.018 }));
+def('uiOk', { prio: 2, gap: 40, poly: 1, gain: 0.22, len: 0.2, vars: 1 }, (c) => {
+  layer(c, { len: 0.055, src: 'square', f: () => 587, filt: 'lp', fc: () => 2400, a: 0.001, tau: 0.04 });
+  layer(c, { t0: 0.055, src: 'square', f: () => 880, filt: 'lp', fc: () => 2600, a: 0.001, tau: 0.04 });
+});
+def('uiBack', { prio: 2, gap: 40, poly: 1, gain: 0.2, len: 0.12, vars: 1 }, (c) => layer(c, { src: 'square', f: () => 294, filt: 'lp', fc: () => 1400, a: 0.001, tau: 0.03 }));
+// 大きな出来事が鳴るあいだ、曲を下げる: [曲の倍率, 下げておく秒, 戻る秒]。爆発を大きくせずに、重く聞かせる
+for (const [n, d] of [['explodeLarge', [0.7, 0.12, 0.4]], ['bossPart', [0.6, 0.25, 0.5]], ['bossKill', [0.5, 0.8, 0.8]], ['playerDown', [0.5, 0.3, 0.6]]]) PROG[n].duck = d;
+
 /* ---------- 焼く: 合成 → 正規化 →（時代の質感）約7.75kHz・OKI ADPCM → 鳴らす素材 ---------- */
 const STEP = [16, 17, 19, 21, 23, 25, 28, 31, 34, 37, 41, 45, 50, 55, 60, 66, 73, 80, 88, 97, 107, 118, 130, 143, 157, 173, 190, 209, 230, 253, 279, 307, 337, 371, 408, 449,
   494, 544, 598, 658, 724, 796, 876, 963, 1060, 1166, 1282, 1411, 1552];

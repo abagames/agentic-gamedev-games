@@ -184,6 +184,14 @@ function simulate(runs) {
     lag.map(([n, g]) => `${n} ${g}`).join(' / '));
 }
 
+{ // 大きな爆発のあいだ曲を下げる: 決めた深さまで下がり、戻る。浅いほうは、深く下げている途中を上書きしない
+  const { p, end } = simulate([{ from: 0, to: 3 }]), g = p.dk.gain;
+  p.duck(end, 0.5, 0.3, 0.6); p.duck(end + 0.1, 0.7, 0.12, 0.4);
+  const v = [g.at(end - 0.01), g.at(end + 0.25), g.at(end + 0.6), g.at(end + 1.5)].map(x => +x.toFixed(2));
+  p.duck(end + 2, 0.7, 0.12, 0.4); v.push(+g.at(end + 2.1).toFixed(2), +g.at(end + 3).toFixed(2));
+  check('B0h 大きな爆発で曲が下がり、1 に戻る（浅い下げは深い下げを上書きしない）', v[0] === 1 && Math.abs(v[1] - 0.5) < 0.02 && v[2] > 0.5 && v[2] < 1 && v[3] > 0.98 && Math.abs(v[4] - 0.7) < 0.02 && v[5] > 0.98, v);
+}
+
 /* ---------- 大きさ（段ごと） ---------- */
 const rmsOf = y => { let s = 0; for (let i = 0; i < y.length; i++) s += y[i] * y[i]; return Math.sqrt(s / y.length); };
 const peakOf = y => { let p = 0; for (let i = 0; i < y.length; i++) p = Math.max(p, Math.abs(y[i])); return p; };
