@@ -72,7 +72,7 @@ const R = path.resolve(__dirname, '..'), OUT = path.join(R, 'shots', 'screens');
   await p.keyboard.press('Space'); await p.waitForTimeout(400);
   const fs2 = await p.evaluate(() => !!document.fullscreenElement);
   check('FULL SCREEN は SOUND・MUSIC の次で、選ぶと全画面に入り、もう一度で出る', fs1.row === 2 && fs1.full && !fs2, { fs1, fs2 });
-  await p.keyboard.press('ArrowDown'); await p.keyboard.press('Space'); await p.waitForTimeout(200); await shot('settings-erase');
+  await p.keyboard.press('ArrowDown'); await p.keyboard.press('ArrowDown'); await p.keyboard.press('Space'); await p.waitForTimeout(200); await shot('settings-erase'); // past REWIND (92)
   await p.keyboard.press('Space'); s = await p.evaluate(() => localStorage.getItem('ember-hawk-table-standard-normal'));
   check('ERASE RECORDS は既定が NO（Space だけでは消えない）', !!s, s);
   await p.keyboard.press('ArrowDown'); await p.keyboard.press('ArrowUp'); await p.keyboard.press('Space'); await p.keyboard.press('ArrowLeft'); await p.keyboard.press('Space');

@@ -68,6 +68,7 @@ CHOICE ─► STAGE 1 card ─► play ─► STAGE CLEAR ─► STAGE 2 card �
 | SOUND | ON / OFF |
 | MUSIC | ON / OFF |
 | FULL SCREEN | (86, the author's request) Enters or leaves the browser's full screen at once, shown ON / OFF as it is. Not kept: a browser allows full screen only right after a key or a tap. Left out where the browser cannot (an iPhone). In full screen Esc belongs to the browser and leaves full screen; X goes back |
+| REWIND | (92) ON / OFF, ON at first, kept. On its row two lines say how to use it and that rewound runs are not ranked. See "Rewind" |
 | ERASE RECORDS | **[D] Q2b** Clears the tables, the first clears (credits) and REVERSE, after a `SURE?  YES / NO` |
 | EXIT | back to the choice |
 
@@ -145,6 +146,20 @@ The game has no story, and nothing in it tells one; the endings are ceremony, no
 - A screen whose pointer is coarse (or `?touch=1`): prompts `TAP TO START` (`TAP` at a run's end); in a run a pause button `II` in the lower right corner (the ship moves by relative drag, so a corner costs nothing); under `PAUSE`, `RESUME` and `TITLE` to tap (other taps do nothing, so the ship does not jump).
 - On every screen: a tap at a run's end goes on as a decide key; the choice starts only from the prompt's row (the ship's middle does nothing); a hidden page pauses a run (PC too).
 - Not covered: the review recording's download key (N) has no touch equivalent (the author plays on a PC).
+
+## Rewind (92-rewind)
+
+**[D]** The author: "I want a rewind: a button held takes time back, up to a limit. ON / OFF in SETTINGS. A run that used it is not in the ranking. After the rewind of Capcom Arcade Stadium." Found of that game: a trigger (ZR) held, a few seconds back (10 in the second collection). How it treats its rankings was not found.
+
+As built **[P]**:
+
+- Hold R, Backspace, a pad's right trigger, or `<<` (lower left) on a touch screen. The play runs backwards at 3 times its speed; `REWIND`, a bar of what is left and the seconds gone back stand at the top. Let go: `READY` for 0.5 s, then play. Holding again during `READY` goes on back.
+- The first 0.15 s of the hold only stop the game: let go within it and nothing was rewound, so a slip does not cost the ranking. Until the run's first rewind the screen says `RUN WILL NOT BE RANKED`; the records say `REWOUND - NOT RANKED`.
+- From CONTINUE (its count is not time to go back over) and from `GAME OVER`, where a rewind is wanted most. The table's row written at `GAME OVER` is taken out again.
+- Limits: 10 s, not over a level's start, not after a whole run's end.
+- Not touched by a rewind: first clears (credits) and REVERSE opened. A rewound run still earns them.
+- In a run, only the HUD of a touch screen shows it (the button); on a keyboard the key is named under PAUSE, at CONTINUE, at `GAME OVER` and in the settings.
+- Sound: silent while it goes back; the music goes on where it was.
 
 ## 10. Order of building
 

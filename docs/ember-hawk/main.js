@@ -1030,7 +1030,7 @@ const LEVEL0 = (() => {
   return i < 0 ? 0 : i;
 })();
 const BGM = window.BGMKIT;
-let bgm = null, bgmOn = true;
+let bgm = null, bgmOn = true, rewindOn = true;
 BGM.prebake('era', [window.LEVELS[LEVEL0].music, window.LEVELS.find(l => l.id === 'fleet').music, window.LEVELS[LEVEL0].bossMusic || 'boss', ...(/[?&]trueboss=1/.test(location.search) ? ['final'] : [])]); // the first pieces of both orders first (REVERSE starts with the fleet's: on 73-quiet a REVERSE run waited about 9 s for it in silence); the boss's is wanted only minutes later bakeAll('era'); // baking needs no AudioContext, so it starts as the page opens: the music is ready at the first key
 function bgmWant() {
   if (!soundOn || !bgmOn) return { song: null, chain: [], sec: '曲なし' };
@@ -1042,8 +1042,8 @@ function bgmWant() {
 function bgmTick() {
   if (!bgm) return;
   const now = AC.currentTime;
-  bgm.setMute(!soundOn || !bgmOn || paused || document.hidden, now);
-  bgm.update(now, bgmWant(), eraOn ? 'era' : 'raw', time);
+  bgm.setMute(!soundOn || !bgmOn || paused || !!rew || document.hidden, now);
+  bgm.update(now, rew ? rew.want : bgmWant(), eraOn ? 'era' : 'raw', rew ? rew.t0 : time); // rewinding: silent, and as it was before
 }
 // a hidden tab goes quiet at once (sound and music); it comes back only if sound is on
 document.addEventListener('visibilitychange', () => { if (document.hidden && typeof inPlay === 'function' && inPlay()) paused = true; /* a tab switched, a notification, a locked screen: the run waits (78-touch) */ if (!AC) return; if (document.hidden) AC.suspend(); else if (soundOn) AC.resume(); });
@@ -3490,6 +3490,8 @@ addEventListener('keydown', e => {
   if (e.target.id === 'prog' && e.code !== 'KeyV') return;
   const k = e.code;
   if (menu && !e.repeat) { if (!/^Key[PN]$/.test(k)) { e.preventDefault(); menuKey(k); } return; }
+  if (isRewKey(k) && (rew || canRewind())) { e.preventDefault(); if (!e.repeat) rewHold(); return; }
+  if (rew) { e.preventDefault(); keys[k] = true; return; } // rewinding: only the keys held at its end count, for play going on from there
   if (game.state === 'cont') { // YES / NO chosen with ←→ (YES first), decided; Esc or X says NO at once; nothing in the first second (an arrow held from play does not move it)
     e.preventDefault(); if (e.repeat || game.contT > CONT_T - 1) return;
     if (/^(ArrowLeft|ArrowRight|KeyA|KeyD)$/.test(k)) { contSel ^= 1; sfx('uiMove'); } else if (isGo(k)) { pendingCont = contSel ? 2 : 3; sfx(contSel ? 'uiOk' : 'uiBack'); } else if (isBack(k)) { pendingCont = 3; sfx('uiBack'); }
@@ -3509,7 +3511,8 @@ addEventListener('keydown', e => {
   if (k === 'KeyP') togglePause();
   // the development keys (Shift with Q L O T G H K V F) were removed in 90; the tools set the look through __proto
 });
-addEventListener('keyup', e => { keys[e.code] = false; });
+addEventListener('keyup', e => { keys[e.code] = false; if (isRewKey(e.code)) rewRelease(); });
+addEventListener('blur', () => rewRelease()); // the key's release would not be heard
 /* a gamepad (91-gamepad): read each frame and turned into the keys above, so every screen answers it as it answers the keys and the rules
    see only [dx, dy, a] as before. Standard mapping: the D-pad or the left stick are the arrows; A (bottom) decides (Space), B (right) backs (Esc);
    Start pauses in a run (P) and decides elsewhere (Enter). A direction held is sent again as a repeat while its key is off (the keys are cleared
@@ -3526,6 +3529,7 @@ function pollPad() {
     if (btn(0)) down.Space = true;
     if (btn(1)) down.Escape = true;
     if (btn(9)) down.Start = true;
+    if (btn(7)) down.KeyR = true; // the right trigger, held: rewind
   }
   for (const k of new Set([...Object.keys(down), ...Object.keys(padHeld)])) {
     const code = k === 'Start' ? padHeld.Start || (inPlay() ? 'KeyP' : 'Enter') : k; // Start keeps the key it pressed until it is let go
@@ -3536,6 +3540,8 @@ function pollPad() {
 }
 cv.addEventListener('pointerdown', e => { if (menu) { menuClick(e); return; }
   { const r = cv.getBoundingClientRect(), hx0 = (e.clientX - r.left) * W / r.width, hy0 = (e.clientY - r.top) * H / r.height;
+    if (rew && !rew.hold && onRewBtn(hx0, hy0) || TOUCH && !paused && canRewind() && onRewBtn(hx0, hy0)) { rewPtr = e.pointerId; cv.setPointerCapture(e.pointerId); rewHold(); return; } // the rewind button, held
+    if (rew) return;
     if (!SINGLE && game.state === 'result' && !attractNow()) { endGo(); return; } // a tap goes on, as a decide key
     if (TOUCH && inPlay() && paused) { if (Math.abs(hy0 - PZ_TTL - 3) < 10) quitRun(); else if (Math.abs(hy0 - PZ_RES - 3) < 10) paused = false; return; } // PAUSE: RESUME or TITLE (a mouse: P resumes, as before)
     if (TOUCH && inPlay() && hx0 > W - PZ_BTN - 6 && hy0 > H - PZ_BTN - 6) { paused = true; return; } // the pause button
@@ -3547,7 +3553,8 @@ cv.addEventListener('pointermove', e => {
   lastInput = nowMs();
 });
 const endDrag = () => { drag = null; dragTarget = null; };
-cv.addEventListener('pointerup', endDrag); cv.addEventListener('pointercancel', endDrag);
+const ptrEnd = e => { if (e.pointerId === rewPtr) { rewPtr = null; rewRelease(); } else endDrag(); };
+cv.addEventListener('pointerup', ptrEnd); cv.addEventListener('pointercancel', ptrEnd);
 /* P pauses. The development keys of the look and sound (Shift with T Q L O G H K F V) were removed in 90: the defaults stay, and the tools set
    what they need through __proto (setHaze, setDith, setVfx, toggleEra, toggleProg) */
 function togglePause() { paused = !paused; }
@@ -4047,9 +4054,9 @@ function toggleFull() {
   const d = document, el = d.documentElement;
   try { const r = isFull() ? (d.exitFullscreen || d.webkitExitFullscreen).call(d) : (el.requestFullscreen || el.webkitRequestFullscreen).call(el); if (r && r.catch) r.catch(() => {}); } catch (_) {}
 }
-const SET_ROWS = FS_OK ? ['sound', 'music', 'full', 'erase', 'exit'] : ['sound', 'music', 'erase', 'exit'];
+const SET_ROWS = FS_OK ? ['sound', 'music', 'full', 'rewind', 'erase', 'exit'] : ['sound', 'music', 'rewind', 'erase', 'exit'];
 // the sounds of the choice and the settings: what changed decides which (nothing changed, nothing heard)
-const menuSig = () => menu && { page: menu.page, sure: menu.sure === undefined ? null : menu.sure, rest: [menu.row, menu.ship, menu.order, menu.srow, soundOn, bgmOn].join() };
+const menuSig = () => menu && { page: menu.page, sure: menu.sure === undefined ? null : menu.sure, rest: [menu.row, menu.ship, menu.order, menu.srow, soundOn, bgmOn, rewindOn].join() };
 function menuSound(a, yes) {
   const b = menuSig(); if (!a) return;
   if (!b) sfx(attract ? 'uiBack' : 'uiOk'); // left for the title, or a run began
@@ -4080,14 +4087,16 @@ function setAct(r, go) {
   if (r === 'sound') setSound(!soundOn);
   else if (r === 'music') setMusic(!bgmOn);
   else if (r === 'full') toggleFull();
+  else if (r === 'rewind') setRewind(!rewindOn);
   else if (r === 'erase' && go) m.sure = 0;
   else if (r === 'exit' && go) m.page = 'ship';
 }
 function setSound(v) { if (v !== soundOn) toggleSound(); store.set('sound', soundOn); }
 function setMusic(v) { bgmOn = !!v; store.set('music', bgmOn); }
+function setRewind(v) { rewindOn = !!v; store.set('rewind', rewindOn); if (!rewindOn) histClear(); }
 // everything a player has earned: the tables, the first clears (credits), REVERSE opened; not the settings or the last choice
 function eraseRecords() {
-  const keep = ['ship', 'order', 'sound', 'music'].map(k => 'ember-hawk-' + k), gone = [];
+  const keep = ['ship', 'order', 'sound', 'music', 'rewind'].map(k => 'ember-hawk-' + k), gone = [];
   try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k.startsWith('ember-hawk-') && !keep.includes(k)) gone.push(k); } gone.forEach(k => localStorage.removeItem(k)); } catch (e) { /* storage off */ }
   hi = 0; menu.order = 'normal'; menu.row = 0;
 }
@@ -4118,12 +4127,12 @@ function resetGame(sd, noRun = false) {
   game = newGame(); demoRun = false;
   if (trueOnly && !RUN) { game.trueAt = 2.5; levelI = 1e9; } // the true boss alone: no script
   for (let i = 0; i < 4; i++) getSeg(i - 2);
-  sfxClear();
+  sfxClear(); histClear();
   if (!noRun) { game.runOpen = true; window.REVIEW && REVIEW.runStart({ seed: runSeed(sd) }); }
 }
 // the one-line run summary (printed at the end of a run and kept with the recording)
 function summaryLine(tag) {
-  return `RUN v1 build=${BUILD}${LV.index ? ' level=' + LV.id : ''}${shipI ? ' ship=' + SHIP.id : ''}${RUN ? ' run=' + RUN.order + ' stage=' + (RUN.pos + 1) + ' cont=' + RUN.cont + ' credits=' + RUN.credits + (game.allClear ? ' all=1' : '') : ''} progress=${Math.floor(Math.min(time, LEVEL_CAP))} score=${game.score} time=${time.toFixed(1)} kills=${game.kills}/${game.spawned} hits=${game.hits} lives=${game.lives} extends=${game.extends} contacts=${game.log.contacts.length} boss=${game.bossResult || 'none'}${game.over ? ' over=1' : ''}${game.practice ? ' warp=' + game.practice : ''}${tag ? ' ' + tag : ''}`;
+  return `RUN v1 build=${BUILD}${LV.index ? ' level=' + LV.id : ''}${shipI ? ' ship=' + SHIP.id : ''}${RUN ? ' run=' + RUN.order + ' stage=' + (RUN.pos + 1) + ' cont=' + RUN.cont + ' credits=' + RUN.credits + (RUN.rewinds ? ' rewinds=' + RUN.rewinds : '') + (game.allClear ? ' all=1' : '') : ''} progress=${Math.floor(Math.min(time, LEVEL_CAP))} score=${game.score} time=${time.toFixed(1)} kills=${game.kills}/${game.spawned} hits=${game.hits} lives=${game.lives} extends=${game.extends} contacts=${game.log.contacts.length} boss=${game.bossResult || 'none'}${game.over ? ' over=1' : ''}${game.practice ? ' warp=' + game.practice : ''}${tag ? ' ' + tag : ''}`;
 }
 // hash of the rules state: what a replay must reproduce exactly (FNV-1a over the numbers' full text)
 function rulesHash() {
@@ -4179,7 +4188,7 @@ let hudKey = '';
 const HI_KEY = 'ember-hawk-hi' + (LEVEL0 ? '-' + window.LEVELS[LEVEL0].id : '') + (SHIP0 ? '-' + SHIPS[SHIP0].id : '');
 let hi = loadHi(), hiNew = false;
 function loadHi() { try { return Math.max(0, Number(localStorage.getItem(HI_KEY)) || 0); } catch (e) { return 0; } }
-const hiCounts = () => !demoRun && !game.practice;
+const hiCounts = () => !demoRun && !game.practice && !(RUN && RUN.rewinds);
 function keepHi() { hiNew = hiCounts() && game.score > hi; if (hiNew) { hi = game.score; try { localStorage.setItem(HI_KEY, String(hi)); } catch (e) { /* storage off */ } } }
 const center = (str, y, col, s = 1) => hudText(str, (W - hudW(str, s)) >> 1, y, col, s);
 // a 1-dot checker; deep: 3 dots in 4 (one open in each 2x2), for a screen of rows. Made once, then copied (the choice redraws every frame)
@@ -4320,13 +4329,14 @@ function drawMenu() {
   hudShade(true);
   if (m.page === 'set') {
     center('SETTINGS', 56, HUD_FIRE, 2);
-    const val = { sound: soundOn ? 'ON' : 'OFF', music: bgmOn ? 'ON' : 'OFF', full: isFull() ? 'ON' : 'OFF' }, name = { sound: 'SOUND', music: 'MUSIC', full: 'FULL SCREEN', erase: 'ERASE RECORDS', exit: 'EXIT' };
+    const val = { sound: soundOn ? 'ON' : 'OFF', music: bgmOn ? 'ON' : 'OFF', full: isFull() ? 'ON' : 'OFF', rewind: rewindOn ? 'ON' : 'OFF' }, name = { rewind: 'REWIND', sound: 'SOUND', music: 'MUSIC', full: 'FULL SCREEN', erase: 'ERASE RECORDS', exit: 'EXIT' };
     if (m.sure !== null) {
       center('ERASE ALL RECORDS?', 140, HUD_FG);
       hudText((m.sure ? '>' : ' ') + 'YES', 66, 168, m.sure ? HUD_FIRE : HUD_STEEL); hudText((m.sure ? ' ' : '>') + 'NO', 150, 168, m.sure ? HUD_STEEL : HUD_FIRE);
       return;
     }
     SET_ROWS.forEach((r, i) => { const on = i === m.srow, y = SET_Y + i * SET_DY; hudText((on ? '> ' : '  ') + name[r], 44, y, on ? HUD_FIRE : HUD_FG); if (val[r]) hudText(val[r], 172, y, on ? HUD_FIRE : HUD_FG); });
+    if (SET_ROWS[m.srow] === 'rewind') { center(TOUCH ? 'HOLD << IN PLAY' : 'HOLD R IN PLAY', 268, HUD_FG); center('REWOUND RUNS ARE NOT RANKED', 282, HUD_FG); }
     return;
   }
   const rows = menuRows(), row = rows[Math.min(m.row, rows.length - 1)], sh = SHIPS[m.ship], on = r => r === row ? HUD_FIRE : HUD_FG;
@@ -4371,7 +4381,8 @@ function drawRunEnd(blink, att) {
   center('RECORDS', 56, HUD_FIRE, 2);
   center(SHIP.name, 92, HUD_FG); center(RUN.order === 'reverse' ? 'REVERSE' : 'NORMAL', 104, HUD_STEEL);
   drawTable(store.get(tableKey(), []), 130, tableRow, blink);
-  if (tableRow < 0) center('SCORE ' + String(game.score).padStart(7, '0'), 208, HUD_FG);
+  if (tableRow < 0) center('SCORE ' + String(game.score).padStart(7, '0'), 206, HUD_FG);
+  if (RUN.rewinds) center('REWOUND - NOT RANKED', 218, HUD_FG);
   if (!blink && ph.t > 1) center(TOUCH ? 'TAP' : 'PRESS SPACE', 232, HUD_FG);
 }
 // the ship (as in play: 2 dots a voxel) climbs off the top of the screen, faster and faster, its exhaust long
@@ -4404,8 +4415,8 @@ function updateHud() {
   const res = game.state === 'result', blink = res && (Math.floor(game.resultT * 2) & 1);
   const att = attractNow(), demoBlink = att && (Math.floor(nowMs() / 500) & 1);
   for (let i = pops.length - 1; i >= 0; i--) if (time - pops[i].t > (pops[i].big ? POP_T * 2 : POP_T) || time < pops[i].t) pops.splice(i, 1);
-  const ext = game.log.extends[game.log.extends.length - 1], oneUp = ext !== undefined && time >= ext && time - ext < UP_T, card = RUN && !res && game.state === 'play' && time < CARD_T && !(paused && !attractNow()), /* PAUSE alone while paused */ pz = paused && !attractNow() && !menu && game.state === 'play';
-  const as = attScreen(), key = (game.state === 'result' && RUN && game.allClear ? 'e' + Math.round(endT() * 30) : '') + (as && att.k === 'title' ? 't' + nowMs() : '') + (oneUp ? 'u' : '') + (card ? 'c' : '') + (pz ? 'p' : '') + (menu && menu.page === 'ship' ? 'm' + nowMs() : '') + (as ? att.k + Math.floor((nowMs() - att.t) / PAGE_MS) + (Math.floor(nowMs() / 500) & 1) : '') + (menu ? JSON.stringify(menu) + (Math.floor(nowMs() / 400) & 1) + (isFull() ? 'F' : '') : '') + (RUN ? RUN.pos + '|' + RUN.credits + '|' + Math.ceil(game.contT) + '|' + contSel + '|' + tableRow + '|' + (game.bossDone && time > game.bossDone + 1) : '') + '|' + hi + '|' + hiNew + '|' + demoRun + '|' + att + demoBlink + '|' + game.score + '|' + Math.floor(time) + '|' + (showBoss ? Math.round(bo.hp / bo.max * 200) : '') + '|' + res + blink + game.bossResult + '|' + game.lives + '|' + (pops.length ? Math.round(time * 60) : '');
+  const ext = game.log.extends[game.log.extends.length - 1], oneUp = ext !== undefined && time >= ext && time - ext < UP_T, card = RUN && !res && game.state === 'play' && time < CARD_T && !rew && !(paused && !attractNow()), /* PAUSE alone while paused */ pz = paused && !attractNow() && !menu && game.state === 'play';
+  const as = attScreen(), canRew = canRewind(), key = (rew ? 'w' + rew.p + rew.hold : canRew ? 'W' : '') + (game.state === 'result' && RUN && game.allClear ? 'e' + Math.round(endT() * 30) : '') + (as && att.k === 'title' ? 't' + nowMs() : '') + (oneUp ? 'u' : '') + (card ? 'c' : '') + (pz ? 'p' : '') + (menu && menu.page === 'ship' ? 'm' + nowMs() : '') + (as ? att.k + Math.floor((nowMs() - att.t) / PAGE_MS) + (Math.floor(nowMs() / 500) & 1) : '') + (menu ? JSON.stringify(menu) + (Math.floor(nowMs() / 400) & 1) + (isFull() ? 'F' : '') : '') + (RUN ? RUN.pos + '|' + RUN.credits + '|' + Math.ceil(game.contT) + '|' + contSel + '|' + tableRow + '|' + (game.bossDone && time > game.bossDone + 1) : '') + '|' + hi + '|' + hiNew + '|' + demoRun + '|' + att + demoBlink + '|' + game.score + '|' + Math.floor(time) + '|' + (showBoss ? Math.round(bo.hp / bo.max * 200) : '') + '|' + res + blink + game.bossResult + '|' + game.lives + '|' + (pops.length ? Math.round(time * 60) : '');
   if (key === hudKey) return; hudKey = key;
   hx.clearRect(0, 0, W, H);
   if (as) { drawAttract(); return; }
@@ -4417,7 +4428,7 @@ function updateHud() {
   // 87: kept clear of the boss's bar (it was drawn over a pop at the top) and of the touch pause button
   const popTop = showBoss ? 38 : 28, popBtn = TOUCH && inPlay();
   if (!res) for (const p of pops) { const k = p.big ? BIG : 1, w = hudW(p.s, k), x = Math.round(clamp(p.x - camR - w / 2, 2, W - w - 2)); let y = Math.round(clamp(p.y - 4 * k - (time - p.t) * 16, popTop, H - 10 * k));
-    if (popBtn && x + w > W - PZ_BTN + 2 && y + 10 * k > H - PZ_BTN + 2) y = H - PZ_BTN - 10 * k; hudText(p.s, x, y, p.mul === 4 ? HUD_FIRE : p.mul === 3 ? HUD_FG : HUD_STEEL, k); }
+    if (popBtn && x + w > W - PZ_BTN + 2 && y + 10 * k > H - PZ_BTN + 2) y = H - PZ_BTN - 10 * k; if (TOUCH && canRew && x < PZ_BTN - 2 && y + 10 * k > H - PZ_BTN + 2) y = H - PZ_BTN - 10 * k; hudText(p.s, x, y, p.mul === 4 ? HUD_FIRE : p.mul === 3 ? HUD_FG : HUD_STEEL, k); }
   if (!res && pops.length) {
     for (const b of ebullets) { const sh = SHELL[b.c], h = Math.ceil(sh[0] / 2 + sh[1] + 1); hx.clearRect(Math.round(b.x) - camR - h, Math.round(b.y) - h, 2 * h + 1, 2 * h + 1); }
     if (!(player.dead > 0)) hx.clearRect(Math.round(player.sx) - camR - 5, Math.round(player.sy) - 8, 11, 17);
@@ -4428,7 +4439,7 @@ function updateHud() {
   for (let i = 0; i < Math.min(8, game.lives - 1); i++) hudIcon(6 + i * 9, 16); // ships in reserve
   if (oneUp) hudText('1UP', 9 + Math.min(8, game.lives - 1) * 9, 16, HUD_FIRE); // an extend: beside the ships, for UP_T
   if (card) { center('STAGE ' + (RUN.pos + 1), 112, HUD_FG); center(LV.id.toUpperCase(), 126, HUD_FIRE, 2); } // the level's card (SCREENS_DESIGN.md 5)
-  if (pz) { center('PAUSE', 150, HUD_FG, 2); if (RUN && game.state === 'play') { if (TOUCH) { center('RESUME', PZ_RES, HUD_FG); center('TITLE', PZ_TTL, HUD_STEEL); } else { center('SPACE  RESUME', 172, HUD_FG); center('ESC  TITLE', 186, HUD_STEEL); } } }
+  if (pz) { center('PAUSE', 150, HUD_FG, 2); if (RUN && game.state === 'play') { if (TOUCH) { center('RESUME', PZ_RES, HUD_FG); center('TITLE', PZ_TTL, HUD_STEEL); } else { center('SPACE  RESUME', 172, HUD_FG); center('ESC  TITLE', 186, HUD_STEEL); if (canRew) center('HOLD R  REWIND', 200, HUD_STEEL); } } }
   if (TOUCH && inPlay() && !pz) { const x0 = W - PZ_BTN, y0 = H - PZ_BTN; hudMark('indicator', 'pause-button', x0 + 4, y0 + 4, 14, 16, HUD_STEEL, 12); hx.fillStyle = HUD_DARK; hx.fillRect(x0 + 4, y0 + 4, 14, 16); hx.fillStyle = HUD_STEEL; hx.fillRect(x0 + 6, y0 + 6, 3, 12); hx.fillRect(x0 + 13, y0 + 6, 3, 12); } // the pause button
   if (RUN) drawRun(res);
   if (att && !res) {
@@ -4453,6 +4464,8 @@ function updateHud() {
     const go = att ? tapPrompt() : 'PRESS R';
     if (!blink) hudText(go, (W - hudW(go)) >> 1, 190, HUD_FG);
   }
+  if (rew) drawRewind();
+  else if (canRew && !pz) drawRewindHint();
   hud.prog.style.width = (Math.min(1, time / LEVEL_LEN) * 100).toFixed(1) + '%';
   progEl.setAttribute('aria-valuenow', String(Math.floor(time)));
   progEl.setAttribute('aria-valuetext', `${fmtTime(time)} ${sectionAt(time)}`);
@@ -4504,7 +4517,7 @@ function replayRunQuiet(rep) {
   if (mismatch === null && rep.end && rep.end.hash) { checked++; if (rep.end.hash !== rulesHash()) mismatch = 'end'; }
   return { mismatch, checked, ticks: rep.ticks, summary: summaryLine(), state: game.state, log: game.log, run: runLog, game: { score: game.score, kills: game.kills, spawned: game.spawned, hits: game.hits, bossResult: game.bossResult } };
 }
-function showResult() { endSkip = 0; keepHi(); if (RUN) runTable(); } // the result itself is drawn by the HUD
+function showResult() { endSkip = 0; tableUndo = { hi, key: RUN && tableKey(), t: RUN && store.get(tableKey(), null) }; keepHi(); if (RUN) runTable(); } // the result itself is drawn by the HUD
 
 /* ---------- a run of levels (META_DESIGN.md 1, 4, 5, 10) ----------
    A run is the seven levels in one order with one ship. All of it happens inside the rules, by ticks and the recorded input, so one recording
@@ -4515,7 +4528,7 @@ const store = {
   get(k, d) { try { const v = localStorage.getItem('ember-hawk-' + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
   set(k, v) { try { localStorage.setItem('ember-hawk-' + k, JSON.stringify(v)); } catch (e) { /* storage off */ } }
 };
-soundOn = store.get('sound', true); bgmOn = store.get('music', true); // the settings (SCREENS_DESIGN.md 4)
+soundOn = store.get('sound', true); bgmOn = store.get('music', true); rewindOn = store.get('rewind', true); // the settings (SCREENS_DESIGN.md 4)
 const clearedIds = () => store.get('cleared', []);
 const creditsNow = () => Math.min(MAX_CREDITS, 1 + clearedIds().length); // one, and one for every level ever cleared (from the next run on)
 const reverseOpen = () => !!store.get('reverse', false);
@@ -4525,7 +4538,7 @@ const levelSeed = (s0, pos) => pos ? ((Math.imul(s0 ^ 0x5bd1e995, 2654435761) + 
 //   it would have in a whole run (levelSeed), so a run from the address meets a stage as a whole run with the same seed would
 function startRun(o, quiet = false, keep = true) {
   const order = o.order === 'reverse' ? 'reverse' : 'normal', list = order === 'reverse' ? ORDER.slice().reverse() : ORDER.slice(), from = clamp(o.from | 0, 0, list.length - 1);
-  RUN = { seed0: o.seed, ship: o.ship | 0, order, list, pos: from, from, credits: Math.max(0, o.credits - 1), credits0: o.credits, cont: 0, levels: [], firsts: [], marked: false, live: !quiet && keep, lost: 0, revNew: false }; // lost: points a continue took (for the ending's list; not in the hash) // credits: what is left for continues (the run spends one)
+  RUN = { seed0: o.seed, ship: o.ship | 0, order, list, pos: from, from, credits: Math.max(0, o.credits - 1), credits0: o.credits, cont: 0, levels: [], firsts: [], marked: false, live: !quiet && keep, lost: 0, revNew: false, rewinds: 0 }; // lost: points a continue took (for the ending's list; not in the hash) // credits: what is left for continues (the run spends one)
   loadShip(RUN.ship); loadLevel(list[from]); resetGame(levelSeed(o.seed, from), quiet);
 }
 // the boss is down or gone: the level counts as cleared (META_DESIGN.md 1); a first clear is kept at once and counts from the next run
@@ -4557,12 +4570,129 @@ function contUpdate(dt) {
 const tableKey = () => 'table-' + SHIP.id + '-' + RUN.order;
 let tableRow = -1;
 function runTable() {
-  tableRow = -1; if (!RUN.live || demoRun) return;
+  tableRow = -1; if (!RUN.live || demoRun || RUN.rewinds) return; // a run that was rewound is not ranked
   const t = store.get(tableKey(), []), row = [game.score, game.allClear ? 8 : RUN.pos + 1, RUN.cont];
   t.push(row); t.sort((a, b) => b[0] - a[0] || b[1] - a[1] || a[2] - b[2]); if (t.length > 5) t.length = 5;
   tableRow = t.indexOf(row); store.set(tableKey(), t);
 }
 const runHi = () => { const t = store.get(tableKey(), []); return t.length ? t[0][0] : 0; };
+
+/* ---------- REWIND (92-rewind; SCREENS_DESIGN.md, "Rewind") ----------
+   Held R (Backspace, a pad's right trigger, the << button on a touch screen) takes a run back up to REW_T seconds; let go, and play goes on from
+   there. Also from CONTINUE and from GAME OVER. A run that was rewound is not ranked. Not over a level's start, nor after a whole run's end.
+   Outside the rules: they only see a state they have been in and inputs. The state is kept every REW_EVERY ticks (remember) with the inputs since;
+   a tick between is reached by playing the inputs again from the state before it, which the rules repeat exactly. A recording of the run is cut
+   back to the same tick (REVIEW.rewind), so it replays as the run that was played in the end.
+   A state is kept by the identity of its objects: each object's fields are copied and later written back into the same object, so whatever holds
+   an object (a timer's function, a shell's gunner) still holds the right one. */
+const REW_T = 10, REW_EVERY = 30, REW_SPEED = 3, REW_GRAB = 0.15, REW_READY = 0.5; // seconds back; ticks between states; times as fast; seconds held before it moves; seconds still after it
+let rew = null, rewPtr = null, tableUndo = null;
+const hist = { keys: [], ticks: [], base: 0 }; // keys: { i, p, s }: the state after tick i; ticks: { inp, p, play, rt } from tick base on. p counts the ticks in play only (CONTINUE's count is not time to go back over)
+function histClear() { hist.keys.length = 0; hist.ticks.length = 0; hist.base = 0; }
+const isRewKey = k => k === 'KeyR' || k === 'Backspace';
+const canRewind = () => rewindOn && !!RUN && !menu && !attractNow() && hist.ticks.length > 0 && (game.state === 'play' || game.state === 'cont' || game.state === 'result' && game.over && endPhase().k === 'head');
+const histP = i => i === hist.base ? hist.keys[0].p : hist.ticks[i - hist.base - 1].p, histPlay = i => i === hist.base || hist.ticks[i - hist.base - 1].play;
+function histBefore() {
+  if (!rewindOn || !RUN || attractNow()) { if (hist.keys.length) histClear(); return; }
+  if (game.state !== 'play') return;
+  const i = hist.base + hist.ticks.length, k = hist.keys[hist.keys.length - 1];
+  if (!k || i - k.i >= REW_EVERY) hist.keys.push({ i, p: k ? histP(i) : 0, s: remember() });
+}
+function histAfter(inp) {
+  if (!hist.keys.length) return; // no run, or this tick went on to the next level
+  const play = game.state === 'play', p = histP(hist.base + hist.ticks.length) + (play ? 1 : 0);
+  hist.ticks.push({ inp, p, play, rt: window.REVIEW ? REVIEW.ticks : 0 });
+  while (hist.keys.length > 1 && p - hist.keys[1].p >= REW_T * 60) { hist.keys.shift(); hist.ticks.splice(0, hist.keys[0].i - hist.base); hist.base = hist.keys[0].i; }
+}
+// the lists whose objects change; what never changes once made is kept as a list only (wreckage, a piece's voxels), a model by its voxels' two changing fields
+const REW_SKIP = new Set(['model', 'engs', 'o', 'log', 'firsts', 'rewinds']); // engs: the drawing's own; firsts, rewinds: of the run as played, not of the state
+function remember() {
+  const recs = [], models = [], seen = new Set(), todo = [enemies, chunks, emitters, explosions, pshots, ebullets, timers, warnings, iceWaves, sinkBy, cracks, plumes, pops, player, game, RUN, segs, buildings, volley, fireSrc,
+    vfx.rings, vfx.cols, vfx.oils, vfx.wakes, vfx.drops, vfx.flashes, vfx.dust, vfx.zaps, vfx.plates, vfx.hits, vfx.bits, vfx.fumes, vfx.sand];
+  const want = v => { if (v !== null && typeof v === 'object' && !seen.has(v)) { seen.add(v); todo.push(v); } };
+  for (const o of todo) seen.add(o);
+  while (todo.length) {
+    const o = todo.pop(); if (!o) continue;
+    if (Array.isArray(o)) { recs.push([o, o.slice()]); for (const v of o) want(v); }
+    else if (ArrayBuffer.isView(o)) recs.push([o, o.slice()]);
+    else if (o instanceof Map) { recs.push([o, [...o]]); for (const v of o.values()) want(v); }
+    else {
+      const c = {}; for (const k in o) { const v = o[k]; if (REW_SKIP.has(k)) { if (k === 'model' && !seen.has(v)) { seen.add(v); const al = new Uint8Array(v.length), dm = new Float64Array(v.length); for (let i = 0; i < v.length; i++) { al[i] = v[i].alive ? 1 : 0; dm[i] = v[i].dmg; } models.push([v, al, dm]); } if (k !== 'model') continue; } c[k] = v; want(v); }
+      recs.push([o, c]);
+    }
+  }
+  const log = {}; for (const k in game.log) { const v = game.log[k]; log[k] = Array.isArray(v) ? v.slice() : v && typeof v === 'object' ? Object.assign({}, v) : v; }
+  return { recs, models, log, wrecks: wrecks.slice(), lights: lights.slice(), parts: PARR.map(a => a.slice(0, np)), run: RUN, game, buildings, volley, fireSrc,
+    n: [rngState, camX, camR, camZ, camZs, time, scrollV, levelI, shakeT, shakeA, windV, np, firedCount, diffBoss, demoRun] };
+}
+function putBack(o, c) {
+  if (Array.isArray(o)) { o.length = c.length; for (let i = 0; i < c.length; i++) o[i] = c[i]; }
+  else if (ArrayBuffer.isView(o)) o.set(c);
+  else if (o instanceof Map) { o.clear(); for (const [k, v] of c) o.set(k, v); }
+  else { for (const k in o) if (!(k in c) && !REW_SKIP.has(k)) o[k] = undefined; Object.assign(o, c); }
+}
+function restore(s) {
+  RUN = s.run; game = s.game; buildings = s.buildings; volley = s.volley; fireSrc = s.fireSrc;
+  for (const [o, c] of s.recs) putBack(o, c);
+  for (const [m, al, dm] of s.models) for (let i = 0; i < m.length; i++) { m[i].alive = al[i] === 1; m[i].dmg = dm[i]; }
+  for (const k in game.log) if (!(k in s.log)) delete game.log[k];
+  for (const k in s.log) { const v = s.log[k]; game.log[k] = Array.isArray(v) ? v.slice() : v && typeof v === 'object' ? Object.assign({}, v) : v; }
+  putBack(wrecks, s.wrecks); putBack(lights, s.lights); PARR.forEach((a, i) => a.set(s.parts[i]));
+  [rngState, camX, camR, camZ, camZs, time, scrollV, levelI, shakeT, shakeA, windV, np, firedCount, diffBoss, demoRun] = s.n;
+  setDiff();
+}
+function rewSeek(i) {
+  let k = hist.keys[0]; for (const q of hist.keys) if (q.i <= i) k = q;
+  restore(k.s);
+  sfxSilent++; try { for (let j = k.i; j < i; j++) tickOnce(hist.ticks[j - hist.base].inp); } finally { sfxSilent--; }
+  rew.i = i;
+}
+function rewHold() {
+  if (rew) { rew.hold = true; return; }
+  if (!canRewind()) return;
+  const end = hist.base + hist.ticks.length, p = histP(end);
+  rew = { hold: true, t: 0, end, i: end, f: p, p, p0: p, min: Math.max(hist.keys[0].p, p - REW_T * 60), ready: 0, result: game.state === 'result', want: bgmWant(), t0: time };
+  paused = false; endDrag(); sfxClear(); sfx('uiBack');
+}
+function rewRelease() { if (rew && rew.hold) { rew.hold = false; rew.ready = REW_READY; } }
+function rewFrame(dt) {
+  if (!rew) return; lastInput = nowMs();
+  if (rew.hold) {
+    rew.t += dt; if (rew.t < REW_GRAB) return;
+    rew.f = Math.max(rew.min, rew.f - dt * 60 * REW_SPEED); rew.p = Math.ceil(rew.f);
+    let i = rew.i; while (i > hist.base && (histP(i) > rew.p || !histPlay(i))) i--;
+    if (i !== rew.i) rewSeek(i);
+  } else if (rew.i === rew.end) rew = null; // let go before it moved: nothing was rewound
+  else if ((rew.ready -= dt) <= 0) rewCommit();
+}
+// play goes on from here: what came after is gone, from the recording and (after GAME OVER) from the table too
+function rewCommit() {
+  const { i, result } = rew, rt = i > hist.base ? hist.ticks[i - hist.base - 1].rt : null, at = rt === null ? hist.ticks[0].rt - 1 : rt;
+  hist.ticks.length = i - hist.base; hist.keys = hist.keys.filter(k => k.i <= i);
+  if (window.REVIEW && REVIEW.rewind) REVIEW.rewind(at);
+  if (result && tableUndo) {
+    if (RUN.live && !demoRun && !RUN.rewinds) store.set(tableUndo.key, tableUndo.t || []);
+    if (hi !== tableUndo.hi) { hi = tableUndo.hi; try { localStorage.setItem(HI_KEY, String(hi)); } catch (e) { /* storage off */ } }
+    tableRow = -1; hiNew = false;
+  }
+  RUN.rewinds++; endSkip = 0; contSel = 1; pendingCont = 0; acc = 0; rew = null;
+  if (bgm) bgm.lastT = null; // the clock went back, but this is no new run: the music goes on
+}
+const onRewBtn = (x, y) => x < PZ_BTN + 6 && y > H - PZ_BTN - 6;
+function drawRewArrows(x, y, col) { hx.fillStyle = col; for (const d of [0, 6]) for (let k = 0; k < 5; k++) hx.fillRect(x + d + k, y + 4 - k, 1, 2 * k + 1); }
+function drawRewind() {
+  const w = 100, x0 = (W - w) >> 1, f = Math.round(w * (rew.p - rew.min) / Math.max(1, rew.p0 - rew.min)), s = ((rew.p0 - rew.p) / 60).toFixed(1);
+  center(rew.hold ? 'REWIND' : 'READY', 52, HUD_FIRE, 2);
+  hudMark('indicator', 'rewind-bar', x0 - 1, 71, w + 2, 5, HUD_FIRE, 3);
+  hx.fillStyle = HUD_DARK; hx.fillRect(x0 - 1, 71, w + 2, 5); hx.fillStyle = HUD_TRACK; hx.fillRect(x0, 72, w, 3); hx.fillStyle = HUD_FIRE; hx.fillRect(x0, 72, f, 3);
+  center('-' + s, 80, HUD_FG);
+  if (!RUN.rewinds) center('RUN WILL NOT BE RANKED', 92, HUD_FG);
+}
+function drawRewindHint() { // the button on a touch screen; on a keyboard only where the run stands or ends
+  if (TOUCH) { const y0 = H - PZ_BTN; hudMark('indicator', 'rewind-button', 5, y0 + 4, 16, 16, HUD_STEEL, 12); hx.fillStyle = HUD_DARK; hx.fillRect(5, y0 + 4, 16, 16); drawRewArrows(7, y0 + 7, HUD_STEEL); }
+  else if (game.state === 'cont') center('HOLD R  REWIND', 224, HUD_FG);
+  else if (game.state === 'result') center('HOLD R  REWIND', 170, HUD_FG);
+}
 
 /* ---------- progress bar (development, V shows it): the sections, click or drag to jump ---------- */
 const progEl = document.getElementById('prog'), progTrack = document.getElementById('progTrack'), progTip = document.getElementById('progTip');
@@ -4854,7 +4984,7 @@ function renderIn() {
   gl.bindBuffer(gl.ARRAY_BUFFER, instBuf);
   gl.bufferSubData(gl.ARRAY_BUFFER, 0, inst, 0, ni * IF);
   let sx = 0, sy = 0;
-  if (shakeT > 0 && !paused) { sx = Math.round((Math.random() * 2 - 1) * shakeA); sy = Math.round((Math.random() * 2 - 1) * shakeA); } else if (!(shakeT > 0)) shakeA = 0; // paused: still (the shake's time runs only in the tick, so it shook all through PAUSE until 88); the rest of it after
+  if (shakeT > 0 && !paused && !rew) { sx = Math.round((Math.random() * 2 - 1) * shakeA); sy = Math.round((Math.random() * 2 - 1) * shakeA); } else if (!(shakeT > 0)) shakeA = 0; // paused: still (the shake's time runs only in the tick, so it shook all through PAUSE until 88); the rest of it after
   const T = [(sx + camR) / PXU, (sy / PXU) * CE, camZs + (sy / PXU) * SE];
   gl.useProgram(scene.p);
   const u = scene.u;
@@ -4927,11 +5057,11 @@ function fit() {
 addEventListener('resize', fit); fit();
 
 // warm up: generate terrain and run a few seconds so the first frame already shows a scene
-const BUILD = '91-gamepad', SLUG = 'ember-hawk';
+const BUILD = '92-rewind', SLUG = 'ember-hawk';
 const REVIEW_MODE = !!window.REVIEW;
 if (window.REVIEW) {
   REVIEW.attach({ slug: SLUG, build: BUILD, level: 'no-adapter', key: 'KeyN',
-    used: ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'KeyW', 'KeyA', 'KeyS', 'KeyD', 'Space', 'Enter', 'KeyZ', 'Escape', 'KeyX', 'KeyR', 'KeyP'],
+    used: ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'KeyW', 'KeyA', 'KeyS', 'KeyD', 'Space', 'Enter', 'KeyZ', 'Escape', 'KeyX', 'KeyR', 'KeyP', 'Backspace'],
     hash: rulesHash });
   document.getElementById('reviewNote').hidden = false;
 }
@@ -4943,8 +5073,10 @@ let fpsNow = 0;
 let acc = 0;
 function liveTick() {
   const inp = gatherInput();
+  histBefore();
   tickOnce(inp);
   if (window.REVIEW) REVIEW.step(inp);
+  histAfter(inp);
   if (game.state === 'result' && game.runOpen && !game.runClosed) { const line = summaryLine(); console.log(line); closeRun(); }
   // attract mode: after a result with nobody playing, start again (never while recording a review)
   if (!REVIEW_MODE && game.state === 'result' && !attractNow() && hInput === null && nowMs() - lastInput > 5000 && (RUN ? endT() > endPhase().end : game.resultT > 7)) { if (SINGLE) { attract = true; resetGame(nextSeed()); } else { toDemo(); toTitle(); } }
@@ -4954,7 +5086,8 @@ function liveTick() {
 function frame() {
   const now = nowMs(), raw = (now - last) / 1000; let dt = Math.min(0.05, raw); last = now;
   fpsAcc += raw; fpsN++; fpsT += raw;
-  if (!paused) acc += Math.min(raw, 0.1) * (slow ? 0.25 : 1);
+  if (rew) rewFrame(Math.min(raw, 0.1));
+  else if (!paused) acc += Math.min(raw, 0.1) * (slow ? 0.25 : 1);
   let n = 0; frameDt = 0;
   pollPad(); // input side: only turns into key events (91-gamepad)
   while (acc >= TICK && n < 4) { liveTick(); acc -= TICK; n++; frameDt += TICK; }
@@ -4971,6 +5104,7 @@ window.__proto = {
   bgm: { get log() { return bgm ? bgm.log : []; }, get want() { return bgmWant(); }, get on() { return bgmOn; }, get cur() { return bgm ? bgm.song : null; }, get ready() { return bgm ? Object.keys(bgm.data[eraOn ? 'era' : 'raw']) : []; }, tick: () => bgmTick() },
   sfx: { get log() { return mixer.log; }, get stats() { return mixer.stats; }, get voices() { return mixer.voices.length; }, get era() { return eraOn; }, get baked() { return Object.keys(sfxBufs[eraOn ? 'era' : 'raw']).filter(k => k !== 'started').length; }, names: KIT.names() },
   get hi() { return hi; }, get demoRun() { return demoRun; }, get attract() { return attract; }, get att() { return att; }, bestHi, get touch() { return TOUCH; }, toggleProg, toggleEra, hudRec(on) { hudRec = on ? [] : null; hudKey = ''; }, get hudRecs() { return hudRec; }, get ebullets() { return ebullets; }, endAt(t) { endSkip = t - game.resultT; }, get endPhase() { return RUN && game.state === 'result' ? endPhase() : null; }, holdAtt(v, el = null) { attHold = !!v; attFreeze = v ? el : null; att.t = nowMs(); }, /* tests: hold the loop (el: draw the title as at el ms) */ get demoPick() { return [demoLevel, demoShip]; }, get menu() { return menu; }, setSound, setMusic, menuKey: k => menuKey(k),
+  setRewind, rewindOf: { hold: () => rewHold(), release: () => rewRelease(), frame: dt => rewFrame(dt), can: () => canRewind(), get on() { return rewindOn; }, get now() { return rew; }, get hist() { return hist; }, remember, restore },
   setPaused(v) { paused = !!v; }, get paused() { return paused; }, audioStart, get audio() { return AC ? AC.state : 'none'; }, get fps() { return fpsNow; },
   kill(e) { killEnemy(e); }, breakPart(e, tag) { bossPartBreak(e, tag); }, hitPlayer(how) { playerHit(null, how); }, get chunks() { return chunks; },
   loadLevel(i) { loadLevel(i); }, loadShip(i) { loadShip(i); }, get ship() { return SHIP; }, get shipI() { return shipI; }, SHIPS, get level() { return LV; }, get sections() { return SECTIONS; }, diff: DIFF,
@@ -4982,7 +5116,7 @@ window.__proto = {
   },
   setLamps(v) { lampsOn = !!v; }, setIce(v) { iceOn = !!v; }, setWind(v) { windOn = !!v; }, setPlumes(v) { plumesOn = !!v; }, get wind() { return windV; }, commandLost(e) { commandLost(e); }, setBonus(v) { bonusOn = !!v; }, get side() { return SIDE; }, get camX() { return camX; }, get xr() { return [10 - SIDE, W - 10 + SIDE]; }, setSide(v) { setSide(v); }, get plumes() { return plumes; }, breakIce, get found() { return foundNow(); }, get fired() { return firedCount; }, get shakeT() { return shakeT; }, PTS, TRUEF, truefJets, bgmWant() { return bgmWant(); },  get player() { return player; }, get iceWaves() { return iceWaves; }, get cracks() { return cracks; }, get wrecks0() { return wrecks; }, get scrollV() { return scrollV; }, shadows() { buildScene(); const o = []; for (let i = nBg; i < nSh; i++) o.push([inst[i * IF], inst[i * IF + 2]]); return o; }, get bulletsRaw() { return ebullets; }, get shots() { return pshots; }, get vfx() { return vfx; }, setVfx(v) { vfxOn = !!v; vfx.clear(); },
   typeAt(x, z) { return typeAt(x, z); }, replayTick(inp) { tickOnce(inp); }, setLives(n) { game.lives = n; }, get playerState() { return { dead: player.dead, inv: player.inv, sx: player.sx, sy: player.sy }; }, score: { fastTime, quickMul, FAST, QUICK, EXTENDS, EXTEND_EVERY, START_LIVES, DEAD_T, SAFE_T, add: addScore }, get pops() { return pops; },
-  reset(sd) { RUN = null; resetGame(sd); }, startRun(o) { startRun(o, true); }, setPos(o) { posOver = o; setDiff(); buildScript(); }, BOSS_DIFF, setDiff, get diffBoss() { return diffBoss; }, setFlat(v) { flat = !!v; setDiff(); buildScript(); }, get fired() { return firedCount; }, get shakeT() { return shakeT; }, get script() { return L.map(e => e[0]); }, runSeed: sd => runSeed(sd), get diff() { return Object.assign({}, DIFF); }, fanOf: o => fan(o), CARRIERS, POS_DIFF, DIFF_CAP, bakeAhead, baked: n => BGM.baked(eraOn ? 'era' : 'raw', n), get run() { return RUN; }, answer(c) { hInput = Object.assign(hInput || { x: 0, y: 0 }, { ans: c }); }, setPlayer(x, y) { player.sx = x; player.sy = y; }, setInput(x, y) { hInput = { x, y }; }, clearInput() { hInput = null; },
+  reset(sd) { RUN = null; resetGame(sd); }, startRun(o) { startRun(o, true); }, reviewRun(o) { menu = null; attract = false; startRun(o); }, /* a run as the choice starts it: recorded, ranked */ setPos(o) { posOver = o; setDiff(); buildScript(); }, BOSS_DIFF, setDiff, get diffBoss() { return diffBoss; }, setFlat(v) { flat = !!v; setDiff(); buildScript(); }, get fired() { return firedCount; }, get shakeT() { return shakeT; }, get script() { return L.map(e => e[0]); }, runSeed: sd => runSeed(sd), get diff() { return Object.assign({}, DIFF); }, fanOf: o => fan(o), CARRIERS, POS_DIFF, DIFF_CAP, bakeAhead, baked: n => BGM.baked(eraOn ? 'era' : 'raw', n), get run() { return RUN; }, answer(c) { hInput = Object.assign(hInput || { x: 0, y: 0 }, { ans: c }); }, setPlayer(x, y) { player.sx = x; player.sy = y; }, setInput(x, y) { hInput = { x, y }; }, clearInput() { hInput = null; },
   get game() { return game; }, get levelLen() { return LEVEL_LEN; }, get levelCap() { return LEVEL_CAP; }, warpTo,
   sceneCount() { buildScene(); return ni; }, limits: { maxp: MAXP, maxi: MAXI },
   // what a player can read off the screen: own position, enemy positions and kinds, enemy bullets

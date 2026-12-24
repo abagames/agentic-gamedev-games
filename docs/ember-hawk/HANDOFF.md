@@ -1,6 +1,6 @@
 # Handover (a new session reads this first)
 
-A prototype of the vertical shooter "EMBER HAWK" (former title 焦土ボクセル, "Scorched-Earth Voxel"). It began with research into the destruction effects of Raiden II (1993), rebuilt them with voxels and a limited palette, and grew into a whole game: seven levels in two orders (NORMAL, REVERSE with a true boss), three ships, credits and continues. State: 90-nodevkeys, on main under `docs/ember-hawk/` ("Present state" below).
+A prototype of the vertical shooter "EMBER HAWK" (former title 焦土ボクセル, "Scorched-Earth Voxel"). It began with research into the destruction effects of Raiden II (1993), rebuilt them with voxels and a limited palette, and grew into a whole game: seven levels in two orders (NORMAL, REVERSE with a true boss), three ships, credits and continues. State: 92-rewind, on main under `docs/ember-hawk/` ("Present state" below).
 
 ## Reading order
 
@@ -53,8 +53,9 @@ The code, the output of the tools and the saved recordings use Japanese names. T
 ## Present state
 
 - **On main**: the `ember-hawk` branch (90-nodevkeys) was squashed onto main as one commit, with a tile in the root `README.md`; `screenshot.gif` (240×320, 7 s at 24 fps) is the farmland's airbase and its boss, cut from the stage 1 trailer. `snapshots/`, `playtests/`, `reports/` and `shots/` stay local.
-- **10 more sound effects (not saved in a build, not heard)**: three more kinds of enemy fire, a shot sound for each ship, hits that do no harm and hits on a dying boss, the menus; the music steps back for the heaviest explosions (`SOUND_DESIGN.md` §3, "Added after 91-gamepad"). Not done: sounds for GAME OVER and the endings, ambience.
-- **Music variation (not saved in a build)**: a second build, rest and peak of their own on all seven stages, and 16 bars instead of 8 in the bosses' phases 2 and 3 (`SOUND_DESIGN.md` §9, "Variation segments"). The author approved it on the farmland and the shared boss; the rest is not heard yet.
+- **92-rewind (not played)**: a rewind of up to 10 s, held on R (`SCREENS_DESIGN.md`, "Rewind"); on / off in the settings; a run that used it is not ranked. The state is kept every 0.5 s and the ticks between are played again from the inputs (`main.js`, "REWIND"). **New state of the rules must be reachable from `remember()`** (a new list or `let` of the rules is added there); `tools/rewind-test.cjs` fails otherwise.
+- **10 more sound effects (not heard; first saved in 92-rewind)**: three more kinds of enemy fire, a shot sound for each ship, hits that do no harm and hits on a dying boss, the menus; the music steps back for the heaviest explosions (`SOUND_DESIGN.md` §3, "Added after 91-gamepad"). Not done: sounds for GAME OVER and the endings, ambience.
+- **Music variation (first saved in 92-rewind)**: a second build, rest and peak of their own on all seven stages, and 16 bars instead of 8 in the bosses' phases 2 and 3 (`SOUND_DESIGN.md` §9, "Variation segments"). The author approved it on the farmland and the shared boss; the rest is not heard yet.
 - **91-gamepad (`snapshots/ember-hawk/91-gamepad/`, not played)**: a gamepad (standard mapping) turned into the keys; `tools/pad-test.cjs`. Not tried with a real pad.
 - **90-nodevkeys (`snapshots/ember-hawk/90-nodevkeys/`, not played)**: the development keys removed.
 - **89-pauseshake (`snapshots/ember-hawk/89-pauseshake/`, not played)**: no shake while paused.

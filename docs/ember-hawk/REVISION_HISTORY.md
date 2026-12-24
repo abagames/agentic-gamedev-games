@@ -1079,6 +1079,18 @@ On 72-title (seen, not played) the author: "the demo need not play music; the ti
 - REVERSE open in a browser: `localStorage` `ember-hawk-reverse` = `true` (given to the author as a line for the browser's console; the game is not changed for it).
 - Checks: `bgm-test` (24; B1 and B2 now give the person's input, since the demo has no music), `screens-test` (19: no music on the title and in the demo, music in a run), `sfx-test` 24, `smoke` 15, `run-test` 23, `review-test` pass.
 
+## 92-rewind (not played yet)
+
+The author: "I want to add a rewind to EMBER HAWK: hold a button and time goes back, up to a limit; ON / OFF in SETTINGS; a run that used it is not in the ranking; after the rewind of Capcom Arcade Stadium and the like."
+
+- As built: `SCREENS_DESIGN.md`, "Rewind" (R, Backspace, a pad's right trigger, `<<` on a touch screen; 10 s; 3 times as fast; from play, PAUSE, CONTINUE and GAME OVER). The build also saves the sounds and the music variation made after 91.
+- How: the rules' state is kept every 30 ticks (each object's fields copied and written back into the same object, so timers' functions still hold the right enemies), with the inputs between; a tick is reached by playing the inputs again from the state before it. The rules are not changed.
+- Recording: cut back to the tick play goes on from, so it replays as the run left in the end; `review/review.js` of this game has `rewind()` for it (the root's kit does not).
+- Considered and left out: going back over a level's start (the buffer begins again with each level), a rewind sound of its own (the menus' back sound marks the start), taking back a first clear or REVERSE.
+- Tools: `hud-test` looked for a version of the readability skill that is no longer installed; it now takes the newest.
+- Checks, all passing: `rewind-test` 25 (new: every level, up to 10 s back), `same-rules` against 91-gamepad on the 7 levels, `smoke`, `screens-test` 31, `pad-test`, `touch-test`, `run-test`, `url-run-test`, `lives-test`, `score-test`, `ending-test`, `review-test`, `draw-test`, `sfx-test`, `bgm-test`, the level tests (`city`, `desert`, `fleet`, `harbour`, `jungle`, `snow`), `bonus-test`, `diff-test`, `ship-test`, `side-test`, `trueboss-test`, `vfx-test`. `hud-test` lists findings, on the rewind's display only the size of its letters (the same as the other HUD text). Keeping a state takes about 1 ms (7 at most) every 0.5 s in headless Chromium.
+- Not tried: a real pad's trigger, a real phone, the feel of the speed and of the 0.5 s before play goes on.
+
 ## 91-gamepad (not played yet)
 
 The author: "add gamepad support".

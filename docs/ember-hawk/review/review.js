@@ -138,6 +138,14 @@
     if (cfg.level !== 'non-deterministic' && run.ticks % HASH_EVERY === 0) run.hashes.push([run.ticks, String(cfg.hash())]);
     if (run.ticks % SAVE_EVERY === 0) save();
   }
+  // the game went back to an earlier tick of this run (its own rewind): the recording is cut back to it, so it replays as the run in the end
+  function rewind(to) {
+    if (!run || to >= run.ticks && !run.ended) return;
+    run.rewinds = (run.rewinds || []).concat([[run.ticks, to]]);
+    run.inputs = run.inputs.filter((i) => i[0] < to); run.hashes = run.hashes.filter((h) => h[0] <= to); run.events = run.events.filter((e) => e[0] <= to);
+    lastInput = run.inputs.length ? JSON.stringify(run.inputs[run.inputs.length - 1][1]) : null;
+    run.ticks = to; run.end = null; run.summary = null; run.ended = false; run.abandoned = false; save();
+  }
   function event(e) { if (run && !run.ended) run.events.push([run.ticks, e]); }
   function finish(summary, abandoned) {
     run.ended = true; run.abandoned = !!abandoned; run.summary = summary || null;
@@ -165,7 +173,7 @@
       const replay = `replays/run-${r.run}.json`;
       entries.push({ name: replay, data: JSON.stringify({
         kit: KIT, slug: cfg.slug, build: buildInfo.build, run: r.run, level: cfg.level, seed: r.seed,
-        ticks: r.ticks, inputs: r.inputs, hashes: r.hashes, end: r.end, events: r.events, summary: r.summary, ended: r.ended, abandoned: r.abandoned,
+        ticks: r.ticks, inputs: r.inputs, hashes: r.hashes, end: r.end, events: r.events, rewinds: r.rewinds || [], summary: r.summary, ended: r.ended, abandoned: r.abandoned,
       }) });
       out.runs.push({ run: r.run, startedAt: r.startedAt, seed: r.seed, ticks: r.ticks, summary: r.summary, ended: r.ended, abandoned: r.abandoned, replay });
     }
@@ -185,7 +193,8 @@
   }
 
   const api = {
-    KIT, LEVELS, attach, runStart, step, event, runEnd, download, ready: Promise.resolve(),
+    KIT, LEVELS, attach, runStart, step, event, runEnd, rewind,
+    get ticks() { return run ? run.ticks : 0; }, download, ready: Promise.resolve(),
     get runs() { return runs; }, get build() { return buildInfo; }, get storageOk() { return storageOk; },
   };
   root.REVIEW = api;
