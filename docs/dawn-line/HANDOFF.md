@@ -61,7 +61,7 @@ The author's points are marked **(author)**. Work goes roughly top to bottom; wi
    - Per-lap sky and music variants on both courses.
    - A fourth course, SKY ROUTE (`sky-route`), has six: RAIN TOWN, SPIRE CLIMB, CLOUD GARDENS, ORBITAL ELEVATOR, HALO BRIDGE, CASCADE CITY. Not yet played by a person.
    - A fifth course, DEEP ROUTE (`deep-route`), has six: BLACK SHORE, TIDE GATE, ABYSS CITY, CRYSTAL HOLLOW, MAGMA CAVERN, CRATER ASCENT. Not yet played by a person.
-   - The author finds the mountain and desert routes weaker in scenery than the coastal one. Ideas, not built: open the mesa's exit onto the rockets; open the pass onto the plateau; show the bridge and harbour from the fjord's descent; bend the road after the dam so that its face is seen.
+   - The author finds the mountain and desert routes weaker in scenery than the coastal one. The mesa's exit now opens onto the rockets (`desert-launch`), and the other three desert scenes are rebuilt too (`desert-route`). Next, proposed: the mountain route, starting with a glacier cave through the pass. Older ideas, not built: open the pass onto the plateau; show the bridge and harbour from the fjord's descent; bend the road after the dam so that its face is seen.
    - Next:
      - the author plays `b9-courses`;
      - per-lap terrain relief (still only new road, tighter);

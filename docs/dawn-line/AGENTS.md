@@ -64,7 +64,7 @@ ES modules do not load from `file://`, so serve the **repository root** over HTT
 python3 -m http.server 8765 --bind 127.0.0.1
 # open http://127.0.0.1:8765/docs/dawn-line/index.html
 ```
-The only URL parameter is `course=N` (0 coastal, 1 mountain, 2 desert, 3 sky), for a link to one course. The debug parameters (`seed=`, `zone=`, `bot=`, `autostart=1`, `review=1`, `touch=1`, `lindepth`) were removed for release. Tools set the same things through the test hook `__dawn.debug({ seed, course, bot, zone, start })` after the page has loaded.
+The only URL parameter is `course=N` (0 coastal, 1 mountain, 2 desert, 3 sky, 4 deep), for a link to one course. The debug parameters (`seed=`, `zone=`, `bot=`, `autostart=1`, `review=1`, `touch=1`, `lindepth`) were removed for release. Tools set the same things through the test hook `__dawn.debug({ seed, course, bot, zone, start })` after the page has loaded.
 
 Controls: see the README (keyboard, gamepad and touch; pause on Esc or P; fullscreen on F).
 

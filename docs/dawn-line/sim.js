@@ -165,6 +165,11 @@
         }
         sw = null; continue;
       }
+      if (o.aim && i >= o.aim.at) { // turn back to the course's own direction and hold it to the scene's end
+        const R = Math.max(o.aim.R, floorR(tr.segs.length + i)), n = Math.abs(H) * R / C.SEG; // samples at full curvature; the eased ends add 30, or a third of a short bend
+        if (n > 3) put(Math.round(n >= 60 ? n + 30 : n * 1.5), -Math.sign(H) / R);
+        put(N - i, 0); continue;
+      }
       if (f < feats.length && i >= feats[f].at - 60) { // signature corner: straight lead-in, then the corner
         const ft = feats[f++];
         put(Math.max(0, ft.at - i - 60), 0);
@@ -328,14 +333,17 @@
     // featAt(N, n): where a scene wants its deep corners (in place of evenly spread ones); padMul: pad groups
     // come that many times as often
     const cluster = (from, n, gap) => (N, m) => Array.from({ length: Math.min(n, m + 1) }, (_, q) => Math.floor(from(N) + q * gap));
+    // the scenes with sweeps grow with the speed expected there, so that their turns and the deep corner after them
+    // (which needs about `room` samples) fit on every lap
+    const F = floorR(tr.segs.length + 900), room = Math.round(150 + 0.72 * F), swR = (R) => Math.max(R, 1.3 * F);
     // salt flats: dead flat and nearly straight, pads in plenty; the corners wait at the far end
     if (kind === 'salt') {
-      const N = 1300, wps = [[0, y0], [160, 10]];
-      for (let i = 400; i < N - 100; i += 260 + Math.floor(r() * 120)) wps.push([i, 8 + r() * 4]);
-      wps.push([N, 10]);
+      const N = 1300, wps = [[0, y0], [160, 4.8]];
+      for (let i = 400; i < N - 100; i += 260 + Math.floor(r() * 120)) wps.push([i, 4.4 + r()]);
+      wps.push([N, 5]);
       return { N, wps, exitClear: true, side, curves: { straight: 0.55, sMin: 120, sMax: 260, rMin: 1400, rMax: 3000, aMin: 0.2, aMax: 0.7 },
-        terr: () => ({ both: [-0.6, -1.2, -1.6] }), padMul: 1.1, featAt: cluster((N) => N - 560, 2, 270),
-        objs: [{ type: 'powerline', i0: 80, i1: N - 80, lat: side * 95 }] };
+        terr: () => ({ both: [-40, -60, -100] }), padMul: 1.1, featAt: cluster((N) => N - 560, 2, 270),
+        objs: [{ type: 'powerline', i0: 80, i1: N - 80, lat: side * 95 }, { type: 'saltpans', i: 250, lat: -side * 60 }, { type: 'saltpans', i: 860, lat: side * 70 }] };
     }
     // dune sea: the road rides over long swells of sand; a run of three deep corners in its second half
     if (kind === 'dunes') {
@@ -345,29 +353,32 @@
       for (let i = 120; i < N - 80; i += 70 + Math.floor(r() * 50)) { wps.push([i, up ? 20 + (14 + r() * 18) * swell : 16 + r() * 8]); up = !up; }
       wps.push([N, 20]);
       return { N, wps, exitClear: true, side, curves: { straight: 0.25, sMin: 50, sMax: 110, rMin: 600, rMax: 1300, aMin: 0.4, aMax: 1.3 },
-        terr: () => ({ both: [1, 22, 64] }), featAt: cluster((N) => N * 0.42, 3, 250), objs: [] };
+        terr: () => ({ both: [1, 22, 64] }), featAt: cluster((N) => N * 0.42, 3, 250),
+        objs: [{ type: 'avenue', i0: 130, i1: 340 }, { type: 'ring', i: 372, lat: 0, R: 78, lift: 16 }, { type: 'ring', i: 690, lat: side * 190, R: 62, lift: 4, tilt: 0.5 }, { type: 'ring', i: 1010, lat: -side * 230, R: 105, lift: -20, tilt: -0.3 }] };
     }
-    // mesa gorge: between flat-topped red walls, two deep corners, then out over a gorge on an arch bridge
+    // mesa gorge: two deep corners between red walls, then up a slot in the rock, through arches of it, and out at the
+    // edge of the mesa, the road straightened so that the launch field's great rocket stands ahead below
     if (kind === 'mesa') {
-      const N = 1200, a = N - 300, b = N - 170, wps = [[0, y0], [200, 34]];
-      for (let i = 340; i < a - 80; i += 130 + Math.floor(r() * 60)) wps.push([i, 30 + r() * 10]);
-      wps.push([a - 40, 52], [a, 56], [b, 56], [b + 40, 48], [N, 30]);
-      return { N, wps, exitClear: true, side, curves: { straight: 0.3, sMin: 50, sMax: 110, rMin: 550, rMax: 1200, aMin: 0.4, aMax: 1.4 },
-        terr: (i, y) => (i >= a - 20 && i <= b + 20 ? { both: [-(y + 4), -(y + 4), 120] } : { both: [6, 110, 116] }),
-        featAt: cluster((N) => 280, 2, 270), noFeat: (i) => i > N - 470, objs: [{ type: 'arch', i0: a, i1: b }] };
+      const s0 = Math.round(300 + 2.1 * room), e = s0 + 350, N = e + 275, G = 12, T = 172, wps = [[0, y0], [200, 34]];
+      for (let i = 340; i < s0 - 60; i += 130 + Math.floor(r() * 60)) wps.push([i, 30 + r() * 10]);
+      wps.push([s0 + 40, 40], [e - 20, 116], [e + 20, 116], [N - 40, 14], [N, 14]);
+      return { N, wps, exitClear: true, side, flat: true, curves: { straight: 0.3, sMin: 50, sMax: 110, rMin: 550, rMax: 1200, aMin: 0.4, aMax: 1.4, aim: { at: e - 225, R: 480 } },
+        terr: (i, y) => { if (i < s0) return { both: [6, 110, 116] }; const c = clamp((i - e + 2) / 8, 0, 1), d = clamp((i - s0) / 30, 0, 1), m = (v, w) => (v + (w - v) * d) * (1 - c) + (G - y) * c; return { both: [m(6, -5), m(110, T - 8 - y), m(116, T - y)] }; },
+        featAt: () => [230, 250 + room], noFeat: (i) => i > s0 - 60, objs: [{ type: 'slot', i0: s0, i1: e, top: T }, { type: 'skyway', i0: e + 14, i1: e + 200 }] };
     }
-    // launch field: a flat, floodlit apron; rockets on their pads with service towers, pad runs, corners at the end
+    // launch field: down onto a flat, floodlit apron and half a turn around the great rocket on its pad; hangar, tanks and
+    // a second rocket along the pad runs, a deep corner at the end
     if (kind === 'launch') {
-      const N = 1100, wps = [[0, y0], [160, 14]];
+      const R = swR(250), N = Math.max(1150, Math.round(560 + 0.96 * R + 1.15 * room)), wps = [[0, y0], [160, 14]], q = Math.round(200 + 0.96 * R);
       for (let i = 360; i < N - 100; i += 220 + Math.floor(r() * 100)) wps.push([i, 12 + r() * 5]);
       wps.push([N, 14]);
-      return { N, wps, exitClear: true, side, curves: { straight: 0.5, sMin: 100, sMax: 220, rMin: 1100, rMax: 2400, aMin: 0.2, aMax: 0.8 },
-        terr: () => ({ both: [-0.6, -1, -2] }), lamps: true, padMul: 1.0, featAt: cluster((N) => N - 520, 2, 270),
-        objs: [{ type: 'rocket', i: 420, lat: side * 300, h: 110 }, { type: 'rocket', i: 700, lat: -side * 460, h: 80 }] };
+      return { N, wps, exitClear: true, side, flat: true, curves: { straight: 0.5, sMin: 100, sMax: 220, rMin: 1100, rMax: 2400, aMin: 0.2, aMax: 0.8, sweep: { from: 30, R: 250, n: 1, lead: 50, gap: 60, type: 'launchpad' } },
+        terr: () => ({ both: [-1.6, -1.8, -2] }), lamps: true, padMul: 1.0, featAt: () => [N - 40 - room],
+        objs: [{ type: 'rocket', i: q + 130, lat: side * 420, h: 110 }, { type: 'hangar', i: q + 60, lat: -side * 330 }, { type: 'tanks', i: 40, lat: side * 150 }, { type: 'tanks', i: q + 190, lat: -side * 120 }] };
     }
     // oasis town: low and warm; a pool on one side under palms, a town of low houses on the other
     if (kind === 'oasis') {
-      const N = 1000, p0 = 260, p1 = 640, wps = [[0, y0], [160, 10]];
+      const N = 1000, p0 = 190, p1 = 740, wps = [[0, y0], [160, 10]];
       for (let i = 300; i < N - 100; i += 120 + Math.floor(r() * 80)) wps.push([i, 8 + r() * 5]);
       wps.push([N, 12]);
       const sand = (y) => [0.5, 6, 30], pool = (y) => [-(y + 3), -(y + 5), 12];
@@ -377,9 +388,6 @@
     }
     // ---- sky route ---- (sky: every scene shares the cloud layer; terrain may run under the road; skyway: pillars)
     const ground = (y) => [1 - y, 1 - y, 2 - y];
-    // the scenes with sweeps grow with the speed expected there, so that their turns and the deep corner after them
-    // (which needs about `room` samples) fit on every lap
-    const F = floorR(tr.segs.length + 900), room = Math.round(150 + 0.72 * F), swR = (R) => Math.max(R, 1.3 * F);
     // rain town: a low old town under the cloud ceiling, a canal on one side
     if (kind === 'rain') {
       const N = 900, wps = [[0, y0], [150, 11]];

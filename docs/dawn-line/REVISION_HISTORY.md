@@ -1162,3 +1162,33 @@ Two scenes of a proposed fifth course, DEEP ROUTE, built to judge two questions 
 - **Author:** the polygons before CRYSTAL HOLLOW are still there.
 - **Cause:** nothing lay over the road; the road itself was gone. For about 100 m inside the tunnel its chunk was hidden with the sea's things while the ship was still on it, and the dark ground below showed in its place.
 - **Now:** the chunks by the tunnel show from both sides. New check `tools/road.js` reports any stretch of road near the ship that is not shown: 3 places before, none after (seeds 3 and 8, 45 km each).
+
+## desert-launch (two scenes of the desert route rebuilt, as a probe)
+
+- **Author:** the two older courses besides the coastal one are weaker; go on with the proposed probe. **Question it answers:** does a landmark seen from far off and then reached give the desert route a journey, as on the sky and deep routes?
+- **MESA GORGE:** layered rock and needles; after its two deep corners the road climbs a narrow slot under four rock arches and comes out at the edge of the mesa. The road there turns back to the course's own direction (`curves.aim`), so the launch field lies ahead below. The arch bridge is gone.
+- **LAUNCH FIELD:** half a turn with a 300 m rocket outside its head, so that you drive at it and swing away. Service tower, hangar, fuel tanks, a smaller rocket further on. Four search beams mark it from the dune sea. One deep corner at the end instead of two.
+- **Lift-off:** the great rocket goes on every second lap as you round it; the smaller one on the laps between, from lap 3. Smoke is `smokeAt`.
+- **Checks:** the other four courses' geometry is identical. Least distance between stretches 275 m, steepest slope 16% (8 seeds, 150 km). From the slot's mouth the rocket's pad is 2.8–4.1 km away and 7–50 degrees off straight ahead, 33 or less in 20 of 24 cases (12 seeds, two laps). Nothing over the road, no road missing (seeds 3 and 8, first lap).
+- **Difficulty (24 seeds, stopped at zone 100), before and after:** author rung zone p50 67 to 83; no airbrake 49 to 54; never drifts 34 to 39; drifts every bend 100 to 68. Both scenes are longer and hold one deep corner fewer, so best scores on this course do not compare with earlier ones.
+- **A check that misled:** driving three places in a row on one page without waiting for the renderer stalled for a minute; the build before does the same, and each place alone does not.
+- **Not checked:** play by a person, the sound by ear, frame rate on a real GPU or a phone.
+
+## desert-rocks
+
+- **Author:** the needles in MESA GORGE are too many and too alike. **Cause:** one form (five stacked prisms) stood at about four in ten places on both sides.
+- **Now:** at most one great rock to 250 m of road, often none, in seven forms with their own outlines: spire, butte, window, balanced rock, fin, twin towers, stump. The same form never follows itself. They share the slot's layered rock (`rockForm`, `ROCK_FORMS`, `ROCK_AT`). Drawing only.
+
+## desert-route (the other three desert scenes)
+
+- **Author:** go on with the remaining scenes after `desert-launch` and `desert-rocks`.
+- **SALT FLATS:** a low causeway through a film of water that mirrors stars, moon, mountains and pylons; faint plates of salt near by, heaps of raked salt in rows. The power line crosses over the road halfway. The launch field's beams stand on the horizon from the start.
+- **DUNE SEA:** an avenue of columns, whole, broken and fallen, leads through a great half-buried ring with a line of light round its inside; two more rings lean in the sand further on. The ring lost blocks here and there at first, which left one hanging in the air; now one stretch near its top is gone.
+- **OASIS TOWN:** houses of its own (flat roofs, domes, wind towers) instead of plain boxes, a longer pool with the far shore's lights and floating lamps in it, a market with lit awnings and strings of lamps over the road.
+- **Checks:** the road's plan and pads are the same as before this step (6 seeds, 120 km), so the difficulty is that of `desert-launch`; only heights changed on the salt flats. Nothing over the road and no road missing at the places sampled (seeds 3, 5, 8). Other courses' frames differ by 0.3% or less.
+- **Not checked:** play by a person, frame rate on a real GPU or a phone (the still water draws what stands by it twice).
+
+## desert-water
+
+- **Author:** the reflection in the water is a little too sharp. **Cause:** the upside-down copies showed straight through the surface, as in polished glass.
+- **Now:** the surface shows a copy of the picture under it, smeared upright and stirred by moving ripples (more so close by) and a little darker. The plates of salt are fainter to match. Drawing only; the other courses' water is as before.
