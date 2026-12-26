@@ -110,11 +110,11 @@ Mountain route (colder palette; fewer deep corners than the coastal route, more 
 
 | kind | name | light | feature |
 |---|---|---|---|
-| dam | HIGH DAM | blue twilight | along a reservoir (its own water surface at 104 m), across the crest of a dam: a 95 m drop on the other side, a lit concrete face, a spillway and gate towers |
+| dam | HIGH DAM | blue twilight | up a valley to an arch dam 150 m high (`archdam`), half a turn along its foot, under three jets of water that leap over the road into the pool, then up toward the pass |
 | pass | SNOW PASS | moonlit snow | a climb to 240 m between snowfields; avalanche galleries (a roof over the road on pillars, lights under it) |
 | plateau | STAR PLATEAU | full starfield | a high table of land; observatory domes, a radio dish, a guide-star laser beam |
-| fjord | FJORD DESCENT | teal night | down to the sea between a cliff (with falls) and the water, then across the fjord on a cable-stayed bridge |
-| harbor | NIGHT HARBOR | sodium orange | flat quays, container stacks, gantry cranes spanning the road, a lighthouse with a sweeping beam |
+| fjord | FJORD DESCENT | teal night | down between falls, under a ledge of the cliff behind the water that falls over it (`veil`), along the sea, then across the fjord on a cable-stayed bridge |
+| harbor | NIGHT HARBOR | sodium orange | flat quays, container stacks, gantry cranes spanning the road, a 340 m container ship at the quay and another out on the water (`ship`), a lighthouse with a sweeping beam |
 
 Sky route (one cloud layer at 150 m, `SKY_CLOUD`, shared by every scene: a ceiling over the two towns, a sea under the rest):
 
@@ -150,7 +150,9 @@ Sky route (one cloud layer at 150 m, `SKY_CLOUD`, shared by every scene: a ceili
 
 Desert route:
 - **Still water** (`U.mirror`): on the salt flats and at the oasis the sky dome and the mountain rings go on upside down below the horizon, `mirrorOf` adds an upside-down copy of whatever stands by the water, and just before the surface is drawn the picture so far is copied (`mirrorTex`). The surface shows that copy smeared upright and stirred by ripples, more so close by. Elsewhere there is no copy and the sea is as before. A new thing beside such water needs `mirrorOf`, or it has no reflection.
-- **Beacon** (`buildBeacon`): the launch field's search beams are a group of their own, built 22 km ahead, so that the course's goal is in sight from the salt flats. The rocket's place (`padSpot`) is settled once and shared.
+- **Landmarks wait for their ground** (`withGround`): the glacier, the slot, the dam and the fjord's ledge are not shown until the terrain they stand on is built; before that they hung in the air far ahead. On the mountain route the terrain also has an outer side of dark rock down to the sea, so that a snowy slope seen from outside is a cliff and not a floating sheet.
+- **Ships** (`ship`): a berth is searched along the quay and out from it, measured against every piece of road around; with no clear berth there is no ship.
+- **Beacon** (`buildBeacon`): the launch field's search beams are a group of their own, built 22 km ahead, so that the course's goal is in sight from the salt flats. The mountain route's observatory does the same. The rocket's place (`padSpot`) is settled once and shared.
 
 Deep route (`isDeep()`): the road really goes under the sea plane (y = 0) to about −118 m and up again through the rock.
 - **Worlds:** every chunk and scene group has a `userData.zone` (or the group's `dz`): `air`, `dive`, `water`, `in` (caves), `under`, `shaft`, `both`, `plume`, `far`. `updateEnv` shows only those of the world the camera is in, so nothing needs to be hidden by walls. New props must set one.

@@ -161,7 +161,7 @@
         put(Math.max(10, Math.min(sw.lead, N - i - Math.round(2 * SWEEP_H * R / C.SEG) - 80)), 0);
         for (let q = 0, d = -d0; q < sw.n; q++, d = -d) {
           const len = Math.round(2 * SWEEP_H * R / C.SEG) + 30; if (i + len + 40 > N) break;
-          const a = i; turn(d * SWEEP_H); sw.arcs.push([a, i]); put(sw.gap, 0);
+          const a = i; turn(d * SWEEP_H); sw.arcs.push([a, i, d]); put(sw.gap, 0);
         }
         sw = null; continue;
       }
@@ -266,56 +266,59 @@
         side, objs, noFeat: (i) => i > a - 140 };
     }
     // ---- mountain route ----
-    // dam: along a reservoir shore, across the crest of a high dam (reservoir on one side, a 95 m drop on the
-    // other), then down into the valley below it
+    // the scenes with sweeps grow with the speed expected there, so that their turns and the deep corner after them
+    // (which needs about `room` samples) fit on every lap
+    const F = floorR(tr.segs.length + 900), room = Math.round(150 + 0.72 * F), swR = (R) => Math.max(R, 1.3 * F);
+    // dam: up a valley straight at the face of a great arch dam, half a turn along its foot, under the arcs of water it
+    // throws out over the road, and on up toward the pass
     if (kind === 'dam') {
-      const N = 1000, a = 440, b = 580, top = 112, level = 104, s = side, wps = [[0, y0], [160, 80], [a - 260, top], [a, top], [b, top], [b + 160, 78], [N, 58]];
-      const mtn = [10, 70, 200], lake = (y) => [level - 8 - y, level - 10 - y, 230 - y], drop = (y) => [15 - y, 15 - y, 40 - y];
-      return { N, wps, side: s, curves: { straight: 0.4, sMin: 60, sMax: 140, rMin: 700, rMax: 1600, aMin: 0.3, aMax: 1.1 },
+      const R = swR(240), N = Math.round(600 + 0.96 * R), sw = { from: 140, R: 240, n: 1, lead: 60, gap: 50, type: 'archdam' }, half = 0.157 * R; // the dam spans 45 degrees either side of the turn's head
+      return { N, wps: [[0, y0], [150, 26], [N - 260, 27], [N, 62]], side, exitClear: true, curves: { straight: 0.4, sMin: 60, sMax: 140, rMin: 900, rMax: 1800, aMin: 0.3, aMax: 0.9, sweep: sw },
         terr: (i, y) => {
-          const up = i >= a - 250 && i <= b + 40 ? lake(y) : mtn, down = i >= a && i <= b ? drop(y) : mtn;
-          return s < 0 ? { L: up, R: down } : { L: down, R: up };
-        },
-        lamps: true, noFeat: (i) => i > a - 300 && i < b + 60,
-        objs: [{ type: 'reservoir', i0: a - 250, i1: b + 40, side: s, level }, { type: 'dam', i0: a, i1: b, side: -s, base: 15 }] };
+          const mtn = [10, 70, 200], A = sw.arcs[0]; if (!A) return { both: mtn };
+          const e = Math.abs(i - (A[0] + A[1]) / 2) - half, mix = (p, q, t) => p.map((v, k) => v + (q[k] - v) * t), step = (a, b) => clamp((e - a) / (b - a), 0, 1);
+          const pool = mix([-(y + 8), -(y + 8), 40], mtn, step(0.3 * half, 0.3 * half + 40)), out = mix(mix([-(y + 8), -(y + 8), 240], [70, 185, 260], step(-6, 6)), mtn, step(half * 0.5, half * 0.5 + 60));
+          return A[2] > 0 ? { L: out, R: pool } : { L: pool, R: out }; },
+        lamps: true, noFeat: () => true, objs: [] };
     }
-    // pass: a climb into snow, through avalanche galleries (a roof over the road), over the col and down
+    // pass: a climb into snow with one deep corner and an avalanche gallery, then into the front of a glacier, up a cave
+    // through the ice, and out at the top, the road straightened so that the plateau's observatory stands ahead
     if (kind === 'pass') {
-      const N = 1400, wps = [[0, y0], [260, 120], [520, 175], [780, 225], [1000, 240], [1220, 200], [N, 150]];
-      const objs = [];
-      for (let i = 300; i < N - 200; i += 260 + Math.floor(r() * 120)) objs.push({ type: 'gallery', i0: i, i1: i + 40 + Math.floor(r() * 40), side: r() < 0.5 ? -1 : 1 });
-      return { N, wps, curves: { straight: 0.15, sMin: 30, sMax: 70, rMin: 420, rMax: 950, aMin: 0.6, aMax: 2.2 },
-        terr: (i, y) => ({ both: [12, 90, 240 + 0.4 * y] }), lamps: false, objs,
-        noFeat: (i) => objs.some((o) => i > o.i0 - 120 && i < o.i1 + 40) };
+      const g0 = Math.round(480 + 1.3 * room), g1 = g0 + 390, N = g1 + 250, wps = [[0, y0], [260, 120], [520, 175], [g0 - 40, 218], [g0 + 190, 212], [g1 - 30, 232], [g1 + 70, 232], [N, 206]];
+      const top = [12, 90], objs = [{ type: 'gallery', i0: 300 + room, i1: 352 + room, side: r() < 0.5 ? -1 : 1 }, { type: 'glacier', i0: g0, i1: g1 }];
+      return { N, wps, exitClear: true, curves: { straight: 0.15, sMin: 30, sMax: 70, rMin: 600, rMax: 1100, aMin: 0.5, aMax: 1.6, aim: { at: g1 - 235, R: 480 } },
+        terr: (i, y) => { const f = 240 + 0.4 * y; if (i < g0) return { both: [...top, f] }; const c = clamp((i - g1 + 2) / 8, 0, 1), m = (v, w) => v + (w - v) * c; return { both: [m(-7, -4), m(95, 6), m(250, 74)] }; },
+        lamps: false, objs, featAt: () => [220], noFeat: (i) => i > 260 + room };
     }
-    // plateau: a high, open table of land under the stars; observatory domes, a radio dish and a laser
+    // plateau: a high, open table of land under the stars: half a turn around the great observatory whose beams were seen
+    // from the dam, a row of dishes along the pad runs, a deep corner at the end
     if (kind === 'plateau') {
-      const N = 1100, wps = [[0, y0], [220, 205]];
+      const R = swR(250), q = Math.round(200 + 0.96 * R), N = Math.max(1150, Math.round(560 + 0.96 * R + 1.15 * room)), wps = [[0, y0], [160, 205]];
       for (let i = 360; i < N - 120; i += 140 + Math.floor(r() * 60)) wps.push([i, 198 + r() * 16]);
       wps.push([N, 196]);
-      const objs = [];
-      for (let i = 200; i < N - 150; i += 130 + Math.floor(r() * 80)) objs.push({ type: 'dome', i, lat: (r() < 0.5 ? -1 : 1) * (60 + r() * 110), rad: 12 + r() * 16 });
-      objs.push({ type: 'dish', i: 560, lat: side * 260, rad: 55 }, { type: 'laser', i: 820, lat: -side * 180 });
-      return { N, wps, side, curves: { straight: 0.35, sMin: 60, sMax: 150, rMin: 800, rMax: 1800, aMin: 0.3, aMax: 1.2 },
-        terr: () => ({ both: [-2, 8, 70] }), objs };
+      const objs = [{ type: 'dome', i: 20, lat: side * 90, rad: 13 }, { type: 'dome', i: q + 30, lat: -side * 110, rad: 20 }, { type: 'dome', i: q + 52, lat: -side * 190, rad: 13 }, { type: 'dome', i: N - 120, lat: side * 130, rad: 17 }];
+      for (let k = 0; k < 6; k++) objs.push({ type: 'dish', i: q + 90 + k * 26, lat: side * 150, rad: 27, row: true });
+      return { N, wps, side, exitClear: true, curves: { straight: 0.35, sMin: 60, sMax: 150, rMin: 1000, rMax: 2000, aMin: 0.2, aMax: 0.8, sweep: { from: 30, R: 250, n: 1, lead: 50, gap: 60, type: 'observatory' } },
+        terr: () => ({ both: [-2, 8, 70] }), featAt: () => [N - 40 - room], objs };
     }
     // fjord: down from the heights to the sea between cliffs (falls on the cliff side), and across the
     // fjord's mouth on a cable-stayed bridge
     if (kind === 'fjord') {
-      const N = 1200, a = N - 320, b = N - 140, wps = [[0, y0], [200, 140], [420, 70], [600, 38]];
+      const N = 1350, a = N - 320, b = N - 140, wps = [[0, y0], [200, 140], [420, 72], [600, 38]];
       for (let i = 720; i < a - 80; i += 120 + Math.floor(r() * 60)) wps.push([i, 26 + r() * 14]);
       wps.push([a - 40, 30], [a + 40, 48], [b - 40, 48], [b + 40, 30], [N, 22]);
       const objs = [];
       for (let i = 640; i < a - 100; i += 130 + Math.floor(r() * 80)) objs.push({ type: 'fall', i, lat: -side * (230 + r() * 40), w: 40 + r() * 60, h: 160 + r() * 90, facing: side });
-      objs.push({ type: 'stayed', i0: a, i1: b });
+      objs.push({ type: 'stayed', i0: a, i1: b }, { type: 'veil', i0: 462, i1: 560, side });
+      for (const [i, sd] of [[130, 1], [260, -1], [350, 1]]) objs.push({ type: 'fall', i, lat: sd * side * 245, w: 34 + r() * 26, h: 95 + r() * 30, facing: 0 });
       const cliff = (y) => [150 - y + 40, 280 - y, 380 - y], sea = (y) => [-(y + 4), -(y + 9), 300 - y];
       return { N, wps, side, curves: { straight: 0.3, sMin: 50, sMax: 120, rMin: 650, rMax: 1300, aMin: 0.3, aMax: 1.2 },
         terr: (i, y) => {
-          if (i < 560) return { both: [8, 60, 180] };
+          if (i < 430) return { both: [8, 60, 180] };
           if (i >= a - 20 && i <= b + 20) return { both: [-(y + 14), -(y + 14), 300 - y] };
           return side < 0 ? { L: sea(y), R: cliff(y) } : { L: cliff(y), R: sea(y) };
         },
-        lamps: false, objs, noFeat: (i) => i > a - 160 };
+        lamps: false, objs, featAt: () => [640], noFeat: (i) => i > a - 160 };
     }
     // harbor: flat quays by the water; container stacks, gantry cranes, a lighthouse at the harbour mouth
     if (kind === 'harbor') {
@@ -324,7 +327,7 @@
       wps.push([N, 24]);
       const objs = [];
       for (let i = 220; i < N - 260; i += 70 + Math.floor(r() * 60)) objs.push({ type: 'crane', i, lat: side * (34 + r() * 14) });
-      objs.push({ type: 'lighthouse', i: N - 160, lat: side * 140 });
+      objs.push({ type: 'lighthouse', i: N - 160, lat: side * 140 }, { type: 'ship', i: 470, lat: side * 122, L: 340 }, { type: 'ship', i: 640, lat: side * 640, L: 260, turn: 0.6 });
       const quay = (y) => [3 - y, 3 - y, 6 - y], water = (y) => [-(y + 3), -(y + 6), -(y + 10)];
       return { N, wps, side, curves: { straight: 0.4, sMin: 50, sMax: 120, rMin: 500, rMax: 1200, aMin: 0.4, aMax: 1.3 },
         terr: (i, y) => (side < 0 ? { L: water(y), R: quay(y) } : { L: quay(y), R: water(y) }), lamps: true, harbor: true, objs };
@@ -333,9 +336,6 @@
     // featAt(N, n): where a scene wants its deep corners (in place of evenly spread ones); padMul: pad groups
     // come that many times as often
     const cluster = (from, n, gap) => (N, m) => Array.from({ length: Math.min(n, m + 1) }, (_, q) => Math.floor(from(N) + q * gap));
-    // the scenes with sweeps grow with the speed expected there, so that their turns and the deep corner after them
-    // (which needs about `room` samples) fit on every lap
-    const F = floorR(tr.segs.length + 900), room = Math.round(150 + 0.72 * F), swR = (R) => Math.max(R, 1.3 * F);
     // salt flats: dead flat and nearly straight, pads in plenty; the corners wait at the far end
     if (kind === 'salt') {
       const N = 1300, wps = [[0, y0], [160, 4.8]];

@@ -528,6 +528,10 @@ const rocketGeo = (() => { const P2 = (a) => new THREE.LatheGeometry(a.map(([r2,
 const searchMat = new LDMat({ uniforms: { ...U, rise: { value: 1 } }, transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending,
   vertexShader: `uniform float rise; varying float vT, vF; varying vec3 vN, vW; void main(){ vT = position.y; vN = normalize(mat3(modelMatrix) * normal); vec4 w = modelMatrix * vec4(position, 1.); vW = w.xyz; vF = rise; gl_Position = projectionMatrix * viewMatrix * w; }`,
   fragmentShader: `varying float vT, vF; varying vec3 vN, vW; void main(){ float f = abs(dot(normalize(vN), normalize(cameraPosition - vW))); gl_FragColor = vec4(vec3(0.62, 0.72, 1.) * 0.2 * pow(1. - vT, 1.6) * f * f * vF, 1.); }` }); searchMat.userData.keep = true;
+// the observatory's guide beams: thin, green, steady; they come up like the search beams
+const guideMat = new LDMat({ uniforms: searchMat.uniforms, transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, vertexShader: searchMat.vertexShader,
+  fragmentShader: `varying float vT, vF; varying vec3 vN, vW; void main(){ float f = abs(dot(normalize(vN), normalize(cameraPosition - vW))); gl_FragColor = vec4(vec3(0.3, 1., 0.78) * 0.75 * pow(1. - vT, 1.3) * f * vF, 1.); }` }); guideMat.userData.keep = true;
+const guideGeo = new THREE.CylinderGeometry(0.005, 0.0006, 1, 10, 1, true).translate(0, 0.5, 0); guideGeo.userData.keep = true;
 const searchGeo = new THREE.CylinderGeometry(0.04, 0.0035, 1, 20, 1, true).translate(0, 0.5, 0); searchGeo.userData.keep = true;
 // an upside-down copy of something by still water, under y = 0; drawn before the water, which shows it smeared
 // (glowing things and lines must join the opaque list for that; they stay additive or plain)
@@ -548,6 +552,42 @@ const stoneMat = new LDMat({ uniforms: U, side: THREE.DoubleSide,
     void main(){ vec3 n = normalize(cross(dFdx(vW), dFdy(vW))); if (dot(n, cameraPosition - vW) < 0.) n = -n;
       float k = floor(vL.y / 3.2), f = fract(vL.y / 3.2), w = fwidth(vL.y / 3.2); vec3 c = vec3(0.56, 0.42, 0.4) * (0.8 + 0.4 * h1(k + 3.)); c *= 1. - 0.5 * (1. - smoothstep(0.03, 0.05 + w * 1.5, f)) * (1. - smoothstep(0.2, 0.6, w));
       float l = 0.3 + 0.95 * max(dot(n, normalize(vec3(sunDir.x, 0.45, sunDir.z))), 0.) + 0.25 * max(n.y, 0.); gl_FragColor = vec4(fogit(c * l + hor * 0.05, 1.2), 1.); }` }); stoneMat.userData.keep = true;
+// ---- mountain route: ice and the observatory ----
+// glacier ice: light soaks through it, bluer the thicker it is; fine layers, white veins; the outside is paler (aF 1)
+const iceMat = new LDMat({ uniforms: U, side: THREE.DoubleSide,
+  vertexShader: `attribute float aF, aL; varying vec3 vW, vN; varying float vF, vL, vDepth; void main(){ vF = aF; vL = aL; vN = normal; vec4 w = modelMatrix * vec4(position, 1.); vW = w.xyz; vec4 mv = viewMatrix * w; vDepth = -mv.z; gl_Position = projectionMatrix * mv; }`,
+  fragmentShader: `${FOG_GLSL} uniform vec3 sunDir, hor; uniform float dawn; varying vec3 vW, vN; varying float vF, vL;
+    float h3(vec3 p){ return fract(sin(dot(p, vec3(12.9898, 78.233, 37.719))) * 43758.5453); }
+    float vn(vec3 p){ vec3 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(mix(h3(i), h3(i + vec3(1, 0, 0)), f.x), mix(h3(i + vec3(0, 1, 0)), h3(i + vec3(1, 1, 0)), f.x), f.y), mix(mix(h3(i + vec3(0, 0, 1)), h3(i + vec3(1, 0, 1)), f.x), mix(h3(i + vec3(0, 1, 1)), h3(i + vec3(1, 1, 1)), f.x), f.y), f.z); }
+    void main(){ vec3 n = normalize(vN), v = normalize(cameraPosition - vW); if (dot(n, v) < 0.) n = -n; float rim = pow(1. - abs(dot(n, v)), 2.);
+      float t = clamp(0.62 * vn(vW / 34.) + 0.38 * vn(vW / 11.) + vL * 0.55 - 0.12, 0., 1.); // how thin the ice is here
+      vec3 c = mix(vec3(0.015, 0.06, 0.2), vec3(0.06, 0.42, 0.72), smoothstep(0.15, 0.7, t)); c = mix(c, vec3(0.55, 0.93, 1.), smoothstep(0.62, 1.05, t));
+      float y = vW.y + 5. * vn(vW / 26.), w = fwidth(y / 2.6), f = abs(fract(y / 2.6) - 0.5); c *= 1. - 0.13 * (1. - smoothstep(0.05, 0.2 + w, f)) * (1. - smoothstep(0.25, 0.7, w)); // layers
+      float ve = abs(vn(vW * vec3(1., 0.35, 1.) / 19. + 40.) - 0.5); c += vec3(0.4, 0.75, 1.) * (1. - smoothstep(0.002, 0.016, ve)) * 0.16 * smoothstep(0.45, 0.75, vn(vW / 41. + 9.)); // a few veins
+      c += vec3(0.25, 0.6, 0.85) * rim * 0.35; c = mix(c, c * vec3(1.5, 1.05, 0.95), dawn * 0.7);
+      float lam = 0.68 + 0.4 * max(dot(n, normalize(vec3(sunDir.x, 0.5, sunDir.z))), 0.); vec3 o = mix(vec3(0.4, 0.66, 0.93), vec3(0.8, 0.88, 1.), smoothstep(0., 0.8, n.y)) * lam;
+      float cv = abs(vn(vec3(vW.x / 13., vW.y / 70., vW.z / 13.)) - 0.5); o = mix(o, vec3(0.05, 0.26, 0.55), (1. - smoothstep(0.02, 0.09, cv)) * (1. - smoothstep(0.55, 0.9, n.y)) * 0.8); // crevasses down the front
+      gl_FragColor = vec4(fogit(mix(c, o, vF), mix(1.7, 1.1, vF)), 1.); }` }); iceMat.userData.keep = true;
+// painted metal of domes and dishes: lit by the moon, a cool glow from the lamps at its foot, seams between the plates
+const shellMat = new LDMat({ uniforms: U, side: THREE.DoubleSide,
+  vertexShader: `varying vec3 vN, vW, vP; varying float vDepth; void main(){ vP = position; vN = mat3(modelMatrix) * normal; vec4 w = modelMatrix * vec4(position, 1.); vW = w.xyz; vec4 mv = viewMatrix * w; vDepth = -mv.z; gl_Position = projectionMatrix * mv; }`,
+  fragmentShader: `${FOG_GLSL} uniform vec3 sunDir; varying vec3 vN, vW, vP;
+    void main(){ vec3 n = normalize(vN); if (dot(n, cameraPosition - vW) < 0.) n = -n; float l = 0.34 + 0.66 * max(dot(n, normalize(vec3(sunDir.x, 0.55, sunDir.z))), 0.) + 0.12 * max(-n.y + 0.3, 0.);
+      float a = atan(vP.z, vP.x) * 3.8197, w = fwidth(a); float sm = (1. - smoothstep(0.02, 0.04 + w, abs(fract(a) - 0.5))) * (1. - smoothstep(0.2, 0.5, w));
+      gl_FragColor = vec4(fogit(vec3(0.62, 0.69, 0.8) * l * (1. - 0.3 * sm) + vec3(0.02, 0.09, 0.08), 1.3), 1.); }` }); shellMat.userData.keep = true;
+// the dam's face: poured concrete, joints and lifts, streaks of damp, floodlit from its foot
+const damMat = new LDMat({ uniforms: U, side: THREE.DoubleSide,
+  vertexShader: `varying vec2 vUv; varying float vDepth; void main(){ vUv = uv; vec4 mv = viewMatrix * modelMatrix * vec4(position, 1.); vDepth = -mv.z; gl_Position = projectionMatrix * mv; }`,
+  fragmentShader: `${FOG_GLSL} varying vec2 vUv; float h1(float x){ return fract(sin(x * 127.1) * 43758.5453); }
+    float ln(float x, float w0){ float w = fwidth(x); return (1. - smoothstep(w0, w0 + w * 1.2, abs(fract(x) - 0.5))) * (1. - smoothstep(0.25, 0.6, w)); }
+    void main(){ float u = vUv.x, y = vUv.y; vec3 c = vec3(0.42, 0.5, 0.62) * (0.9 + 0.2 * h1(floor(u / 18.) + 3.)); // u and y in metres
+      float st = h1(floor(u / 3.) + 11.); c *= 1. - 0.28 * st * smoothstep(20., 130., y) * step(0.45, st); c *= 1. - 0.2 * ln(u / 18., 0.012) - 0.12 * ln(y / 9., 0.02);
+      float fl = 0.5 + 0.5 * cos(u / 36. * 6.283); vec3 lamp = mix(vec3(0.55, 0.8, 1.), vec3(1., 0.86, 0.62), step(0.5, h1(floor(u / 36.) + 1.)) * 0.35);
+      c = c * (0.5 + 1.6 * lamp * exp(-max(y, 0.) / 62.) * (0.35 + 0.65 * fl * fl));
+      float win = step(abs(y - 96.), 1.6) * step(0.55, fract(u / 9.)); c = mix(c, vec3(1., 0.86, 0.6), win * 0.9); // the inspection gallery's lights
+      gl_FragColor = vec4(fogit(c, 1.3), 1.); }` }); damMat.userData.keep = true;
+const veilMat = new LDMat({ uniforms: U, transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, vertexShader: fallMat.vertexShader, fragmentShader: fallMat.fragmentShader.replace('40. - vL * 12.', '70. - vL * 14.').replace('c * (1. - d)', 'c * 0.42 * (1. - d)') }); veilMat.userData.keep = true; // the same falling water seen from close by: finer, and thin enough to see through
+const greyRockMat = new LDMat({ uniforms: U, side: THREE.DoubleSide, vertexShader: strataMat.vertexShader, fragmentShader: strataMat.fragmentShader.replace('vec3(0.2, 0.045, 0.03)', 'vec3(0.13, 0.21, 0.26)').replace('vec3(0.42, 0.13, 0.05)', 'vec3(0.24, 0.35, 0.4)').replace('vec3(0.5, 0.27, 0.15)', 'vec3(0.36, 0.48, 0.5)') }); greyRockMat.userData.keep = true;
 // ---- deep route: cave ceiling, tunnel, crystals, lava ----
 // the ceiling's height over a point of the world, so that the strips drawn from neighbouring stretches of road agree
 const caveY = (x, z) => { const n = (a, b, sd) => { const i = Math.floor(a), j = Math.floor(b), u = a - i, v = b - j, uu = u * u * (3 - 2 * u), vv = v * v * (3 - 2 * v), h = (p, q) => hash((i + p) * 7919 + (j + q) * 104729 + sd); return lerp(lerp(h(0, 0), h(1, 0), uu), lerp(h(0, 1), h(1, 1), uu), vv); }; return 118 + 62 * n(x / 260, z / 260, 5) - 34 * Math.pow(n(x / 70, z / 70, 9), 3); };
@@ -809,6 +849,8 @@ function buildChunk(c) {
         tp.push(x, y, z);
         const hn = clamp((y - 0) / 220, 0, 1);
         cc.copy(P.terr).lerp(P.ridge, hn * 0.9); if (y < 0 && !tr.scenes[sg.sc].water) cc.multiplyScalar(0.5); if (tr.scenes[sg.sc].kind === 'mesa') cc.multiplyScalar(layerK(y));
+        if (tr.scenes[sg.sc].kind === 'pass' && c2 >= 2) cc.lerp(ROCK, 0.85 * smooth(0.05, 0.3, vnoise(i / 7, c2 * 17 + side * 3) * 0.6 + vnoise(i / 2.6, c2 * 29 + side) * 0.5)); // bare rock where the snow has slid off
+        if (tr.scenes[sg.sc].kind === 'pass' && c2 < 3) { const gl = tr.scenes[sg.sc].objs.find((q) => q.type === 'glacier'); if (i >= gl.i0 && i <= gl.i1) cc.setRGB(0.07, 0.17, 0.3); } // the cave's floor lies in blue shade
         tc.push(cc.r, cc.g, cc.b);
         // grid lines: cross-sections every 6 samples, and lengthwise along columns
         const under = tr.scenes[sg.sc].sky && sg.y > tr.scenes[sg.sc].sky; // ground under the cloud sea: no lines, they would be drawn over the clouds
@@ -824,6 +866,9 @@ function buildChunk(c) {
   const tg = new THREE.BufferGeometry();
   tg.setAttribute('position', new THREE.Float32BufferAttribute(tp, 3)); tg.setAttribute('color', new THREE.Float32BufferAttribute(tc, 3)); tg.setIndex(ti);
   const tm = new THREE.Mesh(tg, terrMat); tm.material.side = THREE.DoubleSide; grp.add(tm);
+  if (tr.order.includes('pass')) { // the high land's outer side: without it a snowy slope seen from outside hung in the air like a sheet
+    const kp2 = [], kc = [], kx = []; for (const b0 of [0, rows * ncol]) for (let r = 0; r < rows; r++) { const v = (b0 + r * ncol + ncol - 1) * 3, y = tp[v + 1], n = kp2.length / 3, yb = Math.min(y - 1, -4); kp2.push(tp[v], y, tp[v + 2], tp[v], lerp(y, yb, 0.4), tp[v + 2], tp[v], yb, tp[v + 2]); for (const [f, d] of [[0.025, 0.6], [0.012, 0.45], [0, 0.3]]) kc.push(tc[v] * f + 0.018 * d, tc[v + 1] * f + 0.028 * d, tc[v + 2] * f + 0.055 * d); /* bare rock, dark at once below the snow */ if (r) for (const q of [0, 1]) kx.push(n - 3 + q, n + q, n - 2 + q, n - 2 + q, n + q, n + 1 + q); }
+    const kg = new THREE.BufferGeometry(); kg.setAttribute('position', new THREE.Float32BufferAttribute(kp2, 3)); kg.setAttribute('color', new THREE.Float32BufferAttribute(kc, 3)); kg.setIndex(kx); grp.add(new THREE.Mesh(kg, terrMat)); }
   const lg = new THREE.BufferGeometry();
   lg.setAttribute('position', new THREE.Float32BufferAttribute(lp, 3)); lg.setAttribute('color', new THREE.Float32BufferAttribute(lc, 3));
   grp.add(new THREE.LineSegments(lg, lineMat));
@@ -1095,6 +1140,7 @@ const TENT = (() => { const pos = [], cl = [], C4 = [[-0.5, -0.5], [0.5, -0.5], 
   const g2 = new THREE.BufferGeometry(); g2.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g2.setAttribute('color', new THREE.Float32BufferAttribute(cl, 3)); g2.userData.keep = true; return g2; })();
 // palm crown: seven fronds radiating from the top of the trunk, each rising a little and drooping to its tip
 // (a single cone read as a mushroom from the road)
+const ROCK = new THREE.Color(0.06, 0.08, 0.15);
 const PALM_CROWN = (() => {
   const pos = [];
   for (let k = 0; k < 7; k++) {
@@ -1133,7 +1179,10 @@ function padSpot(o) {
 }
 // its search beams, seen from the salt flats on: a group of their own, built long before the launch field
 function buildBeacon(sc) {
-  const grp = new THREE.Group(), { x, z } = padSpot(sc.objs.find((q) => q.type === 'launchpad')), H = 300, sps = [];
+  const grp = new THREE.Group(), mark = sc.objs.find((q) => q.type === 'launchpad' || q.type === 'observatory'), { x, z } = padSpot(mark), H = 300, sps = [];
+  if (mark.type === 'observatory') { // the beams come out of the dome's slit and spread a little
+    const y = tr.segs[(mark.i0 + mark.i1) >> 1].y + 70; for (let k = 0; k < 4; k++) { const b = new THREE.Mesh(guideGeo, guideMat); b.position.set(x, y, z); b.scale.setScalar(5200); b.rotation.set(0.05 * Math.cos(k * 1.57 + 0.6), 0, 0.05 * Math.sin(k * 1.57 + 0.6) + 0.1); b.frustumCulled = false; b.userData.overRoad = true; grp.add(b); }
+    scene.add(grp); return grp; }
   for (let k = 0; k < 4; k++) { const sp = new THREE.Group(), b = new THREE.Mesh(searchGeo, searchMat); sp.position.set(x + (k % 2 ? 1 : -1) * H * 0.5, 12, z + (k < 2 ? 1 : -1) * H * 0.5); b.scale.setScalar(3200); b.rotation.z = 0.16 + 0.05 * k; b.frustumCulled = false; b.userData.overRoad = true; sp.rotation.y = k * 1.7; sp.userData.spin = (k % 2 ? 1 : -1) * (0.05 + 0.012 * k); sp.add(b); grp.add(sp); sps.push(sp); }
   mirrorOf(grp, sps); scene.add(grp); return grp;
 }
@@ -1142,6 +1191,7 @@ function buildScene(sc) {
   if (isDeep()) grp.userData.dz = { shore: 'air', dive: 'dive', abyss: 'water', cavern: 'under', magma: 'in', crater: 'both' }[sc.kind];
   const lightPts = [], redPts = [];
   const lines = (pts, c) => { const gg = new THREE.BufferGeometry().setFromPoints(pts); grp.add(new THREE.LineSegments(gg, neonLine(c))); };
+  const withGround = (o, n0) => { for (const c of grp.children.slice(n0)) c.userData.needs = o.i1; }; // not shown before the ground there is (updateWorld): a glacier's top hung in the air far ahead
   const bars = []; // the sky route's bars, drawn as one instanced mesh (a bridge has some 200)
   const barAt = (a, b, w, mat = concreteMat) => { if (sc.sky || sc.flat) { bars.push([a.clone(), b.clone(), w]); return null; } const m = new THREE.Mesh(new THREE.BoxGeometry(w, w, a.distanceTo(b)), mat); m.position.copy(a).add(b).multiplyScalar(0.5); m.lookAt(b); grp.add(m); return m; };
   const boxAt = (x, y, z, w, h, d, rotY, mat = darkMat) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat); m.position.set(x, y, z); m.rotation.y = rotY; grp.add(m); return m; };
@@ -1263,36 +1313,6 @@ function buildScene(sc) {
       const gg = new THREE.BufferGeometry(); gg.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); gg.setIndex(idx);
       const m = new THREE.Mesh(gg, mat); grp.add(m); return m;
     };
-    if (o.type === 'reservoir') { // a lake held up at the dam: its own water surface at the reservoir level
-      gridSync();
-      strip(o.i0, o.i1, 2, (i) => {
-        const sg = tr.segs[i], ch = Math.cos(sg.h), sh = Math.sin(sg.h); let out = 700;
-        for (let k = 0; k < 14; k++) { const n = roadNear(sg.px + ch * o.side * out, sg.pz + sh * o.side * out, i); if (n.d >= out - 10) break; out *= 0.8; }
-        return [new THREE.Vector3(sg.px + ch * o.side * (W + 3), o.level, sg.pz + sh * o.side * (W + 3)), new THREE.Vector3(sg.px + ch * o.side * out, o.level, sg.pz + sh * o.side * out)];
-      }, water.material);
-    }
-    if (o.type === 'dam') { // the downstream face: a concrete wall from the crest to the valley floor, lit in bands, a spillway at the middle
-      const face = (i, hgt) => { const sg = tr.segs[i], u = o.side * (W + 1 + (sg.y - hgt) * 0.12); return roadPoint(i, u, hgt - sg.y); };
-      strip(o.i0 - 6, o.i1 + 6, 2, (i) => [roadPoint(i, o.side * (W + 1), 0), face(i, o.base - 5)], concreteMat);
-      const seg = [];
-      for (let hgt = o.base + 12; hgt < tr.segs[o.i0].y - 4; hgt += 14) for (let i = o.i0 - 6; i < o.i1 + 6; i += 2) seg.push(face(i, hgt), face(i + 2, hgt));
-      for (let i = o.i0; i <= o.i1; i += 10) seg.push(face(i, tr.segs[i].y), face(i, o.base));
-      lines(seg, P.line);
-      // gate towers standing on the crest's downstream edge: the dam's silhouette from the approach
-      for (const i of [o.i0 + 8, (o.i0 + o.i1) >> 1, o.i1 - 8]) {
-        const sgT = tr.segs[i], b = roadPoint(i, o.side * (W + 6), 0), H2 = i === ((o.i0 + o.i1) >> 1) ? 34 : 24;
-        boxAt(b.x, b.y - 30 + (H2 + 30) / 2, b.z, 9, H2 + 30, 9, -sgT.h, concreteMat);
-        const top = roadPoint(i, o.side * (W + 6), H2); redPts.push(top.x, top.y + 2, top.z);
-        for (let hh = 6; hh < H2; hh += 6) { const w = roadPoint(i, o.side * (W + 1.4), hh); lightPts.push(w.x, w.y, w.z); }
-      }
-      const mi = (o.i0 + o.i1) >> 1, sg = tr.segs[mi], H = sg.y - o.base, base = roadPoint(mi, o.side * (W + 2), 0);
-      const fg = new THREE.Group(); fg.position.set(base.x, o.base, base.z); fg.rotation.y = Math.atan2(o.side * Math.cos(sg.h), o.side * Math.sin(sg.h)); grp.add(fg);
-      for (const [L, dz] of [[0, 1], [1, 3], [2, 6]]) {
-        const geo = new THREE.PlaneGeometry(36, H, 6, 12), pos = geo.attributes.position;
-        for (let v = 0; v < pos.count; v++) { const y = pos.getY(v) + H / 2, u = 1 - y / H; pos.setXYZ(v, pos.getX(v), y, dz + H * 0.12 * u + 8 * u * u); }
-        geo.setAttribute('aL', new THREE.Float32BufferAttribute(new Float32Array(pos.count).fill(L), 1)); fg.add(new THREE.Mesh(geo, fallMat));
-      }
-    }
     if (o.type === 'gallery') { // avalanche gallery: a roof over the road on pillars, a solid wall on the mountain side, lights under the roof
       const R = 8.6, s2 = o.side, roof = strip(o.i0, o.i1, 1, (i) => [roadPoint(i, -W - 2.5, R), roadPoint(i, W + 2.5, R)], concreteMat); roof.userData.overRoad = true;
       strip(o.i0, o.i1, 1, (i) => [roadPoint(i, -s2 * (W + 2), -1), roadPoint(i, -s2 * (W + 2), R)], concreteMat);
@@ -1303,16 +1323,16 @@ function buildScene(sc) {
       lines(seg, P.line);
     }
     if (o.type === 'dome') { // observatory: a white drum and dome with a lit slit
-      const gy = groundAt(o.i, o.lat), p = roadPoint(o.i, o.lat, 0), r = o.rad * 1.5;
-      const m1 = new THREE.Mesh(new THREE.CylinderGeometry(r, r, r * 0.7, 24), domeMat); m1.position.set(p.x, gy + r * 0.35, p.z); grp.add(m1);
-      const m2 = new THREE.Mesh(new THREE.SphereGeometry(r, 24, 12, 0, Math.PI * 2, 0, Math.PI / 2), domeMat); m2.position.set(p.x, gy + r * 0.7, p.z); m2.rotation.y = hash(o.i) * 6; grp.add(m2);
+      const gy = groundAt(o.i, o.lat), p = roadPoint(o.i, o.lat, 0), r = o.rad * 1.5; gridSync(); if (roadNear(p.x, p.z, o.i).d < r + W + 12) continue;
+      const m1 = new THREE.Mesh(new THREE.CylinderGeometry(r, r, r * 0.7, 24), shellMat); m1.position.set(p.x, gy + r * 0.35, p.z); grp.add(m1);
+      const m2 = new THREE.Mesh(new THREE.SphereGeometry(r, 24, 12, 0, Math.PI * 2, 0, Math.PI / 2), shellMat); m2.position.set(p.x, gy + r * 0.7, p.z); m2.rotation.y = hash(o.i) * 6; grp.add(m2);
       const a = hash(o.i) * 6, sl = []; for (let k = 0; k <= 8; k++) { const th = (k / 8) * Math.PI / 2; sl.push(new THREE.Vector3(p.x + Math.sin(a) * r * Math.cos(th) * 1.01, gy + r * 0.7 + r * Math.sin(th) * 1.01, p.z + Math.cos(a) * r * Math.cos(th) * 1.01)); }
       const ls = []; for (let k = 1; k < sl.length; k++) ls.push(sl[k - 1], sl[k]); lines(ls, P.line);
     }
     if (o.type === 'dish') { // a radio telescope looking up into the stars
-      const gy = groundAt(o.i, o.lat), p = roadPoint(o.i, o.lat, 0), r = o.rad, prof = [];
+      const gy = groundAt(o.i, o.lat), p = roadPoint(o.i, o.lat, 0), r = o.rad, prof = []; gridSync(); if (roadNear(p.x, p.z, o.i).d < r + W + 12) continue;
       for (let k = 0; k <= 12; k++) { const x = (k / 12) * r; prof.push(new THREE.Vector2(x, (x * x) / (4 * r * 0.45))); }
-      const d = new THREE.Mesh(new THREE.LatheGeometry(prof, 32), domeMat); d.position.set(p.x, gy + r * 0.9, p.z); d.rotation.set(-0.7, hash(o.i) * 6, 0, 'YXZ'); grp.add(d);
+      const d = new THREE.Mesh(new THREE.LatheGeometry(prof, 32), shellMat); d.position.set(p.x, gy + r * 0.9, p.z); d.rotation.set(-0.7, o.row ? 2.1 : hash(o.i) * 6, 0, 'YXZ'); // a row looks one way grp.add(d);
       boxAt(p.x, gy + r * 0.45, p.z, r * 0.25, r * 0.9, r * 0.25, 0, concreteMat);
       d.updateMatrixWorld(); const f = new THREE.Vector3(0, r * 0.9, 0).applyMatrix4(d.matrixWorld), ls = [];
       for (let k = 0; k < 4; k++) { const e = new THREE.Vector3(Math.cos(k * 1.57) * r * 0.9, (r * 0.81) / (4 * 0.45), Math.sin(k * 1.57) * r * 0.9).applyMatrix4(d.matrixWorld); ls.push(e, f); }
@@ -1355,6 +1375,99 @@ function buildScene(sc) {
       boxAt(p.x, 2, p.z, 24, 8, 24, 0, concreteMat);
       const beam = new THREE.Mesh(new THREE.ConeGeometry(40, 900, 24, 1, true).translate(0, 450, 0).rotateZ(-Math.PI / 2), laserMat2); beam.position.set(p.x, H + 1, p.z); beam.userData.spin = 0.9; beam.userData.overRoad = true; grp.add(beam); // light sweeping over the road, as meant
       lightPts.push(p.x, H + 1, p.z);
+    }
+    // ---- mountain route set pieces ----
+    // falling water as a sheet: P(u, v) gives the point at u (0 to 1 across) and v (1 at the lip, 0 at the foot)
+    const waterSheet = (P, nu, nv, layer, mat = fallMat) => { const pos = [], uv = [], ix = []; for (let b = 0; b <= nv; b++) for (let a = 0; a <= nu; a++) { const q = P(a / nu, b / nv); pos.push(q.x, q.y, q.z); uv.push(a / nu, b / nv); if (a && b) { const v = b * (nu + 1) + a; ix.push(v - nu - 2, v - 1, v - nu - 1, v - nu - 1, v - 1, v); } }
+      const g2 = new THREE.BufferGeometry(); g2.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g2.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g2.setAttribute('aL', new THREE.Float32BufferAttribute(new Float32Array(pos.length / 3).fill(layer), 1)); g2.setIndex(ix); const m = new THREE.Mesh(g2, mat); m.userData.overRoad = true; m.frustumCulled = false; grp.add(m); };
+    const sprayAt = (pts, size) => { const n = pts.length, sp = [], sd = [], sz = []; pts.forEach((q, k) => { sp.push(q.x, q.y, q.z); sd.push(hash(k * 13 + 1), hash(k * 17 + 2), hash(k * 19 + 3)); sz.push(size * (0.6 + 0.8 * hash(k * 23))); }); const g2 = new THREE.BufferGeometry(); g2.setAttribute('position', new THREE.Float32BufferAttribute(sp, 3)); g2.setAttribute('aSeed', new THREE.Float32BufferAttribute(sd, 3)); g2.setAttribute('aSize', new THREE.Float32BufferAttribute(sz, 1)); const m = new THREE.Points(g2, sprayMat); m.frustumCulled = false; grp.add(m); };
+    const poolAt = (x, z, rx, rz, a) => { const m = new THREE.Mesh(new THREE.CircleGeometry(1, 40), poolMat); m.rotation.set(-Math.PI / 2, 0, a); m.scale.set(rx, rz, 1); m.position.set(x, 0.5, z); grp.add(m); };
+    if (o.type === 'archdam') { const n0 = grp.children.length; // an arch dam around the head of the road's half turn, 138 m outside it: three jets leap over the road into the pool, two sheets run down the face
+      const A = arcOf(o), am = tr.segs[(o.i0 + o.i1) >> 1], a0 = Math.atan2(am.pz - A.z, am.px - A.x), yr = am.y, HC = yr + 150, R0 = A.R + 138, SP = 0.84, at = (th, rad, y) => new THREE.Vector3(A.x + Math.cos(a0 + th) * rad, y, A.z + Math.sin(a0 + th) * rad), face = (th, y) => at(th, R0 + 10 * Math.pow(y / HC, 2), y);
+      const pos = [], uv = [], ix = [], nx = 72, ny = 8; for (let b = 0; b <= ny; b++) for (let a = 0; a <= nx; a++) { const th = (a / nx * 2 - 1) * SP, y = lerp(-6, HC, b / ny), q = face(th, y); pos.push(q.x, q.y, q.z); uv.push(th * R0, y); if (a && b) { const v = b * (nx + 1) + a; ix.push(v - nx - 2, v - 1, v - nx - 1, v - nx - 1, v - 1, v); } }
+      const g2 = new THREE.BufferGeometry(); g2.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g2.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g2.setIndex(ix); grp.add(new THREE.Mesh(g2, damMat));
+      const seg = []; let last = null; for (let k = 0; k <= 48; k++) { const th = (k / 48 * 2 - 1) * SP, q = at(th, R0 + 8, HC + 1); if (last) { barAt(last, q, 5); seg.push(last.clone().setY(HC + 4), q.clone().setY(HC + 4)); } last = q; if (k % 2 === 0) lightPts.push(q.x, HC + 8, q.z); } lines(seg, P.line);
+      for (const th of [-0.4, -0.13, 0.13, 0.4]) { const q = at(th, R0 + 12, 0); boxAt(q.x, HC + 9, q.z, 16, 36, 16, -(a0 + th), concreteMat); redPts.push(q.x, HC + 30, q.z); }
+      const foot = [], X = 288, y0 = yr + 92, c = (y0 + 0.25 * X) / (X * X); // the jets: thrown up a little, clear of the road by 80 m, down into the pool inside the turn
+      for (const th of [-0.24, 0, 0.24]) { const L = X * (1 - 0.12 * Math.abs(th) * 4); for (const [ly, w] of [[0, 12], [1, 10], [2, 7]]) waterSheet((u, v) => { const x = (1 - v) * L, q = at(th + (u - 0.5) * 2 * w * (1 + 1.1 * (1 - v)) / (R0 - x), R0 + 6 - x, y0 + 0.25 * x - c * x * x * Math.pow(X / L, 2) * (y0 + 0.25 * L) / (y0 + 0.25 * X) + (ly - 1) * 2 * (1 - v) + 3 * Math.sin(u * Math.PI)); return q; }, 8, 26, ly);
+        const m = at(th, R0 - 3, y0); boxAt(m.x, m.y - 1, m.z, 14, 9, 30, -(a0 + th), concreteMat); const f = at(th, R0 + 6 - L, 0); poolAt(f.x, f.z, 46, 30, -(a0 + th)); for (let k = 0; k < 16; k++) foot.push(new THREE.Vector3(f.x + (hash(k + th * 9) - 0.5) * 50, 2, f.z + (hash(k * 3 + th * 7) - 0.5) * 50)); }
+      for (const th of [-0.6, 0.6]) { for (const [ly, w] of [[0, 26], [1, 23]]) waterSheet((u, v) => { const q = face(th + (u - 0.5) * 2 * w / R0, v * HC), k = 2 + ly * 1.5 + 5 * (1 - v); q.x -= Math.cos(a0 + th) * k; q.z -= Math.sin(a0 + th) * k; return q; }, 8, 10, ly); const f = at(th, R0 - 12, 0); poolAt(f.x, f.z, 24, 44, -(a0 + th)); for (let k = 0; k < 12; k++) foot.push(new THREE.Vector3(f.x + (hash(k + 71 + th) - 0.5) * 40, 2, f.z + (hash(k * 3 + 5 + th) - 0.5) * 40)); }
+      sprayAt(foot, 6);
+      withGround(o, n0);
+    }
+    if (o.type === 'veil') { const n0 = grp.children.length; // the road runs under a ledge of the cliff, behind the water that falls over it, open to the fjord between the sheets
+      const s2 = o.side, c2 = -s2, L0 = o.i0, L1 = o.i1, sec = [[c2 * (W + 27), -7], [c2 * (W + 20), 8], [c2 * (W + 14), 21], [c2 * 7, 31], [s2 * 7, 34], [s2 * (W + 8), 31], [s2 * (W + 13), 36], [s2 * (W + 10), 47], [c2 * 4, 58], [c2 * (W + 32), 78], [c2 * 95, 128]], e = (i) => smooth(0, 16, i - L0) * smooth(0, 16, L1 - i);
+      const pt = (i, k) => { const [u, y] = sec[k], q = e(i), ru = 3.4 * vnoise(i / 5, k * 13 + 2) + 1.8 * (hash(i * 7 + k) - 0.5), wall = c2 * (W + 30 + y * 0.35), uu = k > 9 ? u : lerp(wall, u, q); return roadPoint(i, k === 0 ? uu : uu + ru, 0).setY(tr.segs[i].y + y + (k > 2 ? 2.6 * vnoise(i / 4, k * 7 + 5) : 0)); };
+      const pos = [], ix = [], n = sec.length; let rows = 0; for (let i = L0; i <= L1; i += 2, rows++) for (let k = 0; k < n; k++) { const q = pt(i, k); pos.push(q.x, q.y, q.z); if (rows && k) { const v = rows * n + k; ix.push(v - n - 1, v - 1, v - n, v - n, v - 1, v); } }
+      const g2 = new THREE.BufferGeometry(); g2.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g2.setIndex(ix); const m = new THREE.Mesh(g2, greyRockMat); m.userData.overRoad = true; grp.add(m);
+      const foot = [], atI = (f, k, v) => { const i = Math.floor(f), t = f - i; return pt(i, k).lerp(pt(Math.min(i + 1, L1), k), t); };
+      for (const [a, b] of [[L0 + 15, L0 + 36], [L0 + 42, L0 + 63], [L0 + 69, L0 + 82]]) { for (const ly of [0, 1, 2]) waterSheet((u, v) => { const f = lerp(a, b, u), top = atI(f, 6), i = Math.round(f), out = roadPoint(i, s2 * (W + 15 + 9 * Math.sqrt(1 - v) + ly), 0); return new THREE.Vector3(out.x, lerp(0, top.y + 2, v), out.z); }, 14, 14, ly, veilMat);
+        waterSheet((u, v) => { const f = lerp(a, b, u), k = Math.min(3, Math.floor(v * 4)), q = atI(f, 6 + k).lerp(atI(f, 7 + k), v * 4 - k); q.y += 1.2; return q; }, 10, 8, 1); // the stream that feeds it, down over the ledge
+        for (let k = 0; k < 14; k++) foot.push(roadPoint(Math.round(lerp(a, b, hash(k * 5 + a))), s2 * (W + 20 + 14 * hash(k + a)), 0).setY(2)); }
+      sprayAt(foot, 6); for (let i = L0 + 12; i < L1 - 8; i += 7) { const p = roadPoint(i, c2 * (W + 5), 3); lightPts.push(p.x, p.y, p.z); }
+      withGround(o, n0);
+    }
+    if (o.type === 'ship') { // a container ship: moored close by the quay road, or under way out on the water
+      // its place: along the stretch where it was asked for, the nearest berth clear of every piece of road (each measured, not by the grid, which looks only near a point); none, no ship
+      const L = o.L, B = L * 0.13, sd = Math.sign(o.lat), S0 = Math.max(0, sc.start - 200), S1 = Math.min(tr.segs.length, sc.end + 200); let sg = null, h = 0, lat = 0, at = o.i;
+      const gapAt = (i, u, hd) => { const c = roadPoint(i, u, 0), fx = Math.sin(hd), fz = -Math.cos(hd); let m = 1e9; for (let k = S0; k < S1; k++) { const q = tr.segs[k], dx = q.px - c.x, dz = q.pz - c.z, a = Math.max(0, Math.abs(dx * fx + dz * fz) - L / 2), b = Math.max(0, Math.abs(dx * -fz + dz * fx) - B / 2); m = Math.min(m, a * a + b * b); } return Math.sqrt(m); };
+      find: for (let e = 0; e <= (o.turn ? 360 : 200); e += 20) for (const di of [0, 40, -40, 80, -80, 120, -120, 160, -160]) { const i = o.i + di, u = o.lat + sd * e; if (i < S0 || i >= S1) continue; const hd = tr.segs[i].h + (o.turn || 0); if (gapAt(i, u, hd) >= W + (o.turn ? 120 : 36)) { sg = tr.segs[i]; h = hd; lat = u; at = i; break find; } }
+      if (sg) {
+      const fx = Math.sin(h), fz = -Math.cos(h), rx = Math.cos(h), rz = Math.sin(h);
+      const p = roadPoint(at, lat, 0), g2 = new THREE.Group(); g2.position.set(p.x, 0, p.z); g2.rotation.y = -h; grp.add(g2); // in the group: x to starboard, −z to the bow
+      const box = (w, hh, d, x, y, z, mat) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, hh, d), mat); m.position.set(x, y, z); g2.add(m); return m; }, D = L * 0.075, hl = L / 2;
+      const out = [[-0.42, 1], [0.42, 1], [0.5, 0.86], [0.5, -0.66], [0.36, -0.86], [0, -1], [-0.36, -0.86], [-0.5, -0.66], [-0.5, 0.86]], pos = [], cl = [], tri = (...v) => { for (const [q, c] of v) { pos.push(...q); cl.push(...c); } }; // hull: a plan with a pointed bow, flaring upward, red below the line
+      const RED = [0.12, 0.012, 0.008], DK = [0.006, 0.011, 0.026], DK2 = [0.02, 0.024, 0.04], ring = (y, s3, b) => out.map(([x, z]) => [x * B * s3, y + (z < -0.6 ? b * (-z - 0.6) * 14 : 0), z * hl * (z < 0 ? 0.93 + 0.07 * s3 : 1)]), RR = [[ring(-2, 0.86, 0), ring(4, 0.92, 0), RED], [ring(4, 0.92, 0), ring(D, 1, 1), DK]];
+      for (const [lo, hi, C0] of RR) for (let k = 0; k < out.length; k++) { const j = (k + 1) % out.length, sh = 0.75 + 0.5 * hash(k * 3), C1 = C0.map((v) => v * sh); tri([lo[k], C1], [hi[k], C1], [lo[j], C1], [lo[j], C1], [hi[k], C1], [hi[j], C1]); }
+      { const hi = ring(D, 1, 1); for (let k = 1; k < out.length - 1; k++) tri([hi[0], DK2], [hi[k], DK2], [hi[k + 1], DK2]); }
+      const hg = new THREE.BufferGeometry(); hg.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); hg.setAttribute('color', new THREE.Float32BufferAttribute(cl, 3)); g2.add(new THREE.Mesh(hg, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide })));
+      const M = [], MC = [], nb = Math.floor(L * 0.72 / 14); for (let b = 0; b < nb; b++) { const z = -hl * 0.74 + b * 14; if (Math.abs(z - hl * 0.52) < 17) continue; const hb = 3 + Math.floor(hash(b * 7 + o.i) * 5); for (let a = 0; a < 6; a++) { const n = Math.max(1, hb - Math.floor(hash(b * 11 + a) * 2.4)); for (let k = 0; k < n; k++) { M.push(new THREE.Matrix4().compose(new THREE.Vector3((a - 2.5) * B * 0.155, D + 0.4 + k * 3.5, z), new THREE.Quaternion(), new THREE.Vector3(B * 0.147, 3.3, 12.6))); MC.push(CNT[Math.floor(hash(b * 13 + a * 5 + k * 3 + o.i) * CNT.length)]); } } }
+      const im = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1).translate(0, 0.5, 0), new THREE.MeshBasicMaterial({ color: 0xffffff }), M.length); M.forEach((m, k) => { im.setMatrixAt(k, m); im.setColorAt(k, MC[k]); }); g2.add(im);
+      const zb = hl * 0.52, HB = L * 0.15, white = facet(0x8e8478), dark = facet(0x4c4642), lit = new THREE.MeshBasicMaterial({ color: 0xffdc9a }); box(B * 0.9, HB, 15, 0, D + HB / 2, zb, white); box(B * 1.12, 5, 11, 0, D + HB + 1, zb, dark); box(B * 1.08, 2.2, 11.6, 0, D + HB + 1.4, zb, lit); box(9, 17, 9, 0, D + HB * 0.9, zb + 16, dark); box(2, 16, 2, 0, D + HB + 11, zb, dark);
+      const wn = []; for (let k = 0; k < Math.floor(HB / 4.4); k++) for (const zz of [-7.7, 7.7]) for (let a = 0; a < 9; a++) if (hash(k * 17 + a * 5 + zz) < 0.6) wn.push([(a - 4) * B * 0.092, D + 3 + k * 4.4, zb + zz, 2, 1.6, 0.4]); for (let k = 0; k < Math.floor(HB / 4.4); k++) for (const xx of [-1, 1]) for (let a = 0; a < 3; a++) if (hash(k * 19 + a * 7 + xx) < 0.7) wn.push([xx * B * 0.452, D + 3 + k * 4.4, zb + (a - 1) * 4.2, 0.4, 1.6, 2]);
+      const wi = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), lit, wn.length); wn.forEach(([x, y, z, a, b, c], k) => wi.setMatrixAt(k, new THREE.Matrix4().makeScale(a, b, c).setPosition(x, y, z))); g2.add(wi);
+      const W3 = (x, y, z) => new THREE.Vector3(p.x + rx * x - fx * z, y, p.z + rz * x - fz * z), top = W3(0, D + HB + 20, zb), bow = W3(0, D + 14, -hl * 0.93); redPts.push(top.x, top.y, top.z, bow.x, bow.y, bow.z); for (let k = 0; k <= 14; k++) for (const e of [-1, 1]) { const q = W3(e * B * 0.5, D + 2.5, lerp(-hl * 0.62, hl * 0.84, k / 14)); lightPts.push(q.x, q.y, q.z); }
+      if (!o.turn) { const ls = []; for (const [z, dz] of [[-hl * 0.8, -26], [-hl * 0.6, 22], [hl * 0.8, 26], [hl * 0.62, -20]]) { const a = W3(-sd * B * 0.46, D, z), b = W3(-sd * (B * 0.5 + 26), 4, z + dz); ls.push(a, b); } lines(ls, P.lamp); }
+      }
+    }
+    if (o.type === 'glacier') { const n0 = grp.children.length; // a glacier across the pass: its broken front, a cave through it with cracks to the sky, its snowy top
+      const A = 24, L0 = o.i0, L1 = o.i1, nz = (a, b, k) => vnoise(a, k) * 0.6 + vnoise(a * 2.7 + b * 1.3, k + 9) * 0.4;
+      const shape = (i, a) => { const t = Math.PI * a / A, end = Math.max(1 - smooth(0, 30, i - L0), smooth(L1 - 30, L1, i)), rx = 45 + 11 * vnoise(i / 24, 51) + 8 * end, ry = 44 + 13 * vnoise(i / 31, 52) + 6 * end, sc2 = 1 + 0.1 * nz(i / 9, a, 60 + Math.floor(a / 3)) * (0.5 + 0.5 * Math.sin(t)) + 0.05 * vnoise(i / 3 + a * 0.9, 77); return [-Math.cos(t) * rx * sc2, Math.pow(Math.sin(t), 0.8) * ry * sc2 - 5]; };
+      const topY = (i, u) => 76 + 9 * vnoise(i / 5 + u / 31, 81) + 5 * vnoise(u / 9 + i, 82), lim = (i, u) => { const ks = kSmooth(i); return Math.sign(ks) === Math.sign(u) && ks !== 0 ? Math.sign(u) * Math.min(Math.abs(u), 0.6 / Math.abs(ks)) : u; };
+      const pos = [], idx = [], aF = [], aL = [], put = (i, u, y, al, f, l) => { const sg = tr.segs[i], ch = Math.cos(sg.h), sh = Math.sin(sg.h); u = lim(i, u); pos.push(sg.px + ch * u + sh * al, sg.y + y, sg.pz + sh * u - ch * al); aF.push(f); aL.push(l); };
+      const sheet = (rows, cols, base) => { for (let q = 1; q < rows; q++) for (let k = 1; k < cols; k++) { const v = base + q * cols + k; idx.push(v - cols - 1, v - 1, v - cols, v - cols, v - 1, v); } };
+      const cr = [L0 + 95, L0 + 205, L0 + 285], crU = (i) => 5 * vnoise(i / 6, 91); // cracks in the roof
+      let n = 0; for (let i = L0; i <= L1; i += 2, n++) for (let a = 0; a <= A; a++) { const [u, y] = shape(i, a); let l = Math.max(1 - smooth(0, 34, i - L0), smooth(L1 - 34, L1, i)) * 0.7; for (const c of cr) l = Math.max(l, Math.exp(-Math.pow((i - c - 18) / 22, 2)) * (0.25 + 0.75 * Math.sin(Math.PI * a / A))); put(i, u, y, 0, 0, l); }
+      sheet(n, A + 1, 0);
+      for (const [i, dir] of [[L0, -1], [L1, 1]]) { const b0 = pos.length / 3, K = 7; // a front: from the cave's mouth out to the valley's sides and up to a ragged top
+        for (let k = 0; k <= K; k++) for (let a = 0; a <= A; a++) { const [u, y] = shape(i, a), t = Math.PI * a / A, c = -Math.cos(t), s2 = Math.sin(t), m = Math.max(Math.abs(c), s2), U1 = c / m * 225, Y1 = s2 / m * topY(i, U1) - (s2 < 0.01 ? 7 : 0), f = k / K, g2 = Math.pow(f, 1.15); put(i, lerp(u, U1, g2), lerp(y, Y1, g2), k === 0 ? 0 : dir * (-3 - 9 * g2 + 16 * (hash(k * 31 + a * 7 + i) - 0.35) * (k < K ? 1 : 0.3)), Math.min(1, f * 3), 0.5 * (1 - f)); } sheet(K + 1, A + 1, b0); }
+      { const b0 = pos.length / 3; let rows = 0; for (let i = L0; i <= L1; i += 6, rows++) { const j = i + 6 > L1 ? L1 : i; for (let k = 0; k <= 16; k++) { const u = (k / 8 - 1) * 225, e = Math.min(1, Math.min(j - L0, L1 - j) / 30); put(j, u, topY(j, u) + 14 * e, 0, 1, 0); } } sheet(rows, 17, b0); }
+      const gg = new THREE.BufferGeometry(); gg.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); gg.setAttribute('aF', new THREE.Float32BufferAttribute(aF, 1)); gg.setAttribute('aL', new THREE.Float32BufferAttribute(aL, 1)); gg.setIndex(idx); gg.computeVertexNormals(); const im0 = new THREE.Mesh(gg, iceMat); im0.userData.overRoad = true; grp.add(im0);
+      const roofAt = (i) => shape(i, A / 2)[1], sky2 = [], six = [], bp = [], bu = [], bi = []; // the cracks: a jagged strip of sky, and light falling from it
+      for (const c of cr) { const v0 = sky2.length / 3, w0 = bp.length / 3; for (let k = 0; k <= 18; k++) { const i = c + k * 2, w = 2.8 * Math.sin(Math.PI * k / 18) * (0.7 + 0.6 * hash(i)), y = roofAt(i) - 0.8; for (const e of [-1, 1]) { const p = roadPoint(i, crU(i) + e * w, 0); sky2.push(p.x, tr.segs[i].y + y, p.z); } const f = roadPoint(i, crU(i) + 9, 0), g2 = roadPoint(i, crU(i), 0); bp.push(g2.x, tr.segs[i].y + y, g2.z, f.x, tr.segs[i].y - 2, f.z); bu.push(k / 18, 1, k / 18, 0.12); if (k) { const q = v0 + k * 2, z = w0 + k * 2; six.push(q - 2, q, q - 1, q - 1, q, q + 1); bi.push(z - 2, z, z - 1, z - 1, z, z + 1); } } }
+      const sg2 = new THREE.BufferGeometry(); sg2.setAttribute('position', new THREE.Float32BufferAttribute(sky2, 3)); sg2.setIndex(six); const sm = new THREE.Mesh(sg2, new THREE.MeshBasicMaterial({ color: 0xd6f2ff, side: THREE.DoubleSide })); sm.userData.overRoad = true; grp.add(sm);
+      const bg = new THREE.BufferGeometry(); bg.setAttribute('position', new THREE.Float32BufferAttribute(bp, 3)); bg.setAttribute('uv', new THREE.Float32BufferAttribute(bu, 2)); bg.setIndex(bi); const bm = new THREE.Mesh(bg, beamMat); bm.userData.overRoad = true; grp.add(bm);
+      const M = [], MC = [], ICE = [[0.25, 0.75, 1], [0.5, 0.92, 1], [0.2, 0.55, 0.95]], up = new THREE.Vector3(0, 1, 0); // icicles from the roof (never low over the road), blocks and spikes of ice along the walls
+      for (let i = L0 + 14; i < L1 - 12; i += 3) { const sg = tr.segs[i];
+        if (hash(i * 7) < 0.42) { const a = 5 + Math.floor(hash(i * 11) * 14), [u, y] = shape(i, a); for (let k = 0; k < 3; k++) { const p = roadPoint(i, lim(i, u) + (k - 1) * 3.2, 0), h = Math.min(5 + 13 * Math.pow(hash(i * 13 + k), 2), Math.abs(u) < 32 ? Math.max(1.6, y - 19) : 99); M.push(new THREE.Matrix4().compose(new THREE.Vector3(p.x, sg.y + y + 1.5, p.z), new THREE.Quaternion().setFromAxisAngle(up, i), new THREE.Vector3(1.7, -h, 1.7))); MC.push(new THREE.Color(...ICE[k])); } }
+        if (hash(i * 17) < 0.2) { const side = hash(i * 19) < 0.5 ? -1 : 1, [u] = shape(i, side < 0 ? 2 : A - 2), base = lim(i, u * 0.93); if (Math.abs(base) < W + 9) continue; for (let k = 0; k < 4; k++) { const p = roadPoint(i, base - side * hash(i + k) * 5, 0), h = 6 + 15 * hash(i * 23 + k), q = new THREE.Quaternion().setFromEuler(new THREE.Euler((hash(i + k * 3) - 0.5) * 0.8, hash(k + i) * 6, (hash(i + k * 5) - 0.5) * 0.8)); p.x += (hash(i * 3 + k) - 0.5) * 9; p.z += (hash(i * 5 + k) - 0.5) * 9; if (roadNear(p.x, p.z, i).d < W + 8) continue; M.push(new THREE.Matrix4().compose(new THREE.Vector3(p.x, sg.y - 7, p.z), q, new THREE.Vector3(h * 0.3, h + 5, h * 0.3))); MC.push(new THREE.Color(...ICE[(i + k) % 3])); } } }
+      const im = new THREE.InstancedMesh(crystalGeo, crystalMat, M.length); M.forEach((m, k) => { im.setMatrixAt(k, m); im.setColorAt(k, MC[k]); }); im.frustumCulled = false; im.userData.overRoad = true; grp.add(im);
+      withGround(o, n0);
+    }
+    if (o.type === 'observatory') { // the great dome outside the head of the road's half turn: its slit open, light inside, the beams going up (buildBeacon)
+      const { x, z } = padSpot(o), mid = (o.i0 + o.i1) >> 1, y = tr.segs[mid].y + 2, from = tr.segs[o.i0], a0 = Math.atan2(from.pz - z, from.px - x) + 0.35, R = 74, cyl = (r0, r1, y0, y1, m) => { const q = new THREE.Mesh(new THREE.CylinderGeometry(r1, r0, y1 - y0, 48), m); q.position.set(x, y + (y0 + y1) / 2, z); grp.add(q); return q; };
+      cyl(112, 100, -30, 8, concreteMat); cyl(84, 82, 8, 40, shellMat); cyl(86, 86, 40, 43, concreteMat); cyl(78, 78, 43, 52, shellMat);
+      const win = []; for (let k = 0; k < 40; k++) { if (hash(k * 7 + 1) < 0.25) continue; const a = k / 40 * 6.283; win.push(new THREE.Matrix4().compose(new THREE.Vector3(x + Math.cos(a) * 83.4, y + 26, z + Math.sin(a) * 83.4), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), -a), new THREE.Vector3(1.2, 9, 5))); }
+      const wm = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshBasicMaterial({ color: 0xffdca4 }), win.length); win.forEach((m, k) => wm.setMatrixAt(k, m)); grp.add(wm);
+      const half = 0.17, dome = new THREE.Mesh(new THREE.SphereGeometry(R, 56, 20, half, Math.PI * 2 - half * 2, 0, Math.PI / 2), shellMat); dome.position.set(x, y + 52, z); dome.rotation.y = Math.PI - a0; grp.add(dome); // three's phi 0 is −x: the gap faces a0
+      const inner = new THREE.Mesh(new THREE.SphereGeometry(R * 0.95, 24, 12, 0, Math.PI * 2, 0, Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0x2c6a5c, side: THREE.DoubleSide })); inner.position.copy(dome.position); grp.add(inner);
+      const D = (r2, e, w) => new THREE.Vector3(x + Math.cos(a0) * r2 * Math.cos(e) - Math.sin(a0) * w, y + 52 + r2 * Math.sin(e), z + Math.sin(a0) * r2 * Math.cos(e) + Math.cos(a0) * w); // a point on the slit's plane, w to the side
+      for (const s2 of [-1, 1]) { let last = null; for (let k = 0; k <= 10; k++) { const e = k / 10 * 1.5, q = D(R + 1.5, e, s2 * R * Math.sin(half) * Math.cos(e)); if (last) barAt(last, q, 3); last = q; } }
+      { const pts = [], cl = []; for (let k = 0; k <= 12; k++) { const e = k / 12 * 1.45; for (const w of [-1, 1]) { const q = D(R * 0.965, e, w * R * 0.165 * Math.cos(e)); pts.push(q.x, q.y, q.z); } } const ix = []; for (let k = 1; k <= 12; k++) { const v = k * 2; ix.push(v - 2, v, v - 1, v - 1, v, v + 1); } const g2 = new THREE.BufferGeometry(); g2.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3)); g2.setIndex(ix); grp.add(new THREE.Mesh(g2, new THREE.MeshBasicMaterial({ color: 0xa8ffe4, side: THREE.DoubleSide }))); }
+      { const a = D(R * 0.55, 0.9, 0), b = D(R * 1.12, 0.9, 0), t = new THREE.Mesh(new THREE.CylinderGeometry(9, 9, a.distanceTo(b), 20), facet(0x20303a)); t.position.copy(a).add(b).multiplyScalar(0.5); t.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), b.clone().sub(a).normalize()); grp.add(t); }
+      gridSync(); for (const [da, d, r2] of [[1.2, 150, 21], [-1.35, 165, 26], [2.3, 170, 17]]) { const px = x + Math.cos(a0 + da) * d, pz = z + Math.sin(a0 + da) * d; if (roadNear(px, pz, mid).d < r2 + W + 14) continue; const c = new THREE.Mesh(new THREE.CylinderGeometry(r2, r2, 46, 28), shellMat), h = new THREE.Mesh(new THREE.SphereGeometry(r2, 28, 12, 0, Math.PI * 2, 0, Math.PI / 2), shellMat); c.position.set(px, y - 8, pz); h.position.set(px, y + 15, pz); grp.add(c, h); redPts.push(px, y + 17 + r2, pz); }
+      for (let k = 0; k < 26; k++) { const a = k / 26 * 6.283; lightPts.push(x + Math.cos(a) * 101, y + 10, z + Math.sin(a) * 101); }
+      const pg = new THREE.BufferGeometry(); pg.setAttribute('position', new THREE.Float32BufferAttribute([x + Math.cos(a0) * 60, y + 95, z + Math.sin(a0) * 60], 3)); const pm = glowMat(new THREE.Color(0.2, 0.55, 0.45), 420); pm.opacity = 0.5; grp.add(new THREE.Points(pg, pm));
     }
     // ---- desert route set pieces ----
     if (o.type === 'powerline') { // a line of pylons across the salt, cables sagging between them, red lights on top
@@ -1417,7 +1530,7 @@ function buildScene(sc) {
       }
     }
     // ---- desert route set pieces ----
-    if (o.type === 'slot') { // a slot in the mesa: terraced walls close on both sides, level layers, arches of rock over the road, open at the cliff's edge
+    if (o.type === 'slot') { const n0 = grp.children.length; // a slot in the mesa: terraced walls close on both sides, level layers, arches of rock over the road, open at the cliff's edge
       gridSync(); const Y = [-3, 26, 34, 60, 66, 92, 98, 126, 134, 158, o.top], U0 = [3.5, 5, 9, 6.5, 13, 11, 18, 16, 25, 24, 36], n = Y.length, nc = n + 2;
       for (const side of [-1, 1]) { const pos = [], idx = []; let rows = 0;
         for (let i = o.i0 - 12; i <= o.i1 + 4; i += i > o.i1 - 6 ? 1 : 3, rows++) { const sg = tr.segs[i], ch = Math.cos(sg.h), sh = Math.sin(sg.h), open = 1 - smooth(-12, 34, i - o.i0), cliff = smooth(o.i1 - 4, o.i1 + 4, i), ks = kSmooth(i), lim = Math.sign(ks) === side && ks !== 0 ? 0.6 / Math.abs(ks) : Infinity;
@@ -1427,6 +1540,7 @@ function buildScene(sc) {
       const arch = (i, rx, ry, th) => { const pos = [], idx = [], A = 14, B = 7; for (let a = 0; a <= A; a++) for (let b = 0; b <= B; b++) { const t = Math.PI * a / A, q = b % B / B * Math.PI * 2, r2 = th * (1.5 - 0.6 * Math.sin(t)) * (0.75 + 0.5 * hash(a * 13 + (b % B) * 5 + i)), rad = Math.cos(q) * r2, al = Math.sin(q) * r2 * 1.3, p = roadPoint(i + 0, -Math.cos(t) * (rx + rad), Math.sin(t) * (ry + rad) - 4), h = tr.segs[i].h; pos.push(p.x + Math.sin(h) * al, p.y, p.z - Math.cos(h) * al); if (a && b) { const v = a * (B + 1) + b; idx.push(v - B - 2, v - 1, v - B - 1, v - B - 1, v - 1, v); } }
         const gg = new THREE.BufferGeometry(); gg.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); gg.setIndex(idx); const m = new THREE.Mesh(gg, strataMat); m.userData.overRoad = true; grp.add(m); };
       arch(o.i0 + 95, 27, 40, 6); arch(o.i0 + 190, 26, 48, 7); arch(o.i0 + 208, 26, 38, 5); arch(o.i1 - 5, 30, 46, 8);
+      withGround(o, n0);
     }
     if (o.type === 'launchpad' || o.type === 'hangar' || o.type === 'tanks') gridSync();
     if (o.type === 'launchpad') { // the great rocket outside the head of the road's half turn, so that you drive at it and swing away: pad, service tower with arms, vapour, floodlights, search beams
@@ -1660,8 +1774,9 @@ function updateWorld(s, budget) {
   for (const [c, grp] of chunks) if (c < ci - 2 || c > maxC) { disposeGroup(grp); chunks.delete(c); }
   for (let c = Math.max(0, ci - 2); c <= maxC && budget > 0; c++) if (!chunks.has(c)) { chunks.set(c, buildChunk(c)); budget--; }
   if (isSky()) S.ensure(tr, s + 26000); // the elevator's line is seen from the start of the course
-  if (tr.order.includes('launch')) { S.ensure(tr, s + 23000);
-    for (const sc of tr.scenes) if (sc.kind === 'launch') { const key = 'b' + sc.idx, near = sc.start * SEG < s + 22000 && sc.end * SEG > s - 1500;
+  const goal = tr.order.includes('launch') ? 'launch' : tr.order.includes('plateau') ? 'plateau' : null; // the scene whose beams are the course's landmark
+  if (goal) { S.ensure(tr, s + 23000);
+    for (const sc of tr.scenes) if (sc.kind === goal) { const key = 'b' + sc.idx, near = sc.start * SEG < s + 22000 && sc.end * SEG > s - 1500;
       if (near && !sceneObjs.has(key)) sceneObjs.set(key, buildBeacon(sc)); if (!near && sceneObjs.has(key)) { disposeGroup(sceneObjs.get(key)); sceneObjs.delete(key); }
       if (near) searchMat.uniforms.rise.value = sc.lap ? smooth(sc.start * SEG - 22000, sc.start * SEG - 20000, s) : 1; } } // on later laps they come up slowly
   if (isDeep()) { // the volcano is seen from the black shore: the road is laid as far as this lap's crater and 6 km past it (its flank gives way to roads after it)
@@ -1671,6 +1786,7 @@ function updateWorld(s, budget) {
     const lift = sc.kind === 'elevator', vol = sc.kind === 'crater', near = sc.start * SEG < s + (vol ? 70000 : lift ? 25000 : C.AHEAD) && sc.end * SEG > s - (lift || vol ? 7000 : 1500) && !(vol && tr.segs.length < sc.end + 1200);
     if (near && !sceneObjs.has(sc.idx)) sceneObjs.set(sc.idx, buildScene(sc));
     if (!near && sceneObjs.has(sc.idx)) { disposeGroup(sceneObjs.get(sc.idx)); sceneObjs.delete(sc.idx); }
+    if (near) for (const c of sceneObjs.get(sc.idx).children) if (c.userData.needs) c.visible = chunks.has(Math.floor(c.userData.needs / CH)) || c.userData.needs * SEG < s;
   }
 }
 function resetWorld() {

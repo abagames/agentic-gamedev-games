@@ -1192,3 +1192,23 @@ Two scenes of a proposed fifth course, DEEP ROUTE, built to judge two questions 
 
 - **Author:** the reflection in the water is a little too sharp. **Cause:** the upside-down copies showed straight through the surface, as in polished glass.
 - **Now:** the surface shows a copy of the picture under it, smeared upright and stirred by moving ripples (more so close by) and a little darker. The plates of salt are fainter to match. Drawing only; the other courses' water is as before.
+
+## mountain-ice (two scenes of the mountain route rebuilt, as a probe)
+
+- **Author:** go on to the mountain route: a glacier cave through the pass, out onto the plateau and its observatory.
+- **SNOW PASS:** one deep corner and one gallery between slopes with bare rock showing, then the front of a glacier and 2 km of cave through it (`glacier`): light soaking through blue ice (`iceMat`), three cracks to the sky, icicles, blocks of ice. The road is straightened before the cave's end (`curves.aim`), and it opens onto the plateau.
+- **STAR PLATEAU:** half a turn beside a great observatory (74 m dome, slit open), small domes, a row of dishes. Its four green beams are in sight from HIGH DAM on, by the same means as the desert's search beams (`buildBeacon`). One deep corner at the end. The aurora of later laps stays.
+- **Room in the cave:** the walls stay 28 m from the road's middle (its edge is at 12 m) and the roof 22 m above it at the least (seeds 1, 3, 5, 7, three laps). An icicle hung to 8.6 m above the road; none now comes below 20 m over it.
+- **Difficulty (24 seeds, stopped at zone 100), before and after:** author rung zone p50 74 to 78; no airbrake 67 to 67; never drifts 49 to 47; drifts every bend 44 to 47. The course's geometry has changed, so its best scores do not compare with earlier ones. The other four courses' geometry is identical.
+- **Not checked:** play by a person, frame rate on a real GPU or a phone.
+
+## mountain-route (HIGH DAM, FJORD DESCENT, NIGHT HARBOR)
+
+- **Author:** go on with the other three scenes. The course is now a journey of water: dam, snow and ice, falls, fjord, harbour.
+- **HIGH DAM:** the road no longer crosses the crest, where the dam could not be seen. It comes up the valley toward the face, takes half a turn along its foot and passes under three jets thrown over the road (`archdam`). The reservoir and the old dam are gone. No deep corners here apart from the half turn, which is wide.
+- **FJORD DESCENT:** 500 m under a ledge of the cliff, behind three sheets of falling water with the fjord showing between and through them (`veil`). More falls on the way down. One deep corner after it.
+- **NIGHT HARBOR:** the road is as it was. A container ship lies at the quay, another is out on the water (`ship`).
+- **Found and fixed on the way:** snowfields and the glacier's top hung in the air when seen from far off (`withGround`, and an outer side of dark rock to the land); the first ship lay across the road on some seeds (5 m from its middle on seed 5), so the berth is now searched for.
+- **Room:** jets at least 60 m above the road, the ledge 28 m; nothing beside the road nearer than 14 m to its middle (its edge is at 12 m) (seeds 3 and 7, two laps). The ship at the quay lies 62 to 113 m from the road's middle (seeds 1 to 8, three laps).
+- **Difficulty (24 seeds, stopped at zone 100), `mountain-ice` and now:** author rung zone p50 78 to 85; no airbrake 67 to 62; never drifts 47 to 48; drifts every bend 47 to 44. The course's geometry has changed again, so best scores do not compare. The other four courses' geometry is identical.
+- **Not checked:** play by a person, frame rate on a real GPU or a phone.
