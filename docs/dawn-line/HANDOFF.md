@@ -60,6 +60,7 @@ The author's points are marked **(author)**. Work goes roughly top to bottom; wi
    - A third course, DESERT ROUTE (`b20-desert`), has five more: SALT FLATS, DUNE SEA, MESA GORGE, LAUNCH FIELD, OASIS TOWN.
    - Per-lap sky and music variants on both courses.
    - A fourth course, SKY ROUTE (`sky-route`), has six: RAIN TOWN, SPIRE CLIMB, CLOUD GARDENS, ORBITAL ELEVATOR, HALO BRIDGE, CASCADE CITY. Not yet played by a person.
+   - A fifth course, DEEP ROUTE (`deep-route`), has six: BLACK SHORE, TIDE GATE, ABYSS CITY, CRYSTAL HOLLOW, MAGMA CAVERN, CRATER ASCENT. Not yet played by a person.
    - The author finds the mountain and desert routes weaker in scenery than the coastal one. Ideas, not built: open the mesa's exit onto the rockets; open the pass onto the plateau; show the bridge and harbour from the fjord's descent; bend the road after the dam so that its face is seen.
    - Next:
      - the author plays `b9-courses`;

@@ -47,9 +47,16 @@ const SKY = {
   elevator: { top: '#03050f', hor: '#4a5c90', bot: '#1a2444', sun: '#ffffff', el: 0.5, az: 2.4, size: 0.02, stars: 1.0, terr: '#101626', ridge: '#30405e', line: '#ffe6a8', water: '#080c1c', lamp: '#fff2d0', near: 700, cloud: '#7c8cc0' },
   skybridge:{ top: '#0c0624', hor: '#8a5ab8', bot: '#2c1a50', sun: '#ffe0f4', el: 0.14, az: 0.2, size: 0.04, stars: 0.8, terr: '#1a1230', ridge: '#44306a', line: '#d8a0ff', water: '#100a24', lamp: '#f4dcff', near: 700, cloud: '#a07cc8' },
   cascade:  { top: '#041420', hor: '#1f7a80', bot: '#0a2428', sun: '#d8fff4', el: 0.3, az: 1.4, size: 0.001, stars: 0.0, terr: '#0e2024', ridge: '#25484a', line: '#6affe0', water: '#06262c', lamp: '#ffd48a', near: 450, cloud: '#2c6c74' },
+  // deep route: hor and top are the open night outside; under is the haze below the sea or the ground
+  shore:    { top: '#0a0a26', hor: '#8a3c44', bot: '#22101c', sun: '#ffd8c0', el: 0.2, az: 1.1, size: 0.024, stars: 0.7, terr: '#100c14', ridge: '#46201e', line: '#ff7a58', water: '#160e24', lamp: '#ffc8a0', near: 500 },
+  dive:     { top: '#081030', hor: '#3c6a90', bot: '#0c1e34', sun: '#e4f6ff', el: 0.3, az: 0.6, size: 0.026, stars: 0.8, terr: '#123840', ridge: '#2c6c70', line: '#5ff0e4', water: '#0a2038', lamp: '#c8fff8', near: 500, under: '#2a8a9c' },
+  abyss:    { top: '#040818', hor: '#1c3c6a', bot: '#081424', sun: '#d8ecff', el: 0.5, az: 0.8, size: 0.02, stars: 0.5, terr: '#0c1e3c', ridge: '#1e4068', line: '#4fb4ff', water: '#081a34', lamp: '#d8f0ff', near: 300, under: '#1c4c88' },
+  magma:    { top: '#060818', hor: '#5a2c28', bot: '#1a0c0c', sun: '#ffe0d0', el: 0.4, az: 0.8, size: 0.02, stars: 0.8, terr: '#140c10', ridge: '#3c201e', line: '#ff6a38', water: '#180a10', lamp: '#ffc090', near: 200, under: '#8f6a58' },
+  cavern:   { top: '#060818', hor: '#3a2c50', bot: '#120e20', sun: '#d8dcff', el: 0.4, az: 1.2, size: 0.018, stars: 0.8, terr: '#141228', ridge: '#3a3468', line: '#8f86ff', water: '#0a0a24', lamp: '#c4ccff', near: 200, under: '#77709c' },
+  crater:   { top: '#0a1040', hor: '#7c90d0', bot: '#1c2450', sun: '#fff6e4', el: 0.13, az: 0.1, size: 0.06, stars: 1.0, terr: '#1c1014', ridge: '#4a2a28', line: '#ff8a50', water: '#141c44', lamp: '#ffd0a0', near: 700, under: '#a0705a' },
   lake:     { top: '#2a3a78', hor: '#ffb48a', bot: '#3a4a70', sun: '#fff0c8', el: 0.06, az: 3.0, size: 0.04, stars: 0.0, terr: '#202a3c', ridge: '#40506a', line: '#ffd0a0', water: '#2a3060', lamp: '#fff0c8', near: 600 },
 };
-for (const k in SKY) for (const f of ['top', 'hor', 'bot', 'sun', 'terr', 'ridge', 'line', 'water', 'lamp', 'cloud']) if (SKY[k][f]) SKY[k][f] = col(SKY[k][f]);
+for (const k in SKY) for (const f of ['top', 'hor', 'bot', 'sun', 'terr', 'ridge', 'line', 'water', 'lamp', 'cloud', 'under']) if (SKY[k][f]) SKY[k][f] = col(SKY[k][f]);
 const CLASS_COL = ['#2be0ff', '#9b7bff', '#ff4fa3', '#ffa23a', '#3cff9a', '#e05cff', '#ff5340', '#f4ff3a', '#e8e8e8', '#ffffff'].map(col);
 
 // ---------------- three setup ----------------
@@ -86,6 +93,7 @@ const U = { // shared uniforms
   colOld: { value: CLASS_COL[0].clone() }, colNew: { value: CLASS_COL[0].clone() }, waveS: { value: -1 },
   sunDir: { value: new THREE.Vector3(0, 0.1, -1) }, sunCol: { value: new THREE.Color() },
   top: { value: new THREE.Color() }, hor: { value: new THREE.Color() }, bot: { value: new THREE.Color() },
+  uw: { value: 0 }, gate: { value: Array.from({ length: 14 }, () => new THREE.Vector3()) }, gateC: { value: new THREE.Vector3(0, 0, -1) }, // deep route: 1 under the sea; the hole the glass tube makes in its surface
   stars: { value: 0 }, scrapeS: { value: 0 }, scrapeD: { value: 1 }, scrapeA: { value: 0 }, sunSize: { value: 0.03 }, water: { value: new THREE.Color() }, cloudCol: { value: new THREE.Color() }, cloudA: { value: 0 },
   eq: { value: 0 }, rain: { value: 0 }, dense: { value: 0 }, inCloud: { value: 0 }, layerY: { value: 0 }, aurora: { value: 0 }, lit: { value: 1 }, dawn: { value: 0 }, dawnDir: { value: new THREE.Vector3(0, 0, -1) }, sunrise: { value: 0 },
 };
@@ -150,13 +158,17 @@ const rings = [mountainRing(19000, 600, 2600, 11), mountainRing(12500, 250, 1300
 rings[0].material.uniforms.k.value = 0.25; rings[1].material.uniforms.k.value = 0.55;
 rings.forEach((r) => scene.add(r));
 
+// the sea is cut away inside the glass tube where the road goes down through it: a line of points (x, z, half width)
+const GATE_GLSL = `uniform vec3 gate[14]; uniform vec3 gateC;
+void gateCut(vec2 p){ if (distance(p, gateC.xy) > gateC.z) return;
+  for (int i = 0; i < 13; i++) { vec2 a = gate[i].xy, b = gate[i + 1].xy - a; float t = clamp(dot(p - a, b) / max(dot(b, b), 0.01), 0., 1.); if (distance(p, a + b * t) < mix(gate[i].z, gate[i + 1].z, t)) discard; } }`;
 // sea: one plane at y = 0 everywhere (terrain above it hides it); fresnel + sun glitter + vector grid
 const water = new THREE.Mesh(new THREE.PlaneGeometry(80000, 80000, 1, 1), new LDMat({
   uniforms: U, fog: false,
   vertexShader: `varying vec3 vW; varying float vDepth; void main(){ vec4 w = modelMatrix * vec4(position,1.); vW = w.xyz; vec4 mv = viewMatrix * w; vDepth = -mv.z; gl_Position = projectionMatrix * mv; }`,
-  fragmentShader: `${FOG_GLSL} uniform vec3 water, hor, sunCol, sunDir; uniform float time; varying vec3 vW;
+  fragmentShader: `${FOG_GLSL} ${GATE_GLSL} uniform vec3 water, hor, sunCol, sunDir; uniform float time; varying vec3 vW;
     float h2(vec2 p){ return fract(sin(dot(p, vec2(12.9898,78.233)))*43758.5453); }
-    void main(){ vec3 v = normalize(vW - cameraPosition); float fres = pow(1. - abs(v.y), 4.);
+    void main(){ gateCut(vW.xz); vec3 v = normalize(vW - cameraPosition); float fres = pow(1. - abs(v.y), 4.);
       vec3 c = mix(water, hor, fres * 0.85);
       vec3 r = reflect(v, vec3(0.,1.,0.)); float g = pow(max(dot(r, sunDir), 0.), 120.);
       vec2 cell = floor(vW.xz / vec2(6., 2.) + vec2(0., time * 0.6));
@@ -166,6 +178,16 @@ const water = new THREE.Mesh(new THREE.PlaneGeometry(80000, 80000, 1, 1), new LD
       gl_FragColor = vec4(fogit(c, 1.15), 1.); }`,
 }));
 water.rotation.x = -Math.PI / 2; water.renderOrder = -5; scene.add(water);
+// the same surface from below: a moving net of light, brightest around the moon
+const seaUnder = new THREE.Mesh(new THREE.PlaneGeometry(40000, 40000, 1, 1), new LDMat({
+  uniforms: U, side: THREE.DoubleSide, vertexShader: water.material.vertexShader,
+  fragmentShader: `${FOG_GLSL} ${GATE_GLSL} uniform vec3 hor, sunCol, sunDir; uniform float time; varying vec3 vW;
+    float net(vec2 p){ float a = 0.; for (int i = 0; i < 3; i++) { p = mat2(0.8, 0.6, -0.6, 0.8) * p * 1.37 + vec2(time * 0.22, -time * 0.17); vec2 q = p + 0.9 * sin(p.yx * 0.8 + time * 0.5); a += 1. - abs(sin(q.x) * sin(q.y)); } return pow(a / 3., 5.); }
+    void main(){ gateCut(vW.xz); vec3 v = normalize(vW - cameraPosition); float m = pow(max(dot(normalize(v + vec3(0., 0.4, 0.)), normalize(vec3(sunDir.x, 1.2, sunDir.z))), 0.), 6.);
+      vec3 c = fogColor * 0.85 + mix(hor, sunCol, 0.6) * (net(vW.xz / 21.) * 0.75 * smoothstep(700., 60., vDepth) + m * 0.45);
+      gl_FragColor = vec4(fogit(c, 1.3), 1.); }`,
+}));
+seaUnder.rotation.x = -Math.PI / 2; seaUnder.renderOrder = -5; seaUnder.visible = false; scene.add(seaUnder);
 
 // low cloud layer (highland): a sea of clouds you drive up through and then above
 // five thin layers 4 m apart instead of one sheet: where the road climbs through the cloud top it fades into
@@ -425,6 +447,107 @@ const glowFlat = () => new THREE.MeshBasicMaterial({ vertexColors: true, transpa
 const facet = (hex) => new THREE.MeshBasicMaterial({ color: hex, side: THREE.DoubleSide });
 const isSky = () => tr.order.includes('elevator');
 
+// ---- deep route: cave ceiling, tunnel, crystals, lava ----
+// the ceiling's height over a point of the world, so that the strips drawn from neighbouring stretches of road agree
+const caveY = (x, z) => { const n = (a, b, sd) => { const i = Math.floor(a), j = Math.floor(b), u = a - i, v = b - j, uu = u * u * (3 - 2 * u), vv = v * v * (3 - 2 * v), h = (p, q) => hash((i + p) * 7919 + (j + q) * 104729 + sd); return lerp(lerp(h(0, 0), h(1, 0), uu), lerp(h(0, 1), h(1, 1), uu), vv); }; return 118 + 62 * n(x / 260, z / 260, 5) - 34 * Math.pow(n(x / 70, z / 70, 9), 3); };
+const isDeep = () => tr.order.includes('crater');
+const arcOf = (o) => { const m = tr.segs[(o.i0 + o.i1) >> 1], R = 1 / Math.abs(m.kappa), s = Math.sign(m.kappa); return { R, s, x: m.px + Math.cos(m.h) * s * R, z: m.pz + Math.sin(m.h) * s * R }; };
+const caveMat = new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide });
+const crystalGeo = (() => { const g2 = new THREE.CylinderGeometry(0.5, 0.36, 0.72, 6, 1, true).translate(0, 0.36, 0).toNonIndexed(), t = new THREE.CylinderGeometry(0, 0.5, 0.28, 6, 1, true).translate(0.0, 0.86, 0).toNonIndexed(); g2.deleteAttribute('uv'); t.deleteAttribute('uv'); return (() => { const m = new THREE.BufferGeometry(); m.setAttribute('position', new THREE.Float32BufferAttribute([...g2.attributes.position.array, ...t.attributes.position.array], 3)); m.computeVertexNormals(); m.userData.keep = true; return m; })(); })();
+// crystals glow from inside: flat facets, brighter where they turn away from the eye and toward the root
+const crystalMat = new LDMat({
+  uniforms: U, side: THREE.DoubleSide,
+  vertexShader: `varying vec3 vC, vN, vW; varying float vH, vDepth; void main(){ vC = instanceColor; vH = position.y; vec4 w = modelMatrix * instanceMatrix * vec4(position, 1.); vW = w.xyz; vN = mat3(modelMatrix * instanceMatrix) * normal; vec4 mv = viewMatrix * w; vDepth = -mv.z; gl_Position = projectionMatrix * mv; }`,
+  fragmentShader: `${FOG_GLSL} uniform float time; varying vec3 vC, vN, vW; varying float vH;
+    void main(){ vec3 n = normalize(vN), v = normalize(cameraPosition - vW); float f = abs(dot(n, v)), facet = 0.5 + 0.5 * dot(n, normalize(vec3(0.4, 0.5, 0.7)));
+      vec3 c = vC * (0.16 + 0.5 * facet * facet + 0.75 * pow(1. - f, 2.) + 0.45 * exp(-vH * 4.)) + vec3(0.8, 0.85, 1.) * pow(1. - f, 6.) * 0.5;
+      gl_FragColor = vec4(fogit(c, 1.25), 1.); }`,
+}); crystalMat.userData.keep = true;
+const CRYS = ['#7a5cff', '#4f8cff', '#b060ff', '#48d0ff', '#8a78ff'].map((h) => col(h).convertLinearToSRGB());
+const lavaMat = new LDMat({
+  uniforms: U, side: THREE.DoubleSide,
+  vertexShader: `varying vec3 vW; varying float vDepth; void main(){ vec4 w = modelMatrix * vec4(position, 1.); vW = w.xyz; vec4 mv = viewMatrix * w; vDepth = -mv.z; gl_Position = projectionMatrix * mv; }`,
+  fragmentShader: `${FOG_GLSL} uniform float time; varying vec3 vW;
+    float h2(vec2 p){ return fract(sin(dot(p, vec2(12.9898,78.233)))*43758.5453); }
+    void main(){ vec2 p = vW.xz / 46. + vec2(time * 0.03, time * 0.02), g = floor(p), f = fract(p); float a = 9., b = 9.; // dark plates (cells) with bright seams between them
+      for (int i = -1; i <= 1; i++) for (int j = -1; j <= 1; j++) { vec2 o = vec2(float(i), float(j)), q = g + o; vec2 c = o + 0.5 + 0.38 * sin(time * 0.25 + 6.283 * vec2(h2(q), h2(q + 7.))) - f; float d = dot(c, c); if (d < a) { b = a; a = d; } else if (d < b) b = d; }
+      float e = sqrt(b) - sqrt(a), seam = 1. - smoothstep(0.02, 0.2, e), glow = 1. - smoothstep(0., 0.6, e);
+      vec3 c = vec3(0.13, 0.025, 0.015) + vec3(0.75, 0.16, 0.02) * glow + vec3(0.6, 0.5, 0.16) * seam; gl_FragColor = vec4(fogit(c, 1.2), 1.); }`,
+}); lavaMat.userData.keep = true;
+// lava running down a rock face: opaque, bright strands between dark crust, a ragged edge
+const lavaFlowMat = new LDMat({ uniforms: U, side: THREE.DoubleSide,
+  vertexShader: `varying vec2 vUv; varying float vDepth; void main(){ vUv = uv; vec4 mv = modelViewMatrix * vec4(position, 1.); vDepth = -mv.z; gl_Position = projectionMatrix * mv; }`,
+  fragmentShader: `${FOG_GLSL} uniform float time; varying vec2 vUv;
+    float h2(vec2 p){ return fract(sin(dot(p, vec2(12.9898,78.233)))*43758.5453); }
+    float vn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.-2.*f); return mix(mix(h2(i),h2(i+vec2(1,0)),f.x), mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x), f.y); }
+    void main(){ float y = vUv.y / 26. + time * 0.32, e = min(vUv.x, 1. - vUv.x); if (e < 0.16 * vn(vec2(vUv.x > 0.5 ? 7. : 1., vUv.y / 9.))) discard;
+      float n = vn(vec2(vUv.x * 9., y * 1.6)) * 0.6 + vn(vec2(vUv.x * 21., y * 3.1)) * 0.4, hot = smoothstep(0.28, 0.75, n + e * 0.5);
+      vec3 c = mix(vec3(0.42, 0.06, 0.02), vec3(1., 0.42, 0.06), hot) + vec3(0.2, 0.4, 0.2) * smoothstep(0.62, 0.95, n + e * 0.3); gl_FragColor = vec4(fogit(c, 1.3), 1.); }`,
+}); lavaFlowMat.userData.keep = true;
+// rock in one instanced piece: facets lit by the moon, warm from below where there is fire
+const basaltMat = new LDMat({ uniforms: { ...U, hot: { value: 0 } }, vertexShader: crystalMat.vertexShader,
+  fragmentShader: `${FOG_GLSL} uniform vec3 sunDir; varying vec3 vC, vN, vW; varying float vH; void main(){ vec3 n = normalize(vN); float l = 0.35 + 0.65 * max(dot(n, normalize(vec3(sunDir.x, 0.5, sunDir.z))), 0.); gl_FragColor = vec4(fogit(vC * l * (0.55 + 0.6 * vH), 1.), 1.); }` }); basaltMat.userData.keep = true;
+const hexGeo = new THREE.CylinderGeometry(0.5, 0.54, 1, 6, 1).translate(0, 0.5, 0).toNonIndexed(); hexGeo.computeVertexNormals(); hexGeo.userData.keep = true;
+// the glass tube: clear from under the sea; from above, the part below the surface shows the water around it
+const glassMat = new LDMat({ uniforms: U, transparent: true, depthWrite: false, side: THREE.DoubleSide,
+  vertexShader: `varying vec3 vN, vW; varying float vDepth; void main(){ vec4 w = modelMatrix * vec4(position, 1.); vW = w.xyz; vN = normal; vec4 mv = viewMatrix * w; vDepth = -mv.z; gl_Position = projectionMatrix * mv; }`,
+  fragmentShader: `${FOG_GLSL} uniform float uw, time; uniform vec3 water, hor; varying vec3 vN, vW;
+    void main(){ float f = pow(1. - abs(dot(normalize(vN), normalize(cameraPosition - vW))), 3.), below = smoothstep(0.4, -0.4, vW.y), line = smoothstep(1.2, 0., abs(vW.y));
+      float net = pow(1. - abs(sin(vW.x * 0.13 + time * 0.7 + sin(vW.z * 0.09)) * sin(vW.z * 0.12 - time * 0.5 + vW.y * 0.2)), 6.);
+      vec3 deep = mix(water, hor, 0.35) + vec3(0.1, 0.4, 0.45) * (0.35 + 0.5 * net) * smoothstep(-60., 0., vW.y); vec3 c = mix(vec3(0.55, 0.9, 1.), deep, below * (1. - uw));
+      float a = mix(0.02 + 0.3 * f + 0.05 * net * uw, 0.94, below * (1. - uw)); a = max(a, line * 0.7); c = mix(c, vec3(0.8, 1., 1.), line * 0.7);
+      gl_FragColor = vec4(c, a * (1. - smoothstep(fogNear, fogFar, vDepth) * uw)); }` }); glassMat.userData.keep = true;
+// abyss city: domes of glass (instanced half spheres) over towers with lit windows
+const bellGeo = new THREE.SphereGeometry(1, 28, 9, 0, Math.PI * 2, 0, Math.PI / 2); bellGeo.userData.keep = true;
+const bellMat = new LDMat({ uniforms: U, transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending,
+  vertexShader: `varying vec3 vN, vW, vP; varying float vDepth; void main(){ vP = position; vec4 w = modelMatrix * instanceMatrix * vec4(position, 1.); vW = w.xyz; vN = normalize(mat3(modelMatrix * instanceMatrix) * (normal / vec3(1., 0.55, 1.))); vec4 mv = viewMatrix * w; vDepth = -mv.z; gl_Position = projectionMatrix * mv; }`,
+  fragmentShader: `${FOG_GLSL} varying vec3 vN, vW, vP; void main(){ float f = pow(1. - abs(dot(normalize(vN), normalize(cameraPosition - vW))), 2.5), a = atan(vP.z, vP.x) / 6.2832 * 24., h = asin(clamp(vP.y, 0., 1.)) / 1.5708 * 7.;
+      vec2 g = abs(fract(vec2(a, h)) - 0.5), w = fwidth(vec2(a, h)); float rib = max(smoothstep(0.5 - w.x * 1.5, 0.5, g.x) * step(vP.y, 0.95), smoothstep(0.5 - w.y * 1.5, 0.5, g.y)) * (1. - smoothstep(0.1, 0.35, max(w.x * 0.5, w.y)));
+      gl_FragColor = vec4((vec3(0.25, 0.6, 0.85) * (0.05 + 0.5 * f + 0.3 * rib) + vec3(0.6, 0.45, 0.2) * 0.35 * exp(-vP.y * 7.)) * (1. - smoothstep(fogNear, fogFar, vDepth)), 1.); }` }); bellMat.userData.keep = true;
+const abyssMat = new LDMat({ uniforms: U, vertexShader: crystalMat.vertexShader,
+  fragmentShader: `${FOG_GLSL} varying vec3 vC, vN, vW; varying float vH; float h2(vec2 p){ return fract(sin(dot(p, vec2(12.9898,78.233)))*43758.5453); }
+    void main(){ vec3 n = normalize(vN); float u = abs(n.x) > abs(n.z) ? vW.z : vW.x; vec2 q = vec2(u / 3.2, vW.y / 4.), id = floor(q), f = fract(q); float side = 1. - step(0.7, abs(n.y)), far = smoothstep(500., 1100., vDepth);
+      float on = step(0.42, h2(id + floor(vC.xy * 91.))) * step(0.18, f.x) * step(f.x, 0.82) * step(0.25, f.y) * step(f.y, 0.8);
+      vec3 win = mix(vec3(1., 0.78, 0.42), vec3(0.5, 0.95, 1.), step(0.72, h2(id + 5.))); vec3 c = vec3(0.03, 0.06, 0.12) * (0.7 + 0.5 * abs(n.x)) + side * win * mix(on, 0.24, far) * 0.95 + vC * 0.5 * smoothstep(0.97, 1., vH);
+      gl_FragColor = vec4(fogit(c, 1.15), 1.); }` }); abyssMat.userData.keep = true;
+// kelp: ribbons that sway, rooted in the reef
+const kelpGeo = new THREE.PlaneGeometry(1, 1, 1, 8).translate(0, 0.5, 0); kelpGeo.userData.keep = true;
+const kelpMat = new LDMat({ uniforms: U, side: THREE.DoubleSide,
+  vertexShader: `uniform float time; varying float vH, vDepth; varying vec3 vC; void main(){ vC = instanceColor; vH = position.y; vec4 w = modelMatrix * instanceMatrix * vec4(position.x * (1. - 0.7 * position.y), position.yz, 1.); float k = position.y * position.y * 7.; w.x += sin(time * 0.8 + w.z * 0.05 + position.y * 3.) * k; w.z += cos(time * 0.6 + w.x * 0.05 + position.y * 2.) * k; vec4 mv = viewMatrix * w; vDepth = -mv.z; gl_Position = projectionMatrix * mv; }`,
+  fragmentShader: `${FOG_GLSL} varying vec3 vC; varying float vH; void main(){ gl_FragColor = vec4(fogit(vC * (0.25 + 0.75 * vH), 1.), 1.); }` }); kelpMat.userData.keep = true;
+// a column of smoke or steam: one sheet that turns to the camera about its own axis, widening as it rises, with billows
+// (layered noise) that climb it; hot colour at its foot
+const smokeGeo = new THREE.PlaneGeometry(1, 1, 1, 12).translate(0, 0.5, 0); smokeGeo.userData.keep = true;
+function smokeAt(grp, x, y, z, o) {
+  const m = new THREE.Mesh(smokeGeo, new LDMat({ uniforms: { ...U, op: { value: 1 }, H: { value: o.H }, wd: { value: new THREE.Vector3(o.w0, o.w1, o.lean) }, cCol: { value: new THREE.Vector3(...o.col) }, hot: { value: new THREE.Vector3(...o.hot) }, sd: { value: (o.seed * 0.37) % 50 }, fg: { value: o.fog } },
+    transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending,
+    vertexShader: `uniform float H; uniform vec3 wd; varying vec2 vUv; varying float vDepth; void main(){ vUv = vec2(position.x + 0.5, position.y); vec3 b = (modelMatrix * vec4(0., 0., 0., 1.)).xyz; vec2 d = normalize(b.xz - cameraPosition.xz + 0.001); float t = position.y;
+      vec3 w = b + vec3(-d.y, 0., d.x) * position.x * mix(wd.x, wd.y, pow(t, 0.75)) + vec3(wd.z * t * t, H * t, 0.); vec4 mv = viewMatrix * vec4(w, 1.); vDepth = -mv.z; gl_Position = projectionMatrix * mv; }`,
+    fragmentShader: `${FOG_GLSL} uniform float time, op, H, sd, fg; uniform vec3 wd, cCol, hot; varying vec2 vUv;
+      float h2(vec2 p){ return fract(sin(dot(p, vec2(12.9898,78.233)))*43758.5453); }
+      float vn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.-2.*f); return mix(mix(h2(i),h2(i+vec2(1,0)),f.x), mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x), f.y); }
+      float fb(vec2 p){ float a = 0., k = 0.5; for (int i = 0; i < 5; i++) { a += vn(p) * k; p = mat2(0.8, 0.6, -0.6, 0.8) * p * 2.03 + 7.1; k *= 0.5; } return a; }
+      void main(){ float t = vUv.y, x = vUv.x * 2. - 1.; float w = mix(wd.x, wd.y, pow(t, 0.75)), rise = 2.6 * log(1. + t * H / wd.x * 0.6); // billows grow with the column's width
+        vec2 p = vec2(x * 1.5 + sd, rise - time * (12. / (wd.x + 60.) + 0.08)); vec2 q = p + 1.1 * vec2(fb(p + 3.7) - 0.5, fb(p + 11.3) - 0.5); float n = fb(q * 1.7);
+        float edge = 1. - smoothstep(0.25, 0.95, abs(x) + (0.5 - n) * 0.9), body = smoothstep(0.28, 0.72, n + 0.12);
+        float a = edge * body * smoothstep(0., 0.03, t) * pow(1. - t, 1.3); float lit = fb(q * 1.7 + vec2(0.35, 0.3)); // brighter where the billow faces down, to the fire
+        vec3 c = mix(cCol, hot, exp(-t * 6.)) * (0.55 + 2.2 * clamp(n - lit + 0.25, 0., 1.));
+        gl_FragColor = vec4(c * a * op * (1. - fg * smoothstep(fogNear, fogFar, vDepth)), 1.); }` }));
+  m.position.set(x, y, z); m.frustumCulled = false; grp.add(m); return m;
+}
+// cracks in a cave's roof and the light that falls through them: faint moonlight, at the dawn the sun's
+const crackMat = new LDMat({ uniforms: U, side: THREE.DoubleSide, vertexShader: lavaFlowMat.vertexShader, fragmentShader: `${FOG_GLSL} uniform float dawn; varying vec2 vUv; void main(){ gl_FragColor = vec4(fogit(mix(vec3(0.42, 0.5, 0.8), vec3(1., 0.82, 0.6), dawn), 1.6), 1.); }` }); crackMat.userData.keep = true;
+const beamMat = new LDMat({ uniforms: U, side: THREE.DoubleSide, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, vertexShader: lavaFlowMat.vertexShader,
+  fragmentShader: `${FOG_GLSL} uniform float dawn; varying vec2 vUv; void main(){ float a = pow(vUv.y, 1.5) * smoothstep(0., 0.25, vUv.x) * smoothstep(1., 0.75, vUv.x) * (1. - smoothstep(fogNear, fogFar, vDepth)); gl_FragColor = vec4(mix(vec3(0.05, 0.065, 0.12), vec3(0.75, 0.4, 0.2), dawn) * a, 1.); }` }); beamMat.userData.keep = true;
+// embers over the lava, specks adrift under the sea: slow points around the camera
+const emberMat = new LDMat({
+  uniforms: { ...U, emb: { value: 0 }, drift: { value: new THREE.Vector3(3, 9, 1) }, tint: { value: new THREE.Color() }, tex: { value: glowTex } }, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+  vertexShader: `uniform float time; uniform vec3 drift; varying float vA; void main(){ vec3 B = vec3(120., 70., 160.), v = drift; vec3 p = mod(position * B + v * time + vec3(sin(time + position.x * 40.) * 2., 0., 0.) - cameraPosition, B) - B * 0.5;
+    vec4 mv = viewMatrix * vec4(cameraPosition + p, 1.); float d = -mv.z; vA = smoothstep(6., 20., d) * smoothstep(80., 45., d); gl_PointSize = clamp(110. / max(d, 1.), 1., 5.); gl_Position = projectionMatrix * mv; }`,
+  fragmentShader: `uniform float emb; uniform vec3 tint; uniform sampler2D tex; varying float vA; void main(){ gl_FragColor = vec4(tint * texture2D(tex, gl_PointCoord).r * vA * emb, 1.); }`,
+});
+const emberMesh = (() => { const a = []; for (let k = 0; k < 170 * 3; k++) a.push(hash(k + 5000)); const gg = new THREE.BufferGeometry(); gg.setAttribute('position', new THREE.Float32BufferAttribute(a, 3)); const m = new THREE.Points(gg, emberMat); m.frustumCulled = false; m.visible = false; roadFx.add(m); return m; })();
+
 // ---------------- course geometry: chunks ----------------
 const OFFS = [W + 1.5, 35, 90, 220, 500, 900], AMP = [0, 1.5, 4, 12, 35, 60];
 // spatial grid of road samples: keeps one stretch's terrain from rising over another stretch of the same road
@@ -440,10 +563,10 @@ function gridSync() {
 // to stay under every stretch farther than `far` samples along the road from i: 3 m below that road at its edge,
 // rising 35% beyond (so scenery never covers another stretch of road)
 function roadNear(x, z, i, far = 60) {
-  const cx = Math.floor(x / GRID), cz = Math.floor(z / GRID); let d = Infinity, cap = Infinity;
+  const cx = Math.floor(x / GRID), cz = Math.floor(z / GRID); let d = Infinity, cap = Infinity; const lv = isDeep() && tr.segs[i] ? tr.segs[i].y : null; // deep route: a road on another level is not near
   for (let dx = -2; dx <= 2; dx++) for (let dz = -2; dz <= 2; dz++) {
     const a = grid.get((cx + dx) + ',' + (cz + dz)); if (!a) continue;
-    for (const j of a) { const q = tr.segs[j], e = Math.hypot(q.px - x, q.pz - z); if (e < d) d = e;
+    for (const j of a) { const q = tr.segs[j]; if (lv !== null && Math.abs(q.y - lv) > 60) continue; const e = Math.hypot(q.px - x, q.pz - z); if (e < d) d = e;
       if (Math.abs(j - i) > far) cap = Math.min(cap, q.y - 3 + Math.max(0, e - W - 6) * 0.35); }
   }
   return { d, cap };
@@ -459,7 +582,7 @@ function kSmooth(i) {
 function colsFor(seg, i, side) {
   const rel = side < 0 ? seg.L : seg.R;
   const hs = [-1.5, rel[0] * 0.85, rel[0], rel[1], rel[2], rel[2] * 1.15];
-  if (tr.scenes[seg.sc].sky) { hs[0] = Math.min(-1.5, rel[0]); hs[1] = rel[0]; } // an elevated road: the ground runs flat under it, no embankment
+  if (tr.scenes[seg.sc].sky || tr.scenes[seg.sc].flat) { hs[0] = Math.min(-1.5, rel[0]); hs[1] = rel[0]; } // an elevated road: the ground runs flat under it, no embankment
   return hs.map((h, c) => h + AMP[c] * vnoise(i / 22, c * 13 + (side < 0 ? 0 : 101)));
 }
 function groundRel(seg, i, side, off) {
@@ -490,6 +613,49 @@ function palOf(sc) {
 }
 const palAt = (i) => palOf(tr.scenes[tr.segs[i].sc]);
 
+const boxGeo2 = new THREE.BoxGeometry(1, 1, 1).translate(0, 0.5, 0); boxGeo2.userData.keep = true;
+const whaleMat = new THREE.MeshBasicMaterial({ color: 0x06141f }); whaleMat.userData.keep = true;
+// a great slow swimmer, 110 m long, head toward −z: a lathe body, two fins and a tail
+const whaleGeo = (() => { const pos = [], idx = [], prof = [[-52, 0.5], [-48, 6], [-38, 10.5], [-20, 13], [0, 12], [20, 8], [38, 3.6], [50, 1.6]]; prof.forEach(([z, r2], j) => { for (let k = 0; k < 10; k++) { const a = k / 10 * Math.PI * 2; pos.push(Math.cos(a) * r2 * 1.1, Math.sin(a) * r2 * 0.8, z); if (j) { const q = j * 10 + k, q2 = j * 10 + (k + 1) % 10; idx.push(q - 10, q2 - 10, q, q, q2 - 10, q2); } } });
+  const tri = (a) => { const b = pos.length / 3; pos.push(...a); for (let k = 0; k < a.length / 3 - 2; k++) idx.push(b, b + k + 1, b + k + 2, b, b + k + 2, b + k + 1); }; for (const s2 of [-1, 1]) { tri([s2 * 9, -3, -26, s2 * 34, -10, -8, s2 * 30, -10, -2, s2 * 9, -4, -14]); tri([0, 0, 44, s2 * 19, 1, 60, s2 * 15, 1, 62, 0, 0, 54]); }
+  const g2 = new THREE.BufferGeometry(); g2.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g2.setIndex(idx); g2.userData.keep = true; return g2; })();
+// deep route: what stands beside the road, chunk by chunk
+function deepProps(grp, sc, i0, i1) {
+  const at = (i, side, off) => { const sg = tr.segs[i], x = sg.px + Math.cos(sg.h) * side * off, z = sg.pz + Math.sin(sg.h) * side * off; return { x, z, y: sg.y + groundRel(sg, i, side, off), d: roadNear(x, z, i).d }; };
+  const inst = (geo, mat, M, K) => { if (!M.length) return; const im = new THREE.InstancedMesh(geo, mat, M.length); M.forEach((m, k) => { im.setMatrixAt(k, m); im.setColorAt(k, K[k]); }); grp.add(im); };
+  const Q = new THREE.Quaternion(), UP = new THREE.Vector3(0, 1, 0), M = [], K = [];
+  if (sc.kind === 'shore') { // basalt: bundles of six-sided columns, broken off at different heights
+    for (let i = i0; i < i1; i += 4) for (const side of [-1, 1]) { const sea = side === sc.side; if (hash(i * 31 + side) > (sea ? 0.32 : 0.24)) continue;
+      const off = W + 16 + Math.pow(hash(i * 37 + side), 1.6) * (sea ? 190 : 120), H = 8 + Math.pow(hash(i * 41 + side), 2) * (sea ? 46 : 26), p = at(i, side, off), w = 3 + hash(i * 43) * 3; if (p.d < W + 9 + w * 3) continue;
+      for (let a = -2; a <= 2; a++) for (let b = -2; b <= 2; b++) { const dd = Math.abs(a) + Math.abs(b) + (a * b > 0 ? 0 : 0); if (dd > 3) continue; const h = H * (1.1 - dd * 0.22) * (0.7 + 0.5 * hash(i * 7 + a * 5 + b)); const f = 0.7 + 0.5 * hash(i + a * 3 + b * 11);
+        M.push(new THREE.Matrix4().compose(new THREE.Vector3(p.x + (a + b * 0.5) * w * 0.87, Math.max(-6, p.y - 4), p.z + b * w * 0.76), Q.clone(), new THREE.Vector3(w, h + 5, w))); K.push(new THREE.Color(0.2 * f, 0.13 * f, 0.17 * f)); } }
+    inst(hexGeo, basaltMat, M, K);
+  }
+  if (sc.water && sc.kind !== 'cavern') { // kelp on the reef and the sea bed; in the deep, lights along the road's foot
+    for (let i = i0; i < i1; i += 2) for (const side of [-1, 1]) { if (hash(i * 53 + side) > 0.5) continue; const p = at(i, side, W + 12 + hash(i * 59 + side) * 130), up = -6 - p.y; if (p.d < W + 9 || up < 12 || p.y > -14) continue;
+      for (let k = 0; k < 4; k++) { const h = Math.min(up, 14 + 34 * hash(i * 61 + k + side)), f = 0.6 + 0.6 * hash(i + k * 3); M.push(new THREE.Matrix4().compose(new THREE.Vector3(p.x + (hash(i * 3 + k) - 0.5) * 16, p.y - 1, p.z + (hash(i * 5 + k) - 0.5) * 16), Q.clone().setFromAxisAngle(UP, hash(i + k) * 3), new THREE.Vector3(2.6, h, 1))); K.push(sc.kind === 'dive' ? new THREE.Color(0.16 * f, 0.62 * f, 0.42 * f) : new THREE.Color(0.12 * f, 0.36 * f, 0.5 * f)); } }
+    inst(kelpGeo, kelpMat, M, K);
+  }
+  if (sc.kind === 'magma') { // black stumps of rock on the shore and in the lava; the lava itself, in world coordinates so that strips agree
+    for (let i = i0; i < i1; i += 3) for (const side of [-1, 1]) { if (hash(i * 67 + side) > 0.42) continue; const p = at(i, side, W + 16 + Math.pow(hash(i * 71 + side), 1.4) * 300), w = 5 + hash(i * 73 + side) * 13; if (p.d < W + 8 + w) continue; const f = 0.7 + 0.6 * hash(i * 79);
+      for (let k = 0; k < 3; k++) { M.push(new THREE.Matrix4().compose(new THREE.Vector3(p.x + (hash(i + k) - 0.5) * w * 1.5, Math.max(2, p.y - 3), p.z + (hash(i * 3 + k) - 0.5) * w * 1.5), Q.clone().setFromAxisAngle(new THREE.Vector3(1, 0, 0), (hash(i * 5 + k) - 0.5) * 0.3), new THREE.Vector3(w, (8 + 26 * hash(i * 83 + k)) * (1 - k * 0.25), w))); K.push(new THREE.Color(0.26 * f, 0.1 * f, 0.075 * f)); } }
+    inst(hexGeo, basaltMat, M, K);
+    const U0 = [-680, -340, 0, 340, 680], P3 = [], I3 = []; let n = 0; for (let i = i0; i <= i1; i += 10, n++) { const j = Math.min(i, i1), sg = tr.segs[j]; U0.forEach((u, c) => { P3.push(sg.px + Math.cos(sg.h) * u, 8, sg.pz + Math.sin(sg.h) * u); if (n && c) { const q = n * 5 + c; I3.push(q - 6, q - 1, q - 5, q - 5, q - 1, q); } }); }
+    const gg = new THREE.BufferGeometry(); gg.setAttribute('position', new THREE.Float32BufferAttribute(P3, 3)); gg.setIndex(I3); const lm = new THREE.Mesh(gg, lavaMat); lm.userData.overRoad = true; grp.add(lm);
+  }
+}
+// lava that comes out of a rock face: from under a jutting rock at the top, down the face (P(q, y), a point of it), and
+// free below y0 where the face ends; [q0, q1] its width along the face, n how far it stands off, toward (ix, iz)
+function lavaRun(grp, P, q0, q1, yt, y0, ye, cx, cz, sgn) {
+  const pos = [], uv = [], idx = []; let n = 0; const rows = []; for (let y = yt; y > y0; y -= 9) rows.push(y); for (let y = y0; y > ye; y -= 9) rows.push(y); rows.push(ye);
+  const L = P(q0, yt).distanceTo(P(q1, yt)), out = (p, d) => { const x = (cx - p.x) * sgn, z = (cz - p.z) * sgn, l = Math.hypot(x, z) || 1; p.x += x / l * d; p.z += z / l * d; return p; };
+  for (const y of rows) { const fall = Math.max(0, y0 - y), nr = 5; for (let k = 0; k < nr; k++) { const p = out(P(lerp(q0, q1, k / (nr - 1)), Math.max(y, y0)), 3 + 2.2 * Math.sqrt(fall) * 0.6 + (k % 4 ? 2.5 : 0)); pos.push(p.x, y, p.z); uv.push(k / (nr - 1), y); if (n && k) { const b = n * nr + k; idx.push(b - nr - 1, b - 1, b - nr, b - nr, b - 1, b); } } n++; }
+  const gg = new THREE.BufferGeometry(); gg.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); gg.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); gg.setIndex(idx); grp.add(new THREE.Mesh(gg, lavaFlowMat));
+  const m = P((q0 + q1) / 2, yt), rot = -Math.atan2(m.z - cz, m.x - cx), rk = []; // the cleft: a brow of rock over the mouth, shoulders beside it
+  for (const [t, dy, sx, sy] of [[0.5, 5, 0.62, 0.3], [-0.05, -4, 0.3, 0.42], [1.05, -6, 0.3, 0.46]]) { const p = out(P(lerp(q0, q1, t), yt), 3), gi = new THREE.IcosahedronGeometry(1, 0); gi.scale(L * 0.36, L * sy, L * sx); gi.rotateY(rot); gi.translate(p.x, yt + dy, p.z); rk.push(gi); }
+  for (const gi of rk) { gi.computeVertexNormals(); const c = [], a = gi.attributes.normal; for (let k = 0; k < a.count; k++) { const f = 0.05 + 0.05 * Math.max(0, a.getY(k)) + 0.16 * Math.max(0, -a.getY(k)); c.push(f * 1.3, f * 0.45, f * 0.35); } gi.setAttribute('color', new THREE.Float32BufferAttribute(c, 3)); grp.add(new THREE.Mesh(gi, caveMat)); }
+  const e = out(P((q0 + q1) / 2, y0), 12), gp = new THREE.BufferGeometry(); gp.setAttribute('position', new THREE.Float32BufferAttribute([e.x, ye + 8, e.z], 3)); const gm = glowMat(new THREE.Color('#ff6a20'), L * 4); gm.opacity = 0.5; grp.add(new THREE.Points(gp, gm));
+}
 function buildChunk(c) {
   gridSync();
   const g = tr.segs, i0 = c * CH, i1 = Math.min(g.length - 1, i0 + CH);
@@ -527,7 +693,7 @@ function buildChunk(c) {
       const i = Math.min(i1, i0 + r * STEP), sg = g[i], P = palAt(i), ks = kSmooth(i);
       const hs = colsFor(sg, i, side);
       const lim = Math.sign(ks) === side && ks !== 0 ? 0.55 / Math.abs(ks) : Infinity;
-      const ch = Math.cos(sg.h), sh = Math.sin(sg.h), offs = OFFS.slice(); if (tr.scenes[sg.sc].sky && hs[0] < -4) offs[0] = 0;
+      const ch = Math.cos(sg.h), sh = Math.sin(sg.h), offs = OFFS.slice(); if ((tr.scenes[sg.sc].sky || tr.scenes[sg.sc].flat) && hs[0] < -4) offs[0] = 0;
       for (let c2 = 1; c2 < ncol; c2++) {
         if (offs[c2] > lim) offs[c2] = Math.max(OFFS[0] + c2, lim * (0.6 + 0.4 * c2 / (ncol - 1))); // inner side of a tight curve
         // a point nearer another stretch of road than its own lies over or beside that stretch: pull it back
@@ -541,7 +707,7 @@ function buildChunk(c) {
         const x = sg.px + ch * side * off, z = sg.pz + sh * side * off, y = sg.y + hh;
         tp.push(x, y, z);
         const hn = clamp((y - 0) / 220, 0, 1);
-        cc.copy(P.terr).lerp(P.ridge, hn * 0.9); if (y < 0) cc.multiplyScalar(0.5);
+        cc.copy(P.terr).lerp(P.ridge, hn * 0.9); if (y < 0 && !tr.scenes[sg.sc].water) cc.multiplyScalar(0.5);
         tc.push(cc.r, cc.g, cc.b);
         // grid lines: cross-sections every 6 samples, and lengthwise along columns
         const under = tr.scenes[sg.sc].sky && sg.y > tr.scenes[sg.sc].sky; // ground under the cloud sea: no lines, they would be drawn over the clouds
@@ -560,6 +726,57 @@ function buildChunk(c) {
   const lg = new THREE.BufferGeometry();
   lg.setAttribute('position', new THREE.Float32BufferAttribute(lp, 3)); lg.setAttribute('color', new THREE.Float32BufferAttribute(lc, 3));
   grp.add(new THREE.LineSegments(lg, lineMat));
+
+  // cave ceiling: a strip over the road, its height a function of the place; low at the tunnel's end, open over the crater's shaft
+  {
+    const scD = tr.scenes[g[i0].sc], D = scD.deep, r0 = D ? (scD.tunnel ? scD.tunnel[1] : D[0]) : 0;
+    if (D && i1 > r0 && i0 < D[1]) {
+      const U0 = [-640, -460, -320, -210, -130, -65, 0, 65, 130, 210, 320, 460, 640], cp2 = [], cc2 = [], ci = [], cl = [], clc = [], P2 = palOf(scD), sh = scD.objs.find((o) => o.type === 'shaft'), A = sh && arcOf(sh), nu = U0.length, ok = []; let rows2 = 0;
+      for (let i = Math.max(i0, r0); i <= Math.min(i1, D[1] + 40); i += 5, rows2++) {
+        const sg = g[i], open = scD.tunnel ? smooth(0, 70, i - r0) : 1, ch = Math.cos(sg.h), sh2 = Math.sin(sg.h);
+        for (let c2 = 0; c2 < nu; c2++) { const x = sg.px + ch * U0[c2], z = sg.pz + sh2 * U0[c2], full = caveY(x, z), y = lerp(sg.y + 19 - Math.abs(U0[c2]) * 0.05, full, open);
+          cp2.push(x, y, z); ok.push(!A || Math.hypot(x - A.x, z - A.z) > A.R + 80); const k = 0.55 + 0.6 * hash(Math.floor(x / 9) * 31 + Math.floor(z / 9)) * 0.5 + clamp((150 - full) / 200, 0, 0.3); cc2.push(P2.ridge.r * k, P2.ridge.g * k, P2.ridge.b * k);
+          const q = rows2 * nu + c2; if (c2 && ok[q] && ok[q - 1]) { cl.push(...cp2.slice((q - 1) * 3, q * 3 + 3)); clc.push(P2.line.r, P2.line.g, P2.line.b, P2.line.r, P2.line.g, P2.line.b); }
+          if (rows2 && c2) { const a = q - nu - 1, b = q - nu, d = q - 1; if (ok[a] && ok[b] && ok[d] && ok[q]) ci.push(a, d, b, b, d, q); }
+          if (rows2 && ok[q] && ok[q - nu]) { cl.push(...cp2.slice((q - nu) * 3, (q - nu) * 3 + 3), x, y, z); clc.push(P2.line.r, P2.line.g, P2.line.b, P2.line.r, P2.line.g, P2.line.b); } }
+      }
+      // the cave's side walls, from the ceiling's edge to the floor, where no other stretch of road is near
+      { let pv = null; for (const c2 of [0, nu - 1]) { pv = null; for (let q = 0; q < rows2; q++) { const b = (q * nu + c2) * 3, x = cp2[b], z = cp2[b + 2], fine = ok[q * nu + c2] && roadNear(x, z, i0 + q * 5, -1).d > 330; let cur = null;
+        if (fine) { cur = cp2.length / 3; for (let k = 0; k < 4; k++) { const f = 0.45 + 0.35 * hash(Math.round(x) + k * 7); cp2.push(x + (hash(Math.round(x + z) + k) - 0.5) * 50, lerp(cp2[b + 1], -6, k / 3), z + (hash(Math.round(x - z) + k) - 0.5) * 50); cc2.push(P2.ridge.r * f, P2.ridge.g * f, P2.ridge.b * f); }
+          if (pv !== null) for (let k = 0; k < 3; k++) { ci.push(pv + k, cur + k, pv + k + 1, pv + k + 1, cur + k, cur + k + 1); for (const [e, f] of [[pv + k, cur + k], [cur + k, cur + k + 1]]) { cl.push(...cp2.slice(e * 3, e * 3 + 3), ...cp2.slice(f * 3, f * 3 + 3)); clc.push(P2.line.r, P2.line.g, P2.line.b, P2.line.r, P2.line.g, P2.line.b); } } }
+        pv = cur; } } }
+      // cracks along the edges of the roof's own cells, so that they lie on it, with light falling through
+      if (!A) { const kp2 = [], ku = [], ki2 = [], bp = [], bu = [], bi = []; let bx, by;
+        for (let q = 2; q + 4 < rows2; q += 6) { if (hash(i0 * 3 + q) > 0.62) continue; let c2 = 3 + Math.floor(hash(i0 * 5 + q) * 7), nR = 4; if (scD.tunnel && i0 + q * 5 < r0 + 110) continue; const zig = hash(i0 + q * 7) < 0.5;
+          for (let m = 0; m <= nR; m++) { const v = ((q + m) * nu + c2) * 3, w = [1, 7, 10, 6, 0.5][m] * 0.6, sg = g[Math.min(i1, i0 + (q + m) * 5)], ax = Math.cos(sg.h), az = Math.sin(sg.h), x = cp2[v], y = cp2[v + 1] - 2.2, z = cp2[v + 2], b = kp2.length / 3; if (c2 > 1 && (zig ? m % 2 : m === 1)) c2--;
+            kp2.push(x - ax * w, y, z - az * w, x + ax * w, y, z + az * w); ku.push(0, 1, 1, 1); if (m) ki2.push(b - 2, b, b - 1, b - 1, b, b + 1);
+            const e = bp.length / 3; if (!m) bx = [x, z]; const v4 = ((q + nR) * nu + clamp(c2, 0, nu - 1)) * 3; if (!m) by = [cp2[v4], cp2[v4 + 2]]; const lx = lerp(bx[0], by[0], m / nR), lz = lerp(bx[1], by[1], m / nR); const nx = -(by[1] - bx[1]), nz = by[0] - bx[0], nl = 40 / (Math.hypot(nx, nz) || 1); bp.push(lx, y, lz, lx + nx * nl, 6, lz + nz * nl); bu.push(m / nR, 1, m / nR, 0); // a flat curtain: one that followed the crack folded over itself
+            if (m) bi.push(e - 2, e, e - 1, e - 1, e, e + 1); } }
+        for (const [P3, U3, I3, mt] of [[kp2, ku, ki2, crackMat], [bp, bu, bi, beamMat]]) if (I3.length) { const gg = new THREE.BufferGeometry(); gg.setAttribute('position', new THREE.Float32BufferAttribute(P3, 3)); gg.setAttribute('uv', new THREE.Float32BufferAttribute(U3, 2)); gg.setIndex(I3); const m = new THREE.Mesh(gg, mt); m.userData.overRoad = true; grp.add(m); } }
+      if (ci.length) {
+        const cg = new THREE.BufferGeometry(); cg.setAttribute('position', new THREE.Float32BufferAttribute(cp2, 3)); cg.setAttribute('color', new THREE.Float32BufferAttribute(cc2, 3)); cg.setIndex(ci); const cm = new THREE.Mesh(cg, caveMat); cm.userData.overRoad = true; grp.add(cm);
+        const lg3 = new THREE.BufferGeometry(); lg3.setAttribute('position', new THREE.Float32BufferAttribute(cl, 3)); lg3.setAttribute('color', new THREE.Float32BufferAttribute(clc, 3)); grp.add(new THREE.LineSegments(lg3, lineMat));
+      }
+    }
+    if (isDeep()) { const sh = scD.objs.find((o) => o.type === 'shaft'), m = (i0 + i1) >> 1; // which of the worlds it belongs to: see updateEnv
+      grp.userData.zone = scD.kind === 'cavern' ? (i1 < scD.tunnel[0] - 40 ? 'water' : i0 < scD.tunnel[1] ? 'under' : 'in') /* the road by the tunnel shows from both sides */ : scD.kind === 'magma' ? 'in' : scD.kind === 'abyss' ? 'water' : scD.kind === 'dive' ? 'dive' : scD.kind === 'shore' ? 'air' : m < sh.i0 ? 'in' : m > sh.i1 ? 'air' : 'both'; }
+    deepProps(grp, scD, i0, i1);
+    // crystals on the floor and hanging from the ceiling, in clumps; now and then a great one
+    if (scD.kind === 'cavern') {
+      const M = [], MC = [], gl = [], up = new THREE.Vector3(0, 1, 0);
+      const put = (x, y, z, h, w, lean, az, c, dn) => { const q = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(Math.cos(az), 0, Math.sin(az)), lean + (dn ? Math.PI : 0)); M.push(new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), q, new THREE.Vector3(w, h, w))); MC.push(c); };
+      for (let i = Math.max(i0, scD.tunnel[1] + 30); i < i1; i += 3) for (const side of [-1, 1]) {
+        if (hash(i * 131 + side) > 0.55) continue; const sg = g[i], great = hash(i * 137 + side) < 0.12, off = W + (great ? 90 : 12) + Math.pow(hash(i * 139 + side), 1.7) * 330, ch = Math.cos(sg.h), sh = Math.sin(sg.h), x = sg.px + ch * side * off, z = sg.pz + sh * side * off, d = roadNear(x, z, i).d, h0 = great ? 105 : 10 + hash(i * 149 + side) * 34;
+        if (d < W + 8 + h0 * 0.5) continue; const gy = Math.max(-2, sg.y + groundRel(sg, i, side, off)) - 2, c = CRYS[Math.floor(hash(i * 151 + side) * CRYS.length)];
+        for (let k = 0; k < 4; k++) put(x + (hash(i * 7 + k) - 0.5) * h0 * 0.25, gy, z + (hash(i * 11 + k) - 0.5) * h0 * 0.25, h0 * (k ? 0.35 + 0.4 * hash(i * 13 + k) : 1), h0 * (great ? 0.17 : 0.2) * (k ? 0.7 : 1), k ? 0.25 + 0.25 * hash(i * 17 + k) : 0.08, hash(i * 19 + k) * 6.28, c);
+        gl.push(x, gy + 5, z);
+      }
+      for (let i = Math.max(i0, scD.tunnel[1] + 80); i < i1; i += 6) { if (hash(i * 157) > 0.6) continue; const sg = g[i], u = (hash(i * 163) - 0.5) * 420, x = sg.px + Math.cos(sg.h) * u, z = sg.pz + Math.sin(sg.h) * u, y = caveY(x, z) + 4, h0 = 16 + hash(i * 167) * 34; if (y - h0 < sg.y + 45) continue;
+        for (let k = 0; k < 3; k++) put(x + k * 4, y, z + (k - 1) * 4, h0 * (1 - k * 0.3), h0 * 0.16, 0.06 + k * 0.2, hash(i + k) * 6.28, CRYS[Math.floor(hash(i * 173) * CRYS.length)], true); }
+      if (M.length) { const im = new THREE.InstancedMesh(crystalGeo, crystalMat, M.length); M.forEach((m, k) => { im.setMatrixAt(k, m); im.setColorAt(k, MC[k]); }); grp.add(im); }
+      if (gl.length) { const gg = new THREE.BufferGeometry(); gg.setAttribute('position', new THREE.Float32BufferAttribute(gl, 3)); const gm = glowMat(new THREE.Color(0.3, 0.25, 0.9), 46); gm.opacity = 0.5; grp.add(new THREE.Points(gg, gm)); }
+    }
+  }
 
   // speed pads
   const pp = [], pi = [], puv = [];
@@ -781,10 +998,11 @@ function bigFallPlace(o) {
 function roadPoint(i, u, up) { return new THREE.Vector3(...wpos(tr.segs[i], u, up, [0, 0, 0])); }
 function buildScene(sc) {
   const grp = new THREE.Group(), P = palOf(sc);
+  if (isDeep()) grp.userData.dz = { shore: 'air', dive: 'dive', abyss: 'water', cavern: 'under', magma: 'in', crater: 'both' }[sc.kind];
   const lightPts = [], redPts = [];
   const lines = (pts, c) => { const gg = new THREE.BufferGeometry().setFromPoints(pts); grp.add(new THREE.LineSegments(gg, neonLine(c))); };
   const bars = []; // the sky route's bars, drawn as one instanced mesh (a bridge has some 200)
-  const barAt = (a, b, w, mat = concreteMat) => { if (sc.sky) { bars.push([a.clone(), b.clone(), w]); return null; } const m = new THREE.Mesh(new THREE.BoxGeometry(w, w, a.distanceTo(b)), mat); m.position.copy(a).add(b).multiplyScalar(0.5); m.lookAt(b); grp.add(m); return m; };
+  const barAt = (a, b, w, mat = concreteMat) => { if (sc.sky || sc.flat) { bars.push([a.clone(), b.clone(), w]); return null; } const m = new THREE.Mesh(new THREE.BoxGeometry(w, w, a.distanceTo(b)), mat); m.position.copy(a).add(b).multiplyScalar(0.5); m.lookAt(b); grp.add(m); return m; };
   const boxAt = (x, y, z, w, h, d, rotY, mat = darkMat) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat); m.position.set(x, y, z); m.rotation.y = rotY; grp.add(m); return m; };
   for (const o of sc.objs) {
     if (o.type === 'suspension') {
@@ -1122,6 +1340,102 @@ function buildScene(sc) {
       for (let i = o.i0; i < o.i1; i += 4) { seg.push(roadPoint(i, -W, -3), roadPoint(i + 4, W, -3), roadPoint(i, W, -3), roadPoint(i + 4, -W, -3)); }
       lines(seg, P.line);
     }
+    // ---- deep route set pieces ----
+    if (o.type === 'lavastream') { // a stream of lava down the beach, under the road and off the rocks into the sea, where it steams
+      const sg = tr.segs[o.i], land = -sc.side, pos = [], uv = [], idx = [], X = [260, 200, 150, 110, 80, 55, 36, W + 5, W, 0, -W, -W - 5, -28, -44]; let n = 0;
+      for (const u of X) { const i = Math.min(tr.segs.length - 1, Math.max(0, Math.round(o.i + 7 * Math.sin(u * 0.03 + o.i)))), g2 = tr.segs[i], lat = u * land, a = Math.abs(u), y = a <= W + 5 ? g2.y - 5 : g2.y + groundRel(g2, i, Math.sign(lat), a) + 1.6, w = (6 + 5 * hash(o.i + n)) * (a > 100 ? 1 + a / 260 : 1), px = g2.px + Math.cos(g2.h) * lat, pz = g2.pz + Math.sin(g2.h) * lat;
+        const fx = Math.sin(g2.h), fz = -Math.cos(g2.h); pos.push(px - fx * w, y, pz - fz * w, px + fx * w, y, pz + fz * w); uv.push(0, u, 1, u); if (n) { const b = n * 2; idx.push(b - 2, b, b - 1, b - 1, b, b + 1); } n++; }
+      const gg = new THREE.BufferGeometry(); gg.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); gg.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); gg.setIndex(idx); grp.add(new THREE.Mesh(gg, lavaFlowMat));
+      const b0 = sg, d0 = 47; smokeAt(grp, b0.px - Math.cos(b0.h) * land * d0, 0, b0.pz - Math.sin(b0.h) * land * d0, { H: 95, w0: 13, w1: 58, lean: 34, col: [0.4, 0.23, 0.21], hot: [0.95, 0.3, 0.1], seed: o.i, fog: 1 });
+    }
+    if (o.type === 'tube') { // the glass tube, with a lit hoop every 24 samples
+      const n = 14, rr = 17, pos = [], nr = [], idx = [], hp = [], hi = [], hc = [], rail = []; let rows = 0;
+      const A = (i, k, r2) => { const a = Math.PI * (k / n); return roadPoint(i, -Math.cos(a) * r2, Math.sin(a) * r2 * 0.95 - 1.5); }, end = Math.min(o.i1, tr.segs.length - 1);
+      for (let i = o.i0; i <= end; i += 3, rows++) for (let k = 0; k <= n; k++) { const a = Math.PI * (k / n), p = A(i, k, rr), h = tr.segs[i].h; pos.push(p.x, p.y, p.z); nr.push(-Math.cos(a) * Math.cos(h), Math.sin(a), -Math.cos(a) * Math.sin(h)); if (rows && k) { const q = rows * (n + 1) + k, b = q - n - 1; idx.push(b - 1, b, q - 1, q - 1, b, q); } if (rows && (k === 0 || k === 4 || k === 10 || k === n)) rail.push(A(i - 3, k, rr - 0.1), A(i, k, rr - 0.1)); }
+      const gg = new THREE.BufferGeometry(); gg.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); gg.setAttribute('normal', new THREE.Float32BufferAttribute(nr, 3)); gg.setIndex(idx); const m = new THREE.Mesh(gg, glassMat); m.userData.overRoad = true; m.renderOrder = 1; grp.add(m);
+      const hoop = (i, w, r2, c) => { for (let k = 0; k <= n; k++) { const p = A(i, k, r2), h = tr.segs[i].h, b = hp.length / 3; for (const d of [-w, w]) { hp.push(p.x + Math.sin(h) * d, p.y, p.z - Math.cos(h) * d); hc.push(c.r, c.g, c.b); } if (k) hi.push(b - 2, b - 1, b, b, b - 1, b + 1); } };
+      for (let i = o.i0 + (sc.kind === 'dive' ? 0 : 24); i <= end; i += 24) hoop(i, 0.55, rr - 0.25, P.line);
+      if (sc.kind === 'dive') for (const [d, r2] of [[0, 19], [3, 22], [6, 25]]) hoop(o.i0 + d, 1.1, r2, P.line); // the gate itself
+      const hg = new THREE.BufferGeometry(); hg.setAttribute('position', new THREE.Float32BufferAttribute(hp, 3)); hg.setAttribute('color', new THREE.Float32BufferAttribute(hc, 3)); hg.setIndex(hi); const hm = new THREE.Mesh(hg, caveMat); hm.userData.overRoad = true; grp.add(hm);
+      lines(rail, P.line);
+    }
+    if (o.type === 'greatdome' || (o.type === 'tube' && sc.kind === 'abyss')) { // domes on the sea bed: the greatest inside the road's half turn, others along the way
+      gridSync(); const D = [], G = [], GC = [], T = [], TC = [], gl = [], ID = new THREE.Quaternion(), V = (x, y, z) => new THREE.Vector3(x, y, z);
+      if (o.type === 'greatdome') { const a = arcOf(o); D.push([a.x, a.z, a.R * 0.66, 118, 1]); }
+      else for (let i = o.i0 + 60; i < o.i1 - 330; i += 34) for (const side of [-1, 1]) { if (hash(i * 11 + side) > 0.72) continue; const R = 38 + 62 * hash(i * 13 + side), sg = tr.segs[i], off = W + 34 + R + Math.pow(hash(i * 17 + side), 1.4) * 330, x = sg.px + Math.cos(sg.h) * side * off, z = sg.pz + Math.sin(sg.h) * side * off; const big = sc.objs.find((q) => q.type === 'greatdome'), a = big && arcOf(big);
+        if (roadNear(x, z, i).d < R + W + 14 || (a && Math.hypot(x - a.x, z - a.z) < a.R * 0.66 + R + 20) || D.some((q) => Math.hypot(q[0] - x, q[1] - z) < q[2] + R + 12)) continue; D.push([x, z, R, Math.min(95, R * 0.95), 0]); }
+      const by = -150; for (const [x, z, R, H, big] of D) { G.push(new THREE.Matrix4().compose(V(x, by, z), ID, V(R, H, R))); GC.push(new THREE.Color(1, 1, 1)); gl.push(x, by + H * 0.3, z);
+        const n = big ? 90 : 16 + Math.floor(R / 4); for (let k = 0; k < n; k++) { const t = Math.sqrt((k + 0.5) / n) * 0.9, a = k * 2.39996, lim = H * Math.sqrt(1 - t * t) * 0.9, h = lim * (0.35 + 0.62 * hash(k * 3 + x)) * (k < 3 ? 1.02 : 1), w = (big ? 9 : 5) + 6 * hash(k * 5 + z); T.push(new THREE.Matrix4().compose(V(x + Math.cos(a) * R * t, by, z + Math.sin(a) * R * t), new THREE.Quaternion().setFromAxisAngle(V(0, 1, 0), a), V(w, h, w))); TC.push(new THREE.Color().copy(k % 3 ? P.line : P.lamp).multiplyScalar(0.7 + 0.3 * hash(k + x))); } }
+      if (D.length) { for (const [geo, mat, M2, C2] of [[boxGeo2, abyssMat, T, TC], [bellGeo, bellMat, G, GC]]) { const im = new THREE.InstancedMesh(geo, mat, M2.length); M2.forEach((m, k) => { im.setMatrixAt(k, m); im.setColorAt(k, C2[k]); }); im.frustumCulled = false; grp.add(im); }
+        const pg = new THREE.BufferGeometry(); pg.setAttribute('position', new THREE.Float32BufferAttribute(gl, 3)); const pm = glowMat(new THREE.Color(0.2, 0.42, 0.6), o.type === 'greatdome' ? 620 : 230); pm.opacity = 0.5; grp.add(new THREE.Points(pg, pm)); }
+    }
+    if (o.type === 'tube' && sc.kind !== 'cavern') { // great shapes that glide across over the tube, dark against the surface
+      for (let q = 0; q < (sc.kind === 'dive' ? 1 : 2); q++) { const i = sc.kind === 'dive' ? o.i0 + 420 : o.i0 + Math.round((sc.end - sc.start) * (0.12 + 0.42 * q)), sg = tr.segs[i], w = new THREE.Mesh(whaleGeo, whaleMat), k = q ? 1 : 0.75; w.scale.setScalar(k); w.userData.swim = { x: sg.px, z: sg.pz, y: Math.min(-24, sg.y + 48), h: sg.h, ph: hash(i) * 6, r: 130 }; w.userData.overRoad = true; grp.add(w); }
+    }
+    if (o.type === 'pillars') { // pillars of rock from the lake to the roof, lava pouring from clefts in them
+      gridSync(); const pos = [], cl = [], idx = [], ln = [], n = 14;
+      for (let i = o.i0, q = 0; i < o.i1; i += 62, q++) { const side = q % 3 === 2 ? -sc.side : sc.side, R = 26 + 26 * hash(i * 3), sg = tr.segs[i], off = W + 45 + R * 1.5 + 130 * hash(i * 5), x = sg.px + Math.cos(sg.h) * side * off, z = sg.pz + Math.sin(sg.h) * side * off; if (roadNear(x, z, i).d < R * 1.7 + W + 16) continue;
+        const top = caveY(x, z) + 14, NY = 8, face = tr.segs[Math.max(0, i - 34)], fa = Math.atan2(face.pz - z, face.px - x);
+        const at = (k, j) => { const a = fa + ((k % n) - 0.5) / n * Math.PI * 2, t = j / NY, rr = R * (0.78 + 0.85 * Math.pow(Math.abs(t * 2 - 0.9), 2.4)) * (0.9 + 0.22 * hash((k % n) * 7 + j * 13 + i)); return new THREE.Vector3(x + Math.cos(a) * rr, top * t, z + Math.sin(a) * rr); };
+        const b0 = pos.length / 3; for (let j = 0; j <= NY; j++) for (let k = 0; k <= n; k++) { const p = at(k, j), hot = Math.exp(-p.y / 34), f = 0.75 + 0.5 * hash((k % n) * 3 + j * 5 + i); pos.push(p.x, p.y, p.z); cl.push((0.045 + 0.32 * hot) * f, (0.024 + 0.055 * hot) * f, (0.026 + 0.01 * hot) * f); if (j && k) { const v = b0 + j * (n + 1) + k, b = v - n - 1; idx.push(b - 1, v - 1, b, b, v - 1, v); } if (k < n && j < NY && k % 2 === 0) ln.push(p, at(k, j + 1)); }
+        if (hash(i * 7) < 0.75) lavaRun(grp, (k, y) => { const f = Math.min(NY - 0.001, y / top * NY), j = Math.floor(f), k0 = Math.floor(k), u = k - k0; return at(k0, j).lerp(at(k0 + 1, j), u).lerp(at(k0, j + 1).lerp(at(k0 + 1, j + 1), u), f - j); }, 0.15, 0.85, top * (0.42 + 0.22 * hash(i * 9)), 9, 8, x, z, -1); }
+      if (idx.length) { const gg = new THREE.BufferGeometry(); gg.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); gg.setAttribute('color', new THREE.Float32BufferAttribute(cl, 3)); gg.setIndex(idx); grp.add(new THREE.Mesh(gg, caveMat)); grp.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(ln), new THREE.LineBasicMaterial({ color: P.line, transparent: true, opacity: 0.35 }))); }
+    }
+    if (o.type === 'tunnel') { // a cliff with an arched mouth, and the bore behind it, ringed with light
+      const n = 12, arch = (i, k, r = 17) => { const a = Math.PI * (k / n); return roadPoint(i, -Math.cos(a) * r, Math.sin(a) * r * 0.95 - 1.5); }, seg = [], pos = [], idx = [], cl = []; let rows = 0;
+      for (let i = o.i0; i <= o.i1 + 24; i += 3, rows++) for (let k = 0; k <= n; k++) { const p = arch(i, k); pos.push(p.x, p.y, p.z); const f = 0.7 + 0.5 * hash(i * 7 + k); cl.push(0.02 * f, 0.018 * f, 0.05 * f); if (rows && k) { const q = rows * (n + 1) + k, b = q - n - 1; idx.push(b - 1, b, q - 1, q - 1, b, q); } }
+      const tg = new THREE.BufferGeometry(); tg.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); tg.setAttribute('color', new THREE.Float32BufferAttribute(cl, 3)); tg.setIndex(idx); const tm = new THREE.Mesh(tg, caveMat); tm.userData.overRoad = true; grp.add(tm);
+      for (let i = o.i0; i <= o.i1 + 24; i += 12) for (let k = 1; k <= n; k++) seg.push(arch(i, k - 1, 16.6), arch(i, k, 16.6));
+      lines(seg, P.line);
+      const sg = tr.segs[o.i0], cg = new THREE.Group(), sh2 = new THREE.Shape(), hole = new THREE.Path(), crest = []; cg.position.set(sg.px, sg.y, sg.pz); cg.rotation.y = -sg.h; cg.userData.zone = 'water';
+      sh2.moveTo(-620, -60); for (let k = 0; k <= 26; k++) { const x = lerp(-620, 620, k / 26), y = 90 + 190 * Math.exp(-x * x / 90000) + (hash(o.i0 + k) - 0.5) * 46; sh2.lineTo(x, y); crest.push(new THREE.Vector3(x, y, 0.6)); } sh2.lineTo(620, -60);
+      hole.moveTo(-17, -1.6); for (let k = 0; k <= n; k++) { const a = Math.PI * (k / n); hole.lineTo(-Math.cos(a) * 17, Math.sin(a) * 16.15 - 1.5); } hole.lineTo(17, -1.6); sh2.holes.push(hole);
+      const cf = new THREE.Mesh(new THREE.ShapeGeometry(sh2), new THREE.MeshBasicMaterial({ color: 0x1a3458, side: THREE.DoubleSide })); cf.userData.overRoad = true; cg.add(cf);
+      const ln = []; for (let k = 1; k < crest.length; k++) ln.push(crest[k - 1], crest[k]); for (let k = 0; k < crest.length; k++) { const c = crest[k], a = Math.PI * k / (crest.length - 1); ln.push(c, new THREE.Vector3(-Math.cos(a) * 60, Math.sin(a) * 58 - 2, 0.6)); }
+      cg.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(ln), new THREE.LineBasicMaterial({ color: P.line, transparent: true, opacity: 0.4 }))); grp.add(cg);
+    }
+    if (o.type === 'gates') { // pairs of great crystals leaning together high over the road
+      gridSync(); const M = [], MC = [], gp = new THREE.Group(); gp.userData.zone = 'in';
+      for (let i = o.i0, q = 0; i < o.i1 - 30; i += 85, q++) { const c = CRYS[q % CRYS.length]; for (const s of [-1, 1]) { const b = roadPoint(i, s * 52, 0), t = roadPoint(i, s * 5, 82 + 14 * hash(i)); b.y = -4; if (roadNear(b.x, b.z, i).d < W + 14) continue; const L = b.distanceTo(t);
+        M.push(new THREE.Matrix4().compose(b, new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), t.clone().sub(b).normalize()), new THREE.Vector3(15, L, 15))); MC.push(c); } }
+      if (M.length) { const im = new THREE.InstancedMesh(crystalGeo, crystalMat, M.length); M.forEach((m, k) => { im.setMatrixAt(k, m); im.setColorAt(k, MC[k]); }); gp.add(im); grp.add(gp); }
+    }
+    if (o.type === 'shaft') { // the crater: lava below, the shaft's wall from the chamber's roof to the rim, the cone outside, a plume over it
+      const { R, x: cx, z: cz } = arcOf(o), rw = R + 88, y1 = 292, y0 = 74, n = 56, seg = [], lava = new THREE.Mesh(new THREE.CircleGeometry(rw + 1100, 72).rotateX(-Math.PI / 2), lavaMat); lava.position.set(cx, 8, cz); const inG = new THREE.Group(); inG.userData.zone = 'shaft'; inG.add(lava); grp.add(inG);
+      const rr = (a, y) => rw * (1 + 0.05 * Math.sin(a * 5 + y * 0.02) + 0.05 * (hash(Math.round(a * 9) * 31 + Math.round(y / 24) * 7) - 0.3)), at = (q, y) => { const a = ((q % n) / n) * Math.PI * 2, r2 = rr(a, y); return new THREE.Vector3(cx + Math.cos(a) * r2, y + (y >= y1 ? (hash(q % n + 77) - 0.5) * 22 : 0), cz + Math.sin(a) * r2); };
+      const pos = [], cl = [], idx = [], NY = 9; for (let j = 0; j <= NY; j++) for (let q = 0; q <= n; q++) { const y = lerp(y0, y1, j / NY), p = at(q, y), hot = Math.pow(1 - j / NY, 1.6), f = 0.75 + 0.5 * hash(q % n * 13 + j); pos.push(p.x, p.y, p.z); cl.push((0.035 + 0.3 * hot) * f, (0.02 + 0.045 * hot) * f, (0.03 + 0.01 * hot) * f); if (j && q) { const k = j * (n + 1) + q, b = k - n - 1; idx.push(b - 1, b, k - 1, k - 1, b, k); } if (j < NY && q < n) { if (q % 2 === 0) seg.push(p, at(q, lerp(y0, y1, (j + 1) / NY))); seg.push(p, at(q + 1, y)); } }
+      for (let q = 0; q < n; q++) seg.push(at(q, y1), at(q + 1, y1));
+      const mg = (pp, cc2, ii, side) => { const gg = new THREE.BufferGeometry(); gg.setAttribute('position', new THREE.Float32BufferAttribute(pp, 3)); gg.setAttribute('color', new THREE.Float32BufferAttribute(cc2, 3)); gg.setIndex(ii); return new THREE.Mesh(gg, new THREE.MeshBasicMaterial({ vertexColors: true, side })); };
+      grp.add(mg(pos, cl, idx, THREE.DoubleSide));
+      // the cone: from the rim down to the plain; seen only from the open side
+      const p2 = [], c2 = [], i2 = [], s2 = [], NC = 7, coneAt = (q, j) => { const a = ((q % n) / n) * Math.PI * 2, t = j / NC, top = at(q, y1), r2 = lerp(Math.hypot(top.x - cx, top.z - cz), rw + 950, t) * (1 + (j ? 0.05 * (hash((q % n) * 5 + j) - 0.5) : 0)); return new THREE.Vector3(cx + Math.cos(a) * r2, lerp(top.y, -4, Math.pow(t, 0.72)), cz + Math.sin(a) * r2); },
+        // the flank stays under every later stretch of road (240 m: more than a cell of this mesh, so no triangle bridges over one)
+        coneC = new Map(), cone = (q, j) => { const k = (q % n) * 16 + j; let v = coneC.get(k); if (!v) { v = coneAt(q, j); if (j) for (let i = o.i1; i < tr.segs.length; i += 4) { const g3 = tr.segs[i]; if (g3.y - 12 < v.y && Math.hypot(g3.px - v.x, g3.pz - v.z) < 240) v.y = g3.y - 12; } coneC.set(k, v); } return v.clone(); };
+      for (let j = 0; j <= NC; j++) for (let q = 0; q <= n; q++) { const p = cone(q, j), f = (0.7 + 0.6 * hash((q % n) * 3 + j * 17)) * (1 - 0.4 * j / NC); p2.push(p.x, p.y, p.z); c2.push(0.075 * f, 0.04 * f, 0.05 * f); if (j && q) { const k = j * (n + 1) + q, b = k - n - 1; i2.push(b - 1, k - 1, b, b, k - 1, k); } if (j < NC && q < n && q % 2 === 0) s2.push(p, cone(q, j + 1)); }
+      const outG = new THREE.Group(); outG.userData.zone = 'air'; outG.add(mg(p2, c2, i2, THREE.DoubleSide)); outG.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(s2), new THREE.LineBasicMaterial({ color: P.line, transparent: true, opacity: 0.3 }))); 
+      for (let v = 0; v < 6; v++) { // rivers of lava down the flank and out over the plain
+        const q0 = Math.floor(hash(o.i0 * 7 + v) * n), rp2 = [], ri2 = [], W2 = 9 + 10 * hash(o.i0 + v * 3); let m2 = 0;
+        for (let j = 0; j <= NC + 5; j += 0.5, m2++) { const j0 = Math.floor(j), f = j - j0, pt = (jj) => jj <= NC ? cone(q0, jj) : (() => { const e = cone(q0, NC), a = Math.atan2(e.z - cz, e.x - cx) + 0.05 * (jj - NC) * (hash(v) - 0.5) * 4, r2 = rw + 950 + (jj - NC) * 130; return new THREE.Vector3(cx + Math.cos(a) * r2, 3, cz + Math.sin(a) * r2); })();
+          const p = pt(j0).lerp(pt(j0 + 1), f), a = Math.atan2(p.z - cz, p.x - cx), w = W2 * (0.7 + 0.9 * j / NC) * (0.8 + 0.4 * hash(v * 31 + m2)); p.y = Math.max(p.y, 0) + 7;
+          rp2.push(p.x - Math.sin(a) * w, p.y, p.z + Math.cos(a) * w, p.x + Math.sin(a) * w, p.y, p.z - Math.cos(a) * w); if (m2) { const b = m2 * 2; ri2.push(b - 2, b, b - 1, b - 1, b, b + 1); } }
+        const rg = new THREE.BufferGeometry(); rg.setAttribute('position', new THREE.Float32BufferAttribute(rp2, 3)); rg.setIndex(ri2); outG.add(new THREE.Mesh(rg, lavaMat));
+      }
+      grp.add(outG);
+      { // the chamber's far wall around the lake, open where the road comes in
+        const wp3 = [], wc3 = [], wi3 = [], wl3 = [], nw = 60, inW = new THREE.Group(), base = (q, j) => { const a = (q % nw) / nw * Math.PI * 2, r2 = rw + 1080 + 90 * (hash((q % nw) * 7 + j * 3) - 0.5); return new THREE.Vector3(cx + Math.cos(a) * r2, [0, 45, 100, 200][j], cz + Math.sin(a) * r2); }, near3 = (p) => roadNear(p.x, p.z, o.i0, -1).d < 190; inW.userData.zone = 'in';
+        for (let q = 0; q < nw; q++) { if (near3(base(q, 0)) || near3(base(q + 1, 0))) continue; for (let j = 0; j < 3; j++) { const A = base(q, j), B = base(q + 1, j), D2 = base(q, j + 1), E2 = base(q + 1, j + 1), k = wp3.length / 3; for (const v of [A, B, D2, E2]) { const hot = Math.exp(-v.y / 40), f = 0.8 + 0.4 * hash(q * 3 + j); wp3.push(v.x, v.y, v.z); wc3.push((0.05 + 0.24 * hot) * f, (0.022 + 0.04 * hot) * f, 0.03 * f); } wi3.push(k, k + 1, k + 2, k + 2, k + 1, k + 3); wl3.push(A, B, A, D2); } }
+        if (wi3.length) { inW.add(mg(wp3, wc3, wi3, THREE.DoubleSide)); inW.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(wl3), new THREE.LineBasicMaterial({ color: P.line, transparent: true, opacity: 0.4 }))); } grp.add(inW);
+      }
+      const wl = new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(seg), new THREE.LineBasicMaterial({ color: P.line, transparent: true, opacity: 0.45 })); grp.add(wl);
+      // lava from clefts in the wall, down its face and off its lower edge into the lake; struts from the wall to the helix, lights on its edge
+      for (let k = 0; k < 5; k++) { const q = Math.floor(k * n / 5 + hash(o.i0 + k) * 6), wall = (kf, y) => { const f = clamp((y - y0) / (y1 - y0) * NY, 0, NY - 0.001), j = Math.floor(f), k0 = Math.floor(kf), u = kf - k0, A = (a, b) => at(a, lerp(y0, y1, b / NY)); return A(k0, j).lerp(A(k0 + 1, j), u).lerp(A(k0, j + 1).lerp(A(k0 + 1, j + 1), u), f - j); };
+        lavaRun(grp, wall, q + 0.22, q + 0.78, 130 + 110 * hash(o.i0 * 3 + k), y0, 8, cx, cz, 1); }
+      for (let i = o.i0 + 14; i < o.i1 - 14; i += 14) { const p = roadPoint(i, 0, -4), d = Math.hypot(p.x - cx, p.z - cz); if (p.y > y1 - 30 || p.y < y0 + 10) continue; barAt(p, new THREE.Vector3(lerp(cx, p.x, rw / d), p.y - 22, lerp(cz, p.z, rw / d)), 3.4); }
+      for (let i = o.i0; i < o.i1; i += 6) for (const u of [-W - 0.6, W + 0.6]) { const p = roadPoint(i, u, 1.5); lightPts.push(p.x, p.y, p.z); }
+      // the plume: 3.6 km of smoke lit from below, seen from the black shore a lap's length away
+      const pl = smokeAt(grp, cx, y1 - 10, cz, { H: 3600, w0: R * 1.5, w1: R * 5.2, lean: 900, col: [0.62, 0.24, 0.24], hot: [2.4, 0.75, 0.25], seed: o.i0, fog: 0 }); pl.userData.zone = 'plume'; pl.material.uniforms.op.value = 0; grp.userData.plume = pl; // updateEnv brings it up
+      { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, transparent: true, depthWrite: false, fog: false, blending: THREE.AdditiveBlending, color: 0xff5a20 })); sp.position.set(cx, y1 + 10, cz); sp.scale.set(R * 5, R * 2.2, 1); sp.userData.zone = 'far'; grp.add(sp); sp.material.opacity = 0; grp.userData.glow = sp; }
+    }
     if (o.type === 'megatower') {
       const sg = tr.segs[o.i], p = roadPoint(o.i, o.lat, 0);
       const geo = new THREE.CylinderGeometry(16, 46, o.h, 6, 1).translate(0, o.h / 2, 0);
@@ -1154,8 +1468,11 @@ function updateWorld(s, budget) {
   for (const [c, grp] of chunks) if (c < ci - 2 || c > maxC) { disposeGroup(grp); chunks.delete(c); }
   for (let c = Math.max(0, ci - 2); c <= maxC && budget > 0; c++) if (!chunks.has(c)) { chunks.set(c, buildChunk(c)); budget--; }
   if (isSky()) S.ensure(tr, s + 26000); // the elevator's line is seen from the start of the course
+  if (isDeep()) { // the volcano is seen from the black shore: the road is laid as far as this lap's crater and 6 km past it (its flank gives way to roads after it)
+    const here = tr.scenes[S.segAt(tr, s).sc], want = () => tr.scenes.find((q) => q.kind === 'crater' && q.idx >= here.idx); let c = want();
+    while (!c || tr.segs.length < c.end + 1200) { S.ensure(tr, tr.segs.length * SEG + 500); c = c || want(); } }
   for (const sc of tr.scenes) {
-    const lift = sc.kind === 'elevator', near = sc.start * SEG < s + (lift ? 25000 : C.AHEAD) && sc.end * SEG > s - (lift ? 7000 : 1500);
+    const lift = sc.kind === 'elevator', vol = sc.kind === 'crater', near = sc.start * SEG < s + (vol ? 70000 : lift ? 25000 : C.AHEAD) && sc.end * SEG > s - (lift || vol ? 7000 : 1500) && !(vol && tr.segs.length < sc.end + 1200);
     if (near && !sceneObjs.has(sc.idx)) sceneObjs.set(sc.idx, buildScene(sc));
     if (!near && sceneObjs.has(sc.idx)) { disposeGroup(sceneObjs.get(sc.idx)); sceneObjs.delete(sc.idx); }
   }
@@ -1459,7 +1776,7 @@ const Music = {
     }
   },
 };
-const KEYS = { coast: 0, highland: 5, bridge: -2, city: 3, canyon: -5, lake: 2, dam: -3, pass: 5, plateau: -1, fjord: -4, harbor: 1, salt: 2, dunes: -3, mesa: -5, launch: 0, oasis: 4, rain: -2, climb: 3, garden: 5, elevator: 0, skybridge: -4, cascade: 1 };
+const KEYS = { coast: 0, highland: 5, bridge: -2, city: 3, canyon: -5, lake: 2, dam: -3, pass: 5, plateau: -1, fjord: -4, harbor: 1, salt: 2, dunes: -3, mesa: -5, launch: 0, oasis: 4, rain: -2, climb: 3, garden: 5, elevator: 0, skybridge: -4, cascade: 1, shore: 2, dive: -1, abyss: -3, cavern: -4, magma: 0, crater: -1 };
 // one style per scene: a four-bar chord cycle (semitones from the key) and 16-step patterns
 const STYLES = {
   coast: { prog: [[0, 3, 7, 10, 14], [-2, 2, 5, 9], [3, 7, 10, 14], [-4, 0, 3, 7]], // dub techno: off-beat stabs in the echo
@@ -1504,6 +1821,18 @@ const STYLES = {
     kick: 'x...x...x...x...', hat: '..x...x...x...xx', bass: '.xo..xo..xo..xo.', arp: '4.3.2.1.0.1.2.3.', pad: 0.035, bassLen: 1 },
   cascade: { prog: [[0, 4, 7, 9, 14], [2, 5, 9, 12], [-3, 0, 4, 7], [5, 9, 12, 14]], // falling arpeggios, warm
     kick: 'x...x...x...x...', hat: '..x.x.x...x.x.x.', bass: 'x..x..x...x..x..', arp: '4.3.2.0.4.2.1.0.', stab: '......x.......x.', pad: 0.04, sub: true, bassLen: 1.5 },
+  shore: { prog: [[0, 3, 7, 10], [-2, 2, 5, 9], [-4, 0, 3, 7], [-5, -1, 2, 7]], // dark and driving, drums like surf on rock
+    kick: 'x...x...x...x...', hat: '..x...x...x...x.', tom: '..x..x....x..x..', bass: 'x..x..x.x..x..o.', arp: '0...3...2...4...', pad: 0.04, bassLen: 1.5 },
+  dive: { prog: [[0, 4, 7, 11], [-3, 0, 4, 9], [-5, -1, 2, 7], [-7, -3, 0, 5]], // each bar sinks lower
+    kick0: 'x.......x.......', kick: 'x...x...x...x...', hat: '....x.......x...', bass: 'x.......x.......', arp: '4.3.2.1.4.3.2.0.', arpWave: 'sine', pad: 0.06, sub: true, bassLen: 6 },
+  abyss: { prog: [[0, 7, 11, 14], [-4, 3, 8, 12], [-2, 5, 10, 14], [-5, 2, 7, 11]], // wide, slow chords over a soft pulse
+    kick: 'x...x...x...x...', hat: '......x.......x.', bass: 'x.....x...x.....', arp: '0..2..4..3..1...', arpWave: 'sine', stab: '............x...', pad: 0.06, sub: true, bassLen: 4 },
+  magma: { prog: [[0, 3, 7, 10], [1, 5, 8, 12], [0, 3, 7, 10], [-2, 1, 5, 8]], // heavy, close to the ground
+    kick: 'x..xx...x..xx...', hat: '..x...x...x...x.', tom: 'x.....x..x....x.', bass: 'x.x.x.xxx.x.x.xo', stab: '....x.......x...', arp: '0.0.2.0.3.0.2.0.', pad: 0.03, bassLen: 1 },
+  cavern: { prog: [[0, 3, 7, 14], [-4, 3, 8, 12], [1, 5, 8, 15], [-2, 5, 9, 14]], // hollow and ringing: sparse, long echoes
+    kick0: 'x.......x.......', kick: 'x...x...x...x...', hat: '....x..x....x...', tom: '......x.......x.', bass: 'x......x..x.....', arp: '4..2..3..1..4...', arpWave: 'sine', stab: '..........x.....', pad: 0.055, sub: true, bassLen: 4 },
+  crater: { prog: [[0, 3, 7, 12], [1, 5, 8, 13], [3, 7, 10, 15], [5, 8, 12, 17]], // pressing upward, each bar higher
+    kick: 'x...x...x...x...', hat: '..x...x...x.x.x.', tom: '...x......x..x..', bass: 'x.xx..x.x.xx..x.', arp: '0.1.2.3.0.1.2.4.', pad: 0.035, bassLen: 1 },
   lake: { prog: [[0, 4, 7, 9, 14], [-3, 0, 4, 7], [5, 9, 12, 16], [7, 11, 14, 17]], // melodic plucks
     kick: 'x...x...x...x...', hat: '..x...x...x...x.', bass: 'x...x.f.x...x.o.', arp: '0.2.4.2.1.3.4.3.', pad: 0.04, sub: true, bassLen: 1.5 },
 };
@@ -1713,7 +2042,9 @@ function blendSky(s) {
   const t = prev ? smooth(0, 1, (s / SEG - sc.start) / 220) : 1;
   for (const k of ['top', 'hor', 'bot', 'sun', 'water']) skyCur[k].copy(a[k]).lerp(b[k], t);
   skyCur.cloud.copy(a.cloud || a.hor).lerp(b.cloud || b.hor, t);
-  const el = lerp(a.el, b.el, t), az = lerp(a.az, b.az, t);
+  // out of the crater the moon stands straight ahead: its bearing is the road's at the helix's end
+  const azOf = (q, p) => { const h = q.objs.find((o) => o.type === 'shaft'); return h ? (q.az ??= Math.atan2(Math.sin(tr.segs[h.i1].h), Math.cos(tr.segs[h.i1].h)) + 0.12) : p.az; };
+  const el = lerp(a.el, b.el, t), az = lerp(prev ? azOf(prev, a) : a.az, azOf(sc, b), t);
   U.sunDir.value.set(Math.sin(az) * Math.cos(el), Math.sin(el), -Math.cos(az) * Math.cos(el)).normalize();
   U.sunSize.value = lerp(a.size, b.size, t); U.stars.value = lerp(a.stars, b.stars, t);
   // dawn (b23): the night palette warms toward the end; dawnK is set per frame in updateEnv
@@ -1768,7 +2099,10 @@ function updateCamera(dt) {
 const CAM_BACK = 16.5; // chase distance behind the ship along the road (m); matches the old look at zone 0
 const SHIP_TAN = 0.26; // ship depth below the screen centre as a fraction of the half-height, at the base FOV (66°)
 
-const fogTmp = new THREE.Color();
+const fogTmp = new THREE.Color(), fogTmp2 = new THREE.Color(), underTmp = new THREE.Color();
+// where the glass tube passes through the surface: points along the road with the tube's half width at y = 0
+const gateOf = (sc) => { const T = sc.objs.find((o) => o.type === 'tube'); let a = T.i0, b; while (tr.segs[a].y > 2.7) a++; b = a; while (tr.segs[b].y > -14.7) b++; return Array.from({ length: 14 }, (_, k) => { const i = Math.round(lerp(a, b, k / 13)), g2 = tr.segs[i], h = clamp((-g2.y + 1.5) / 16.15, 0, 1); return new THREE.Vector3(g2.px, g2.pz, 17 * Math.sqrt(1 - h * h)); }); };
+const underCol = (sc, q) => { const p = tr.scenes[sc.idx - 1], a = palOf(sc).under; return p && palOf(p).under ? underTmp.copy(palOf(p).under).lerp(a, smooth(0, 160, q - sc.start)) : a; };
 function updateEnv(dt) {
   // dawn: nothing before zone 70, then a glow ahead that grows with the square of the way to zone 100; after the
   // dawn the sky keeps brightening and the sun rises over 7 s. The glow sits where the road is 3 km ahead,
@@ -1782,6 +2116,7 @@ function updateEnv(dt) {
   const info = blendSky(st.s);
   sky.position.copy(camera.position); rings.forEach((r) => { r.position.set(camera.position.x, 0, camera.position.z); });
   water.position.set(camera.position.x, 0, camera.position.z);
+  seaUnder.position.copy(water.position);
   // cloud layer: present around the highland; inside it, visibility collapses — cresting above it reveals the view
   const sc = info.sc, nxt = tr.scenes[sc.idx + 1];
   // lap events (b22): an aurora over the plateau from its second lap; more lit windows in the city and town each lap
@@ -1796,6 +2131,33 @@ function updateEnv(dt) {
   if (clouds.visible) clouds.position.set(camera.position.x, cloudY, camera.position.z);
   U.cloudA.value = ca; U.dense.value = sc.sky ? 1 : 0;
   let far = FOG_FAR, near = info.near;
+  let deepK = 0, uw = 0; const deep = isDeep(); // deep route: 1 under the ground, 1 under the sea
+  if (deep) {
+    // each thing belongs to the open air, the sea, the caves or the shaft between them, and shows only from there
+    const q = st.s / SEG, cy = camera.position.y, shaft = sc.objs.find((o) => o.type === 'shaft'), T = sc.tunnel, cave = !!sc.deep; let dome = 0, tun = 0, inShaft = false;
+    if (sc.kind === 'dive') uw = smooth(2, -4, cy); else if (sc.kind === 'abyss' || T) uw = 1;
+    if (T) { deepK = smooth(T[0] + 10, T[0] + 60, q); tun = smooth(T[0] - 6, T[0] + 24, q) * (1 - smooth(T[1] - 10, T[1] + 40, q)); dome = 1; }
+    else if (shaft) { const L = shaft.i1 - shaft.i0; deepK = 1 - smooth(shaft.i0 + L * 0.55, shaft.i0 + L * 0.85, q); dome = 1 - smooth(shaft.i0 - 30, shaft.i0 + 50, q); inShaft = q > shaft.i0 - 20 && q < shaft.i1 + 60; }
+    else if (cave) { deepK = 1; dome = 1; } else dome = uw;
+    const high = cy > 200, cv = cave && deepK > 0.001 && !(inShaft && high), wet = uw > 0 && !(T && q > T[0] + 62), air = !cave && !(sc.kind === 'abyss') && cy > -3 || !!shaft && !cv && !(inShaft && !high);
+    const on = { air, dive: air || wet, water: wet && (cy < 0 || !!T || sc.kind === 'abyss'), in: cv, under: wet || cv, shaft: cv || inShaft, both: cv || inShaft || air && !!shaft, plume: air || inShaft, far: air && !shaft }, vis = (z) => z === undefined || on[z];
+    for (const grp of chunks.values()) grp.visible = vis(grp.userData.zone);
+    for (const [idx, grp] of sceneObjs) { for (const c of grp.children) c.visible = vis(c.userData.zone || grp.userData.dz);
+      if (grp.userData.plume) { // a volcano ahead: its smoke rises into view over the shore's first kilometres (on the first lap it is there from the start), its cone is beyond the haze; one left behind fades away
+        const v = tr.scenes[idx], ahead = idx > sc.idx, from = tr.scenes[Math.max(0, idx - 5)].start, f = !ahead ? 1 - smooth(4000, 6500, st.s - v.end * SEG) : v.lap === 0 ? 1 : smooth(from + 60, from + 700, q);
+        grp.userData.plume.material.uniforms.op.value = f; grp.userData.glow.material.opacity = f; grp.userData.glow.visible = on.far && ahead; if (ahead) for (const c of grp.children) if (c.userData.zone === 'air') c.visible = false; } }
+    const surf = sc.kind === 'dive' ? cy >= 0 : !(sc.kind === 'abyss'); // which side of the sea's surface is seen; none in the tunnel, nor over the lava, where it lies too close under it
+    water.visible = surf && !(T && q < T[1] - 20) && sc.kind !== 'magma' && !(shaft && !air); seaUnder.visible = wet && (cy < 0 || !surf) && !(T && q > T[0] - 4);
+    const dv = sc.kind === 'dive' ? sc : nxt && nxt.kind === 'dive' ? nxt : null; if (dv) { const G = dv.gate ||= gateOf(dv); G.forEach((v, k) => U.gate.value[k].copy(v)); const a = G[0], b = G[13]; U.gateC.value.set((a.x + b.x) / 2, (a.y + b.y) / 2, Math.hypot(a.x - b.x, a.y - b.y) / 2 + 24); } else U.gateC.value.z = -1;
+    const fu = sc.kind === 'dive' ? 1500 : sc.kind === 'magma' ? 2600 : shaft ? 3200 : T ? lerp(1700, 2300, deepK) : 1800, k = Math.max(uw, deepK);
+    far = lerp(lerp(FOG_FAR, fu, k), 330, tun); near = lerp(lerp(info.near, lerp(30, 120, deepK), k), 10, tun);
+    U.uw.value = uw * (1 - deepK); U.inCloud.value = Math.max(dome, tun); fogTmp2.copy(skyCur.hor); if (k > 0) { fogTmp2.lerp(underCol(sc, q), k); if (dawnK > 0) fogTmp2.lerp(DAWN_HOR, 0.4 * dawnK * k); } if (tun > 0) fogTmp2.multiplyScalar(1 - 0.55 * tun);
+    // embers over the lava, specks adrift in the sea
+    const fire = sc.kind === 'magma' ? smooth(sc.start, sc.start + 120, q) : shaft ? 1 - smooth(shaft.i1, shaft.i1 + 80, q) : 0, E = emberMat.uniforms, sea = uw * (T ? 1 - smooth(T[0] - 40, T[0], q) : 1);
+    E.emb.value = Math.max(fire, sea * 0.55); emberMesh.visible = E.emb.value > 0.01; if (fire > 0) { E.tint.value.setRGB(1, 0.5, 0.16); E.drift.value.set(3, 9, 1); } else { E.tint.value.setRGB(0.55, 0.85, 0.95); E.drift.value.set(1.5, 1.2, 0.8); }
+    for (const grp of sceneObjs.values()) for (const c of grp.children) if (c.userData.swim && c.visible) { const w = c.userData.swim, a = w.ph + st.t * 0.055; c.position.set(w.x + Math.cos(a) * w.r, w.y + 5 * Math.sin(a * 2.3), w.z + Math.sin(a) * w.r); c.rotation.set(0.05 * Math.sin(st.t * 0.9), -a + Math.PI, 0.12); }
+    deepK = Math.max(deepK, tun);
+  } else { emberMesh.visible = false; seaUnder.visible = false; water.visible = true; U.uw.value = 0; U.gateC.value.z = -1; }
   if (sc.sky) { // the sky route: haze only inside the layer; clear above, a rainy distance below
     // near the layer its flat sheets fade out and haze takes over, on the road, the ground and the sky alike:
     // a sheet at the road's own height would cut across it
@@ -1811,14 +2173,15 @@ function updateEnv(dt) {
     far = lerp(FOG_FAR, 260, inside); near = lerp(near, 10, inside);
   }
   U.fogNear.value = near; U.fogFar.value = far; U.fogColor.value.copy(skyCur.hor).lerp(skyCur.cloud, sc.sky ? skyIn : cloudY !== null ? ca * smooth(cloudY + 14, cloudY - 6, camera.position.y) : 0);
-  U.inCloud.value = skyIn; U.layerY.value = sc.sky || 0;
+  if (deep) { U.fogColor.value.copy(fogTmp2); skyIn = Math.max(uw, deepK); renderer.setClearColor(fogTmp.copy(fogTmp2).convertSRGBToLinear()); } else U.inCloud.value = skyIn;
+  U.layerY.value = sc.sky || 0;
   clouds.renderOrder = sc.sky ? 1 : 0; ship.renderOrder = sc.sky ? 3 : 0;
   U.rain.value += ((sc.kind === 'rain' ? 1 : sc.kind === 'climb' ? smooth(130, 70, camera.position.y) : sc.kind === 'cascade' ? 0.8 * smooth(sc.end - 500, sc.end, st.s / SEG) : 0) - U.rain.value) * (1 - Math.exp(-dt * 1.5));
   rainMesh.visible = U.rain.value > 0.01;
   if (camInit && dt > 0) { rainVel.lerp(new THREE.Vector3().subVectors(camera.position, rainPrev).divideScalar(dt).clampLength(0, 600), 0.2); } rainPrev.copy(camera.position);
   scene.fog.color.copy(U.fogColor.value); if (skyIn > 0) scene.fog.color.lerp(fogTmp.copy(U.fogColor.value).convertSRGBToLinear(), skyIn); // three converts this colour to sRGB, the game's own shaders do not: in full haze the two must meet
   scene.fog.near = near; scene.fog.far = far;
-  renderer.setClearColor(U.fogColor.value);
+  if (!deep) renderer.setClearColor(U.fogColor.value);
   // equaliser bars on the rails just ahead
   const m4 = new THREE.Matrix4(), b = Music.bands, i0 = Math.floor(st.s / SEG);
   for (let k = 0; k < EQN; k++) {

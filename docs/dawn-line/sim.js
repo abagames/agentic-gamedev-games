@@ -66,14 +66,17 @@
     { id: 'desert', name: 'DESERT ROUTE', order: ['salt', 'dunes', 'mesa', 'launch', 'oasis'] },
     // from a rainy town up through the clouds to an orbital elevator, and down again to a city of waterfalls
     { id: 'sky', name: 'SKY ROUTE', order: ['rain', 'climb', 'garden', 'elevator', 'skybridge', 'cascade'] },
+    // from a black beach under the sea and through the rock below it, and out again through a crater
+    { id: 'deep', name: 'DEEP ROUTE', order: ['shore', 'dive', 'abyss', 'cavern', 'magma', 'crater'] },
   ];
   const ORDER = COURSES[0].order;
   const NAMES = { coast: 'SEASIDE RUN', highland: 'CLOUD HIGHLAND', bridge: 'GREAT BAY BRIDGE', city: 'NEON CITY', canyon: 'CANYON FALLS', lake: 'LAKE OF ISLANDS',
     dam: 'HIGH DAM', pass: 'SNOW PASS', plateau: 'STAR PLATEAU', fjord: 'FJORD DESCENT', harbor: 'NIGHT HARBOR',
     salt: 'SALT FLATS', dunes: 'DUNE SEA', mesa: 'MESA GORGE', launch: 'LAUNCH FIELD', oasis: 'OASIS TOWN',
-    rain: 'RAIN TOWN', climb: 'SPIRE CLIMB', garden: 'CLOUD GARDENS', elevator: 'ORBITAL ELEVATOR', skybridge: 'HALO BRIDGE', cascade: 'CASCADE CITY' };
+    rain: 'RAIN TOWN', climb: 'SPIRE CLIMB', garden: 'CLOUD GARDENS', elevator: 'ORBITAL ELEVATOR', skybridge: 'HALO BRIDGE', cascade: 'CASCADE CITY',
+    shore: 'BLACK SHORE', dive: 'TIDE GATE', abyss: 'ABYSS CITY', cavern: 'CRYSTAL HOLLOW', magma: 'MAGMA CAVERN', crater: 'CRATER ASCENT' };
   // the sky route's one cloud layer, at the same height in every scene: a ceiling over the towns, a sea under the rest
-  const SKY_CLOUD = 150, SWEEP_H = 1.6;
+  const SKY_CLOUD = 150, SEABED = -150, SWEEP_H = 1.6;
 
   function rng(seed) {
     let a = seed >>> 0;
@@ -120,13 +123,13 @@
   // curvature planner: sweeping curves whose heading stays within ±HEAD_LIMIT of the course direction,
   // so the road snakes and doubles back into view but never crosses itself
   // first sample (scene index) of curvature k that comes within CLEAR_M of earlier road or of itself, or −1
-  function clearance(tr, k) {
+  function clearance(tr, k, ys) { // ys (deep route): heights; stretches more than 60 m apart in height may cross
     let H = tr.H, x = tr.px, z = tr.pz; const P = [];
     for (let i = 0; i < k.length; i++) { H += k[i] * C.SEG; x += dsin(H) * C.SEG; z -= dcos(H) * C.SEG; if (i % 4 === 0) P.push(x, z, i); }
     const g = tr.segs, n0 = g.length, D2 = C.CLEAR_M * C.CLEAR_M;
     for (let a = 0; a < P.length; a += 3) {
-      for (let j = 0, je = Math.min(n0, n0 - 300 + P[a + 2]); j < je; j += 4) { const dx = g[j].px - P[a], dz = g[j].pz - P[a + 1]; if (dx * dx + dz * dz < D2) return P[a + 2]; }
-      for (let b = a + 3 * 75; b < P.length; b += 3) { const dx = P[b] - P[a], dz = P[b + 1] - P[a + 1]; if (dx * dx + dz * dz < D2) return P[b + 2]; }
+      for (let j = 0, je = Math.min(n0, n0 - 300 + P[a + 2]); j < je; j += 4) { const dx = g[j].px - P[a], dz = g[j].pz - P[a + 1]; if (dx * dx + dz * dz < D2 && !(ys && Math.abs(ys[P[a + 2]] - g[j].y) > 60)) return P[a + 2]; }
+      for (let b = a + 3 * 75; b < P.length; b += 3) { const dx = P[b] - P[a], dz = P[b + 1] - P[a + 1]; if (dx * dx + dz * dz < D2 && !(ys && Math.abs(ys[P[a + 2]] - ys[P[b + 2]]) > 60)) return P[b + 2]; }
     }
     return -1;
   }
@@ -134,7 +137,7 @@
   const floorR = (i) => { const z = expectedZone(i * C.SEG) + C.FLOOR_DZ, v = zoneSpeed(z); return C.CURVE_FLOOR * v / yawMax(v); };
   function planCurves(tr, N, o, feats = []) {
     const r = tr.r, k = new Float32Array(N);
-    let i = 0, H = tr.H, f = 0, sw = o.sweep;
+    let i = 0, H = tr.H - (tr.wind || 0), f = 0, sw = o.sweep; // wind: whole turns made by helixes so far
     if (sw) sw.arcs = [];
     const put = (len, kap) => {
       const e = Math.min(30, Math.floor(len / 3));
@@ -146,6 +149,10 @@
     while (i < N) {
       // sweeps (sky route): n half-circles of constant radius, left and right in turn, each around something tall
       // (sw.arcs records them for the scene's objects); each wide enough to steer
+      if (sw && sw.turns && i >= sw.from) { // a helix: whole turns, so the road leaves in the direction it came
+        const d = r() < 0.5 ? -1 : 1, a = i, H0 = H; put(Math.round(2 * Math.PI * sw.turns * sw.R / C.SEG) + 30, d / sw.R);
+        sw.arcs.push([a, i]); sw.wind = d * 2 * Math.PI * sw.turns; H = H0; put(sw.gap, 0); sw = null; continue;
+      }
       if (sw && i >= sw.from) {
         const R = Math.max(sw.R, 1.3 * floorR(tr.segs.length + i)), d0 = Math.abs(H) > 0.05 ? Math.sign(H) : r() < 0.5 ? -1 : 1;
         const turn = (to) => { const A = to - H; if (Math.abs(A) > 0.1) put(Math.max(40, Math.round(Math.abs(A) * R / C.SEG) + 30), Math.sign(A) / R); };
@@ -171,7 +178,7 @@
         const pre = (d) => d * (C.HEAD_LIMIT - A);
         const d = Math.abs(pre(1) - H) < Math.abs(pre(-1) - H) ? 1 : -1, dH = pre(d) - H;
         // the lead-in is a bend steering must hold too (it had a fixed radius, which passed the steer-only limit past zone 80)
-        const LR = Math.max(C.LEAD_R, floorR(tr.segs.length + i)), leadN = Math.abs(dH) > 0.05 ? Math.max(20, Math.round(Math.abs(dH) * LR / C.SEG / 0.8)) : 0;
+        const LR = Math.max(o.leadR || C.LEAD_R, floorR(tr.segs.length + i)), leadN = Math.abs(dH) > 0.05 ? Math.max(20, Math.round(Math.abs(dH) * LR / C.SEG / 0.8)) : 0;
         const R = Math.max(C.FEAT_R_MIN, ft.Rd - lineR(A)), cornerN = Math.max(10, Math.round(A * R / C.SEG / 0.8));
         if (i + leadN + cornerN + 30 > N) continue; // no room left in this scene: no corner (never a cut-off one)
         if (leadN) put(leadN, Math.sign(dH) / LR);
@@ -421,6 +428,60 @@
       return { N, wps, side, sky: true, exitClear: true, curves: { straight: 0.3, sMin: 40, sMax: 100, rMin: 500, rMax: 1100, aMin: 0.4, aMax: 1.5 },
         terr: (i, y) => ({ both: [-(y + 3), 26 - y, 120 - y] }), featAt: () => [470, 820], lamps: true, objs };
     }
+    // ---- deep route ---- (deep: [first, last] sample under the ground; water: [first, last] sample under the sea, in a
+    // glass tube; flat: terrain runs under the road)
+    // black shore: a beach of black sand and basalt columns; streams of lava run under the road into the sea
+    if (kind === 'shore') {
+      const N = Math.max(1050, Math.round(560 + 1.9 * room)), wps = [[0, y0]], objs = [];
+      for (let i = 170; i < N - 120; i += 150 + Math.floor(r() * 70)) wps.push([i, 11 + r() * 15]);
+      wps.push([N, 20]);
+      for (let i = 130; i < N - 120; i += 150 + Math.floor(r() * 90)) objs.push({ type: 'lavastream', i });
+      return { N, wps, side, lamps: true, exitClear: true, curves: { straight: 0.3, sMin: 50, sMax: 130, rMin: 700, rMax: 1500, aMin: 0.3, aMax: 1.1 },
+        terr: (i, y) => ({ sea: [-(y + 4), -(y + 9), -(y + 14)], land: [2.5, 24, 110] }), featAt: () => [240, 300 + room], objs };
+    }
+    // tide gate: out over the water, down through the surface in a tube of glass, along a reef wall into the deep
+    if (kind === 'dive') {
+      const N = Math.max(1050, Math.round(780 + 1.15 * room)), a = 230, b = 690;
+      const bed = (i, y) => Math.min(ease(-5, SEABED, (i - 300) / 330), y - 16) - y;
+      return { N, wps: [[0, y0], [a, 16], [b, -92], [N, -104]], side, water: [a, N], flat: true, exitClear: true,
+        curves: { straight: 0.5, sMin: 60, sMax: 120, rMin: 1300, rMax: 2400, aMin: 0.2, aMax: 0.6 },
+        terr: (i, y) => { const f = bed(i, y), c = clamp((i - 420) / 160, 0, 1), w = (v) => f + (Math.min(v, -12 - y) - f) * c; return side < 0 ? { L: [f, w(-8), w(46)], R: [f, f, f - 8] } : { L: [f, f, f - 8], R: [f, w(-8), w(46)] }; },
+        featAt: () => [760], objs: [{ type: 'tube', i0: a, i1: N }] };
+    }
+    // abyss city: glass domes full of light on a dark sea bed, half a turn around the greatest, then up to a wall of rock
+    if (kind === 'abyss') {
+      const R = swR(240), N = Math.max(1500, Math.round(640 + 0.7 * R + 2.1 * room)), objs = [{ type: 'tube', i0: 0, i1: N }], bed = (y) => SEABED - y;
+      return { N, wps: [[0, y0], [200, -112], [430, -96], [700, -118], [N - 330, -108], [N, -58]], side, water: [0, N], flat: true, exitClear: true,
+        curves: { straight: 0.35, sMin: 50, sMax: 110, rMin: 700, rMax: 1400, aMin: 0.3, aMax: 1.0, sweep: { from: 200, R: 240, n: 1, lead: 60, gap: 40, type: 'greatdome' } },
+        terr: (i, y) => { const c = clamp((i - N + 300) / 260, 0, 1); return { both: [bed(y) + (-8 - bed(y)) * c, bed(y) + (30 - bed(y)) * c, bed(y) + 6 + (40 - bed(y)) * c] }; },
+        featAt: () => [N - 120 - 2 * room, N - 60 - room], objs };
+    }
+    // crystal hollow: through a cliff by a tunnel into a vast cave with a lake; three deep corners linked left and right
+    if (kind === 'cavern') {
+      const t0 = 150, t1 = 290, N = Math.max(1450, Math.round(560 + 3.2 * room)), wps = [[0, y0], [t0 - 20, -46], [t1 + 40, 22]];
+      for (let i = t1 + 170; i < N - 130; i += 140 + Math.floor(r() * 60)) wps.push([i, 16 + r() * 14]);
+      wps.push([N, 24]);
+      const lake = (y) => [-(y + 5), -(y + 5), -(y + 5)], shore = (y) => [-2.5, 5 - y, 14 - y];
+      return { N, wps, side, deep: [t0, N], tunnel: [t0, t1], water: [0, t0], flat: true, exitClear: true, curves: { straight: 0.3, sMin: 40, sMax: 90, rMin: 500, rMax: 1000, aMin: 0.4, aMax: 1.2, leadR: 260 },
+        terr: (i, y) => (i < t0 + 20 ? { both: [-8, 30, 40] } : i < t1 + 20 ? { both: [-8, -8, -8] } : // the bore: nothing of the cave's floor above the road, which is still below it
+          side < 0 ? { L: lake(y), R: shore(y) } : { L: shore(y), R: lake(y) }),
+        featAt: () => [t1 + 150, t1 + 200, t1 + 250], objs: [{ type: 'tube', i0: 0, i1: t0 }, { type: 'tunnel', i0: t0, i1: t1 }, { type: 'gates', i0: t1 + 60, i1: N }] };
+    }
+    // magma cavern: a black shore in a cave beside a lake of lava, past pillars that pour more of it from their clefts
+    if (kind === 'magma') {
+      const N = Math.max(1200, Math.round(480 + 2.2 * room)), wps = [[0, y0]], lava = (y) => [-(y + 6), -(y + 6), -(y + 6)], rock = (y) => [-3, 16 - y, 34 - y];
+      for (let i = 140; i < N - 120; i += 130 + Math.floor(r() * 60)) wps.push([i, 20 + r() * 16]);
+      wps.push([N, 26]);
+      return { N, wps, side, deep: [0, N], flat: true, exitClear: true, curves: { straight: 0.25, sMin: 40, sMax: 90, rMin: 550, rMax: 1100, aMin: 0.4, aMax: 1.3 },
+        terr: (i, y) => (side < 0 ? { L: lava(y), R: rock(y) } : { L: rock(y), R: lava(y) }), featAt: () => [200, 240 + room], objs: [{ type: 'pillars', i0: 40, i1: N - 60 }] };
+    }
+    // crater ascent: over a lake of lava, up the inside of the shaft by a helix, over the rim and down the flank in the open
+    if (kind === 'crater') {
+      const R = swR(230), turns = Math.max(1, Math.round(2900 / (2 * Math.PI * R))), from = 200, L = Math.round(2 * Math.PI * turns * R / C.SEG) + 30, e = from + L, N = e + 700, top = 330;
+      return { N, wps: [[0, y0], [120, 24], [from, 26], [e - 10, top], [e + 95, top + 8], [N - 90, 52], [N, 48]], side, deep: [0, from], flat: true, exitClear: true,
+        curves: { straight: 1, sMin: 40, sMax: 60, rMin: 900, rMax: 1800, aMin: 0.3, aMax: 0.8, sweep: { from: from - 40, R, turns, gap: 70, type: 'shaft' } },
+        terr: (i, y) => (i < e ? { both: [-(y + 6), -(y + 6), -(y + 6)] } : { both: [2 - y, 2 - y, 14 - y] }), featAt: () => [N - 330], objs: [{ type: 'skyway', i0: e + 30 + Math.ceil(Math.sqrt(176 * R + 88 * 88) / C.SEG), i1: N - 60 }] };
+    }
     // lake: a chain of bridges between islands
     const N = 1200, wps = [[0, y0]];
     for (let i = 150; i < N - 100; i += 130 + Math.floor(r() * 60)) wps.push([i, 10 + r() * 10]);
@@ -472,7 +533,7 @@
       // exitClear (desert scenes): also check EXIT_CLEAR samples of straight road past the scene's end, so a run
       // of deep corners cannot leave the road pointing back over itself for the next scene to cross (seed 1, b20)
       let kk = k; if (spec.exitClear) { kk = new Float32Array(N + C.EXIT_CLEAR); kk.set(k); }
-      const hit = clearance(tr, kk);
+      const hit = clearance(tr, kk, spec.deep || spec.water ? y : null);
       if (hit < 0) break;
       // no deep corner left to drop: halve the scene's bends and lay out again (up to three times). Added with the
       // wider-bend trial (b35); it also keeps three bot seeds from crossing (coastal 4 and 10, mountain 1), not seed 3
@@ -482,6 +543,10 @@
     }
     const scene = { kind, name: NAMES[kind], start, end: start + N, cloud: spec.cloud ?? null, city: !!spec.city, harbor: !!spec.harbor, lamps: !!spec.lamps, town: !!spec.town, palms: spec.palms ? spec.palms.map((q) => q + start) : null, objs: [], idx: sc, lap, side: spec.side ?? 0 };
     if (spec.sky) scene.sky = SKY_CLOUD;
+    if (spec.flat) scene.flat = true;
+    if (spec.water) scene.water = spec.water.map((q) => q + start);
+    if (spec.deep) { scene.deep = spec.deep.map((q) => q + start); if (spec.tunnel) scene.tunnel = spec.tunnel.map((q) => q + start); }
+    if (spec.curves.sweep && spec.curves.sweep.wind) tr.wind = (tr.wind || 0) + spec.curves.sweep.wind;
     if (spec.curves.sweep) for (const [a, b] of spec.curves.sweep.arcs) spec.objs.push({ type: spec.curves.sweep.type, i0: a, i1: b });
     tr.scenes.push(scene);
     const prev = tr.segs[start - 1];

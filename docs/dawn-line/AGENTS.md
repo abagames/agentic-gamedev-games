@@ -40,6 +40,7 @@ This game is an exception to the rule that treats everything under `docs/` as fi
 | `game.js` | Everything that needs the browser: the three.js renderer (chunked road and terrain, scene objects, shader materials, sky and fog), camera, procedural music, input, HUD and the test hooks. |
 | `vendor/three.module.min.js` | three.js 0.170.0 (MIT, `vendor/three.LICENSE`). It is only used locally. |
 | `tools/balance.js` | Node script. It runs human-limited bots over 24 seeds and reports the zone they reach (p10/p50/p90), score, hits and so on. Optional argument: JSON that overrides `C`, e.g. `node docs/dawn-line/tools/balance.js '{"DV":7}'`. `COURSE=1` runs the mountain route, 2 the desert, 3 the sky route. |
+| `tools/road.js` | Playwright script. It steps along a course and reports every place where the road near the ship is not built or not shown. Run it after any change to what the deep route shows and hides (`COURSE=4`). |
 | `tools/course.js` | Node script. It checks the course geometry: self-overlap distance, height range and maximum slope, over 4 seeds. |
 | `tools/shoot.js` | Playwright script. It warps to scene positions, saves screenshots (default `shots/`) and then prints camera smoothness (2nd differences of yaw, pitch and roll). |
 | `tools/framing.js` | Playwright script. For each zone it prints the ship's screen height, its spread and its width in pixels; optional argument: a folder for one screenshot per zone. `ZONES=0,75` limits the zones. |

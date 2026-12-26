@@ -1129,3 +1129,36 @@ Answers the user's v2 feedback:
 - **Finding (author):** above the clouds, the bars on the rails that move with the music were drawn in the wrong order.
 - **Cause:** they were drawn before the clouds, which painted over them. The drift trail, the sparks, the pad's ring and the floating islands' falls had the same fault, and so did the bars on the coastal route's CLOUD HIGHLAND.
 - **Change (drawing only):** the first four are in one group (`roadFx`) drawn after the clouds on every course; groups inside a scene now take the scene's order.
+
+## deep-probe (prototype, not on the title screen)
+
+Two scenes of a proposed fifth course, DEEP ROUTE, built to judge two questions before the rest: does enclosed space feel oppressive, and does the view work at the moment of bursting out? Open with `?course=4`; the two scenes repeat.
+
+- **CRYSTAL HOLLOW:** a cliff, a short lit tunnel, then a cave with a ceiling 84–180 m up, a lake and glowing crystals; three deep corners linked left and right.
+- **CRATER ASCENT:** a lake of lava, a helix of whole turns up the inside of the shaft, over the rim toward the moon, then down the flank.
+- **Rules:** stretches of road may cross in plan when more than 60 m apart in height (deep route only). The geometry of the four released courses is identical to the build before.
+- **Fixed on the way:** the volcano's flank reached over the road and into the next tunnel (4 m above the road at the lowest); it now stays below every later stretch of road.
+- **Open:** at zone 100 the dawn is not visible under the ground, only after the crater; some gaps in the lava chamber's wall show as flat red; difficulty is uncalibrated and nobody has played it.
+
+## deep-route (a fifth course)
+
+- **Author, on `deep-probe`:** go on with the rest; the lava falls seem to flow out of nothing.
+- **Lava falls:** they hung in the air inside the shaft's wall. Now they come from a cleft under jutting rock, run down the face itself and drop off its lower edge into the lake. The same is used on the magma cavern's pillars.
+- **Four new scenes:** BLACK SHORE (basalt columns, lava streams under the road into the sea), TIDE GATE (down through the sea's surface in a glass tube, along a reef with kelp), ABYSS CITY (domes on the sea bed, half a turn around the greatest), MAGMA CAVERN (a black shore beside a lake of lava, pillars to the roof). CRYSTAL HOLLOW is now entered from under the sea. The course is on the title screen.
+- **Foreshadow:** the volcano's 3.6 km plume is seen from the black shore; it is the course's own crater, not a backdrop. The road is laid as far as the crater for this.
+- **Dawn below ground:** cracks in the cave roofs let faint moonlight through, and the morning light at zone 100. The sea's surface overhead takes the dawn's colour too.
+- **Fixed on the way:** the volcano's flank lay over later roads; the legs of the road out of the crater stood inside it; the sea's surface was missing overhead beyond about 20 km (seen on the second lap).
+- **Checks:** the four older courses' geometry is identical; nothing lies over the road on the first lap (seed 3); least distance between stretches at the same level 261 m, steepest slope 15% (8 seeds, 150 km). Author rung zone p50 74 (12 seeds, runs stopped at zone 100).
+- **Not checked:** play by a person, the sound by ear, frame rate on a real GPU or a phone.
+
+## deep-smoke
+
+- **Author:** the near smoke is plainly made of four balls. **Now:** steam and the volcano's plume are one sheet each (`smokeAt`) that turns to the camera, with layered noise climbing it.
+- **Author:** dark polygons lay over the road before CRYSTAL HOLLOW. **Cause:** in the tunnel the road is still below the sea's level, but the cave floor beside it was set at the lake's height, up to 22 m above the road, and stood inside the bore. It now stays 8 m below the road there. `tools/overlap.js` had missed it because it looks only straight above the road; a check of the terrain at the road's edge along every tube and tunnel finds none (12 seeds, 150 km).
+- **Author:** on the second lap the distant smoke appeared all at once on entering BLACK SHORE. **Now:** it rises into view over the first 3.5 km, and the volcano left behind fades out instead of vanishing.
+
+## deep-road
+
+- **Author:** the polygons before CRYSTAL HOLLOW are still there.
+- **Cause:** nothing lay over the road; the road itself was gone. For about 100 m inside the tunnel its chunk was hidden with the sea's things while the ship was still on it, and the dark ground below showed in its place.
+- **Now:** the chunks by the tunnel show from both sides. New check `tools/road.js` reports any stretch of road near the ship that is not shown: 3 places before, none after (seeds 3 and 8, 45 km each).

@@ -148,6 +148,12 @@ Sky route (one cloud layer at 150 m, `SKY_CLOUD`, shared by every scene: a ceili
 - **Lap events** (game.js, drawing and sound only): the rockets of the launch field lift off on laps 2 and 3, an aurora hangs over the plateau from lap 2, and the city and town light more windows each lap. They are tied to places the player has already seen, so a later lap shows something new at a familiar spot.
 - **Scene boundaries** blend the terrain over 80 samples. The renderer blends the sky palette over 220 samples (`blendSky`).
 
+Deep route (`isDeep()`): the road really goes under the sea plane (y = 0) to about −118 m and up again through the rock.
+- **Worlds:** every chunk and scene group has a `userData.zone` (or the group's `dz`): `air`, `dive`, `water`, `in` (caves), `under`, `shaft`, `both`, `plume`, `far`. `updateEnv` shows only those of the world the camera is in, so nothing needs to be hidden by walls. New props must set one.
+- **The surface:** `gateOf` gives the tube's outline at y = 0 and both sea shaders leave that hole out (`GATE_GLSL`); from above, the tube's glass shows the water behind it (`uw`).
+- **Levels:** roads more than 60 m apart in height may cross in plan, and `roadNear` ignores a road on another level.
+- **The volcano:** the track is laid to this lap's crater and 6 km past it, because its flank gives way to the roads after it.
+
 ### Techniques taken from OutRun 2 (techniques only, nothing copied)
 - **Lakes crossed by chains of bridges.** This is the lake scene.
 - **Low cloud you drive into, then crest above** for a sudden wide view. While the camera is under the cloud plane, fog far drops to about 260 m. Above it, the far distance opens to about 9.5 km.

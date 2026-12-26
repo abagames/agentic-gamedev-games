@@ -1,11 +1,12 @@
 # DAWN LINE
 
-An original neon anti-gravity racer for the browser. Speed rises every 10 seconds. You only steer and use airbrakes, and wall hits drain your energy. The run is one continuous night-time journey along a real 3D course. There are four courses, chosen on the title screen:
+An original neon anti-gravity racer for the browser. Speed rises every 10 seconds. You only steer and use airbrakes, and wall hits drain your energy. The run is one continuous night-time journey along a real 3D course. There are five courses, chosen on the title screen:
 
 - **COASTAL ROUTE:** a seaside road, a highland above the clouds, a bay bridge, a neon city, a canyon with waterfalls, and a lake crossed by a chain of bridges.
 - **MOUNTAIN ROUTE:** a high dam, a snow pass with avalanche galleries, a starlit plateau with observatories, a fjord crossed by a cable-stayed bridge, and a night harbour with gantry cranes you drive under.
 - **DESERT ROUTE:** salt flats under a power line, a sea of dunes, a red mesa gorge with an arch bridge, a floodlit launch field with rockets, and an oasis town with palms. Long straights and pad runs to build energy, then deep corners in twos and threes.
 - **SKY ROUTE:** a rainy old town under low clouds, an elevated road that winds up around giant towers and out through the clouds, floating gardens over a cloud sea, half a turn around the foot of an orbital elevator, a bridge hung from high arches that dives back through the clouds, and a city of waterfalls. The elevator's line of light is in view from the start.
+- **DEEP ROUTE:** a black beach with streams of lava, a road that goes down through the surface of the sea in a glass tube, a city of domes on the sea bed, a cave of glowing crystals, a cavern with a lake of lava, and a climb up the inside of a crater, over its rim into the moonlight. The volcano's plume is in view from the start.
 
 Each course is a loop of places that comes round again lap after lap. The road is new each lap and tighter, the night deeper, and the music in another harmony. The land changes too: the walls, ridges and mountains beside the road rise a little each lap, and the dunes swell. Some places change with the laps: on the desert's second lap a rocket lifts off as you pass, and on the third the other one goes; from the plateau's second lap an aurora hangs over it; more cars climb the orbital elevator each lap; the city and the oasis town light more windows each lap. Places you see on the horizon are places you will drive through later. The night is long: from zone 70 a glow grows low on the horizon ahead, and at zone 100 the dawn breaks. The sun rises, the ship glides to a stop, and the run is complete; the energy left scores 2,000 a point. A best score set at the dawn is marked DAWN on the title screen.
 
@@ -45,7 +46,7 @@ There is no build step. three.js 0.170 is vendored in `vendor/` for local use; a
 
 ## Tests
 
-- `node docs/dawn-line/tools/balance.js`: human-limited bot sweep over 24 seeds (`COURSE=1` for the mountain route, `COURSE=2` for the desert route, `COURSE=3` for the sky route).
+- `node docs/dawn-line/tools/balance.js`: human-limited bot sweep over 24 seeds (`COURSE=1` for the mountain route, `COURSE=2` for the desert route, `COURSE=3` for the sky route, `COURSE=4` for the deep route).
 - `docs/dawn-line/tools/overlap.js`: scenery that lies over the road (Playwright).
 - `node docs/dawn-line/tools/course.js`: course geometry checks.
 - `node docs/dawn-line/tools/early.js`: per zone band, how signature corners are taken.
@@ -54,7 +55,7 @@ There is no build step. three.js 0.170 is vendored in `vendor/` for local use; a
 ## Known limitations
 
 - Bots and the dawn (12 seeds a course): the skilled and novice bots reach it every time (scores 1.34 M and 0.80 M on the coastal route), the author rung does not (zone 61 or 62).
-- **Calibration:** difficulty is calibrated on the author's play: the full-run sessions on `b11` to `b26`, and the zone-70 sessions on `b34` to `b37` (the last one, `b37-regen` s1, ended at zones 74 and 84 from zone 70). No full run from zone 0 has been played since `b37`. The sky route has not been played by a person: its figures are from bots only. Keyboard only: gamepad and touch play have not been measured.
+- **Calibration:** difficulty is calibrated on the author's play: the full-run sessions on `b11` to `b26`, and the zone-70 sessions on `b34` to `b37` (the last one, `b37-regen` s1, ended at zones 74 and 84 from zone 70). No full run from zone 0 has been played since `b37`. The sky and deep routes have not been played by a person: their figures are from bots only (deep route, 12 seeds, runs stopped at zone 100: author rung zone p50 74, p10–p90 56–100; without the airbrake 43). Keyboard only: gamepad and touch play have not been measured.
 - Difficulty is set on a bot fitted to the author's runs under continuous energy (`author (fit b14-b17)` in `balance.js`): zone p50 84 (coastal), 68 (mountain), 63 (desert), p90 74–100, since the high-speed nose return and energy gain (b36, b37; 61–62 before). The author's own runs on the earlier rules: 47–64.
 - More in `HANDOFF.md`.
 
