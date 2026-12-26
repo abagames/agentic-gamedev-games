@@ -1218,3 +1218,26 @@ Two scenes of a proposed fifth course, DEEP ROUTE, built to judge two questions 
 - **Tried and turned down by the author:** rock arches, rock stacks and a lighthouse on SEASIDE RUN; a village, a stone gate, lanterns, a pavilion and four kinds of tree on LAKE OF ISLANDS. Too much was added, and what was good about the route was lost: a wide sky, open water and few things in it.
 - **Kept:** only the lake's water, which is still and mirrors the sky, the trees and the bridges' piers. SEASIDE RUN is as it was. `sim.js` is unchanged, so the road, the difficulty and the best scores stay as they were.
 - **Not checked:** the author's view of it, frame rate on a real GPU or a phone.
+
+## flat-faces (ice cave, snow and sea ceiling redrawn, as a probe)
+
+- **Author:** have the added courses lost what was good about flat polygons? Named the snow and ice of SNOW PASS, the buildings of CLOUD GARDENS and ORBITAL ELEVATOR, and the sea overhead in DEEP ROUTE.
+- **Glacier:** great facets (30 m along the cave), each one of five blues, brighter near the cracks and the ends, with thin edge lines; no noise, veins or layers. Crystals have one tone a face, and there are fewer of them.
+- **Snow:** each face one of three tones by the way it faces; the grey streaks of rock are gone.
+- **Sea from below:** triangles that change slowly between three tones, and the moon as rings, in place of a net of light.
+- **Room in the cave:** walls at least 29 m from the road's middle, roof 24 m and icicles 20 m above it (seeds 1, 3, 5, 7, three laps).
+- **Drawing only:** `sim.js` is unchanged.
+- **Not checked:** the author's view of it, frame rate on a real GPU or a phone.
+
+## flat-faces-2 (the sky route, the dam, the observatory, the glass domes)
+
+- **Author:** go on with the same rule.
+- **ORBITAL ELEVATOR:** towers with six or eight flat sides in three tones, fewer decks and window bands; the hub has two decks in place of three; the hoops are flat bands of one colour in place of double lines with lamps.
+- **CLOUD GARDENS:** isles by the tone of their faces, with a line on the rim only; plain facets on the greenhouses. The sky route's sea of cloud is in three flat tones with clear edges.
+- **HIGH DAM:** flat panels, brighter in two steps toward the foot, in place of stained and floodlit concrete.
+- **STAR PLATEAU:** the observatory in facets. The radio telescopes had no dishes: a comment had swallowed the call that adds them. They are drawn now.
+- **ABYSS CITY:** domes of flat panes with a line between them.
+- **MAGMA CAVERN and CRATER ASCENT:** the lava lake is dark plates with straight edges, a red rim and a bright seam; lava falls are flat strips of three colours sliding down; the shaft's walls and the pillars go up in steps from bright to dark, one colour a face. The smoke stays as it is: in flat pieces it had read as a heap of balls.
+- **Left as they are:** RAIN TOWN, CASCADE CITY, OASIS TOWN, DUNE SEA, LAUNCH FIELD, MESA GORGE, CRYSTAL HOLLOW, HALO BRIDGE (on the sky route only the shared cloud layer has changed); falling water, which the coastal route has had from the start.
+- **Drawing only:** `sim.js` is unchanged.
+- **Not checked:** the author's view of it, frame rate on a real GPU or a phone.
