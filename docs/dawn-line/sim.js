@@ -64,11 +64,16 @@
     { id: 'mountain', name: 'MOUNTAIN ROUTE', order: ['dam', 'pass', 'plateau', 'fjord', 'harbor'] },
     // long straights and pad runs to bank energy, then deep corners in twos and threes to spend it (b20)
     { id: 'desert', name: 'DESERT ROUTE', order: ['salt', 'dunes', 'mesa', 'launch', 'oasis'] },
+    // from a rainy town up through the clouds to an orbital elevator, and down again to a city of waterfalls
+    { id: 'sky', name: 'SKY ROUTE', order: ['rain', 'climb', 'garden', 'elevator', 'skybridge', 'cascade'] },
   ];
   const ORDER = COURSES[0].order;
   const NAMES = { coast: 'SEASIDE RUN', highland: 'CLOUD HIGHLAND', bridge: 'GREAT BAY BRIDGE', city: 'NEON CITY', canyon: 'CANYON FALLS', lake: 'LAKE OF ISLANDS',
     dam: 'HIGH DAM', pass: 'SNOW PASS', plateau: 'STAR PLATEAU', fjord: 'FJORD DESCENT', harbor: 'NIGHT HARBOR',
-    salt: 'SALT FLATS', dunes: 'DUNE SEA', mesa: 'MESA GORGE', launch: 'LAUNCH FIELD', oasis: 'OASIS TOWN' };
+    salt: 'SALT FLATS', dunes: 'DUNE SEA', mesa: 'MESA GORGE', launch: 'LAUNCH FIELD', oasis: 'OASIS TOWN',
+    rain: 'RAIN TOWN', climb: 'SPIRE CLIMB', garden: 'CLOUD GARDENS', elevator: 'ORBITAL ELEVATOR', skybridge: 'HALO BRIDGE', cascade: 'CASCADE CITY' };
+  // the sky route's one cloud layer, at the same height in every scene: a ceiling over the towns, a sea under the rest
+  const SKY_CLOUD = 150, SWEEP_H = 1.6;
 
   function rng(seed) {
     let a = seed >>> 0;
@@ -129,7 +134,8 @@
   const floorR = (i) => { const z = expectedZone(i * C.SEG) + C.FLOOR_DZ, v = zoneSpeed(z); return C.CURVE_FLOOR * v / yawMax(v); };
   function planCurves(tr, N, o, feats = []) {
     const r = tr.r, k = new Float32Array(N);
-    let i = 0, H = tr.H, f = 0;
+    let i = 0, H = tr.H, f = 0, sw = o.sweep;
+    if (sw) sw.arcs = [];
     const put = (len, kap) => {
       const e = Math.min(30, Math.floor(len / 3));
       for (let q = 0; q < len && i < N; q++, i++) {
@@ -138,6 +144,20 @@
       }
     };
     while (i < N) {
+      // sweeps (sky route): n half-circles of constant radius, left and right in turn, each around something tall
+      // (sw.arcs records them for the scene's objects); each wide enough to steer
+      if (sw && i >= sw.from) {
+        const R = Math.max(sw.R, 1.3 * floorR(tr.segs.length + i)), d0 = Math.abs(H) > 0.05 ? Math.sign(H) : r() < 0.5 ? -1 : 1;
+        const turn = (to) => { const A = to - H; if (Math.abs(A) > 0.1) put(Math.max(40, Math.round(Math.abs(A) * R / C.SEG) + 30), Math.sign(A) / R); };
+        turn(d0 * SWEEP_H);
+        // on later laps the turns are wider: the lead straight gives up its length so that the first one always fits
+        put(Math.max(10, Math.min(sw.lead, N - i - Math.round(2 * SWEEP_H * R / C.SEG) - 80)), 0);
+        for (let q = 0, d = -d0; q < sw.n; q++, d = -d) {
+          const len = Math.round(2 * SWEEP_H * R / C.SEG) + 30; if (i + len + 40 > N) break;
+          const a = i; turn(d * SWEEP_H); sw.arcs.push([a, i]); put(sw.gap, 0);
+        }
+        sw = null; continue;
+      }
       if (f < feats.length && i >= feats[f].at - 60) { // signature corner: straight lead-in, then the corner
         const ft = feats[f++];
         put(Math.max(0, ft.at - i - 60), 0);
@@ -348,6 +368,59 @@
         terr: (i, y) => (i >= p0 && i <= p1 ? (side < 0 ? { L: pool(y), R: sand(y) } : { L: sand(y), R: pool(y) }) : { both: sand(y) }),
         lamps: true, town: true, palms: [p0 - 60, p1 + 60], objs: [] };
     }
+    // ---- sky route ---- (sky: every scene shares the cloud layer; terrain may run under the road; skyway: pillars)
+    const ground = (y) => [1 - y, 1 - y, 2 - y];
+    // the scenes with sweeps grow with the speed expected there, so that their turns and the deep corner after them
+    // (which needs about `room` samples) fit on every lap
+    const F = floorR(tr.segs.length + 900), room = Math.round(150 + 0.72 * F), swR = (R) => Math.max(R, 1.3 * F);
+    // rain town: a low old town under the cloud ceiling, a canal on one side
+    if (kind === 'rain') {
+      const N = 900, wps = [[0, y0], [150, 11]];
+      for (let i = 290; i < N - 120; i += 120 + Math.floor(r() * 70)) wps.push([i, 9 + r() * 7]);
+      wps.push([N, 16]);
+      const canal = (y) => [-(y + 3), -(y + 3), 3 - y], street = [-0.8, -0.8, 1];
+      return { N, wps, side, sky: true, exitClear: true, curves: { straight: 0.35, sMin: 50, sMax: 110, rMin: 500, rMax: 1100, aMin: 0.4, aMax: 1.3 },
+        terr: (i, y) => (side < 0 ? { L: canal(y), R: street } : { L: street, R: canal(y) }), featAt: () => [270, 580], lamps: true, objs: [] };
+    }
+    // spire climb: an elevated road winds up around giant towers, half a turn each, and out through the clouds
+    if (kind === 'climb') {
+      const R = swR(300), N = Math.max(1400, Math.round(200 + 1.6 * R + room));
+      return { N, wps: [[0, y0], [130, 24], [Math.round(N * 0.6), 150], [Math.round(N * 0.74), 212], [N, 226]], side, sky: true, exitClear: true,
+        curves: { straight: 0.4, sMin: 50, sMax: 110, rMin: 900, rMax: 1800, aMin: 0.3, aMax: 0.8, sweep: { from: 60, R: 300, n: 3, lead: 10, gap: 16, type: 'spire' } },
+        terr: (i, y) => ({ both: ground(y) }), featAt: () => [N - room], objs: [{ type: 'skyway', i0: 90, i1: N }] };
+    }
+    // cloud gardens: over the cloud sea, between floating islands with groves and falls that end in the air
+    if (kind === 'garden') {
+      const N = 1100, wps = [[0, y0]], objs = [{ type: 'skyway', i0: 0, i1: N }];
+      for (let i = 150; i < N - 110; i += 130 + Math.floor(r() * 60)) wps.push([i, 208 + r() * 34]);
+      wps.push([N, 226]);
+      for (let i = 60, q = 0; i < N - 30; i += 38 + Math.floor(r() * 30), q++) objs.push({ type: 'isle', i, lat: (q % 2 ? side : -side) * (75 + r() * r() * 420), rad: 26 + r() * 52, dy: -16 + r() * 60 });
+      return { N, wps, side, sky: true, exitClear: true, curves: { straight: 0.25, sMin: 50, sMax: 110, rMin: 600, rMax: 1300, aMin: 0.4, aMax: 1.5 },
+        terr: (i, y) => ({ both: ground(y) }), featAt: () => [220, 520, 820], objs };
+    }
+    // orbital elevator: a long straight toward its foot through hoops of light, then half a turn around it
+    if (kind === 'elevator') {
+      const R = swR(400), N = Math.max(1500, Math.round(700 + 0.96 * R + room));
+      return { N, wps: [[0, y0], [300, 236], [620, 222], [900, 250], [N, 244]], side, sky: true, exitClear: true,
+        curves: { straight: 0.4, sMin: 50, sMax: 110, rMin: 900, rMax: 1800, aMin: 0.3, aMax: 0.8, sweep: { from: 190, R: 400, n: 1, lead: 260, gap: 20, type: 'station' } },
+        terr: (i, y) => ({ both: ground(y) }), featAt: () => [N - room], objs: [{ type: 'skyway', i0: 0, i1: N }] };
+    }
+    // halo bridge: a deep corner, then high arches of light over the cloud sea; its far end dives through the clouds
+    if (kind === 'skybridge') {
+      const N = 1300, b = 870;
+      return { N, wps: [[0, y0], [400, 236], [b, 246], [N, 78]], side, sky: true, curves: { straight: 0.55, sMin: 100, sMax: 180, rMin: 2000, rMax: 3400, aMin: 0.2, aMax: 0.5 },
+        terr: (i, y) => ({ both: ground(y) }), lamps: true, featAt: () => [170], objs: [{ type: 'skyway', i0: 0, i1: 400 }, { type: 'halo', i0: 400, i1: b }, { type: 'skyway', i0: b, i1: N }] };
+    }
+    // cascade city: a city on terraces over canals; falls come down between the houses, the greatest out of the clouds
+    if (kind === 'cascade') {
+      const N = 1200, wps = [[0, y0], [200, 52]], objs = [{ type: 'skyway', i0: 0, i1: N - 60 }];
+      for (let i = 340; i < N - 240; i += 130 + Math.floor(r() * 60)) wps.push([i, 30 + r() * 18]);
+      wps.push([N, 16]);
+      objs.push({ type: 'fall', i: 300, lat: side * 520, w: 300, h: 190, facing: -side, big: true });
+      for (let i = 170, q = 0; i < N - 90; i += 75 + Math.floor(r() * 45), q++) objs.push({ type: 'fall', i, lat: (q % 2 ? side : -side) * (190 + r() * 60), w: 34 + r() * 50, h: 60 + r() * 60, facing: 0 });
+      return { N, wps, side, sky: true, exitClear: true, curves: { straight: 0.3, sMin: 40, sMax: 100, rMin: 500, rMax: 1100, aMin: 0.4, aMax: 1.5 },
+        terr: (i, y) => ({ both: [-(y + 3), 26 - y, 120 - y] }), featAt: () => [470, 820], lamps: true, objs };
+    }
     // lake: a chain of bridges between islands
     const N = 1200, wps = [[0, y0]];
     for (let i = 150; i < N - 100; i += 130 + Math.floor(r() * 60)) wps.push([i, 10 + r() * 10]);
@@ -408,6 +481,8 @@
       feats.splice(best, 1); tr.H = H0;
     }
     const scene = { kind, name: NAMES[kind], start, end: start + N, cloud: spec.cloud ?? null, city: !!spec.city, harbor: !!spec.harbor, lamps: !!spec.lamps, town: !!spec.town, palms: spec.palms ? spec.palms.map((q) => q + start) : null, objs: [], idx: sc, lap, side: spec.side ?? 0 };
+    if (spec.sky) scene.sky = SKY_CLOUD;
+    if (spec.curves.sweep) for (const [a, b] of spec.curves.sweep.arcs) spec.objs.push({ type: spec.curves.sweep.type, i0: a, i1: b });
     tr.scenes.push(scene);
     const prev = tr.segs[start - 1];
     for (let i = 0; i < N; i++) {

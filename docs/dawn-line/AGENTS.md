@@ -39,7 +39,7 @@ This game is an exception to the rule that treats everything under `docs/` as fi
 | `sim.js` | **Pure simulation, no DOM.** It is UMD: `window.DawnSim` in the browser, `module.exports` in Node. It holds course generation, the physics `step`, the zone, class and score rules, and `makeBot`. It has to stay runnable under Node. |
 | `game.js` | Everything that needs the browser: the three.js renderer (chunked road and terrain, scene objects, shader materials, sky and fog), camera, procedural music, input, HUD and the test hooks. |
 | `vendor/three.module.min.js` | three.js 0.170.0 (MIT, `vendor/three.LICENSE`). It is only used locally. |
-| `tools/balance.js` | Node script. It runs human-limited bots over 24 seeds and reports the zone they reach (p10/p50/p90), score, hits and so on. Optional argument: JSON that overrides `C`, e.g. `node docs/dawn-line/tools/balance.js '{"DV":7}'`. `COURSE=1` runs the mountain route. |
+| `tools/balance.js` | Node script. It runs human-limited bots over 24 seeds and reports the zone they reach (p10/p50/p90), score, hits and so on. Optional argument: JSON that overrides `C`, e.g. `node docs/dawn-line/tools/balance.js '{"DV":7}'`. `COURSE=1` runs the mountain route, 2 the desert, 3 the sky route. |
 | `tools/course.js` | Node script. It checks the course geometry: self-overlap distance, height range and maximum slope, over 4 seeds. |
 | `tools/shoot.js` | Playwright script. It warps to scene positions, saves screenshots (default `shots/`) and then prints camera smoothness (2nd differences of yaw, pitch and roll). |
 | `tools/framing.js` | Playwright script. For each zone it prints the ship's screen height, its spread and its width in pixels; optional argument: a folder for one screenshot per zone. `ZONES=0,75` limits the zones. |
@@ -47,7 +47,7 @@ This game is an exception to the rule that treats everything under `docs/` as fi
 | `tools/corner.js` | Playwright script. Warps before the `CORNER`-th deep corner after 2 km (at the zone it was sized for), lets the in-game bot drive it, and saves frames on the approach, at 1/3 and 2/3, and after it, with drift and wall-slide counts. |
 | `tools/wave.js` | Playwright script. Crosses a class change (zone 4 to 5) and saves frames at set times after it (`TIMES`), printing where the wavefront is relative to the ship. |
 | `tools/falls.js` | Playwright script. For each waterfall of a canyon (`N`, `SEED`), drives the last `LEAD` m before it and reports in how many frames it is on screen; saves one frame per fall. |
-| `tools/overlap.js` | Playwright script. Warps along a course (`SEED`, `COURSE`, `KM`, `STEP`) and reports places where any scenery mesh lies over the road surface (meshes marked `userData.overRoad`, such as gallery roofs and crane booms, are meant to be there and are skipped). Slow: about a minute per warp. |
+| `tools/overlap.js` | Playwright script. Warps along a course (`SEED`, `COURSE`, `START`, `KM`, `STEP`; a warp builds 16 km, so runs with different `START`s can go in parallel) and reports places where any scenery mesh lies over the road surface (meshes marked `userData.overRoad`, such as gallery roofs and crane booms, are meant to be there and are skipped). Slow: about a minute per warp. |
 | `tools/audio.js` | Playwright script. Renders each music style (zones 0 and 18) and the main sound effects offline and prints peak and RMS in dBFS. |
 | `tools/pad.js` | Playwright script. Saves one frame `AHEAD` metres (default 60) before a speed pad, to check how pads read at a distance. |
 | `tools/replay.js` | Node script. Replays review-kit runs (JSON downloaded with P from `?review=1`) through a build's `sim.js` (`--sim`, default this one), checks the state hashes the browser recorded, and prints per zone band how the person played; `--json out.json` writes the figures for `fit.js`. |
@@ -63,7 +63,7 @@ ES modules do not load from `file://`, so serve the **repository root** over HTT
 python3 -m http.server 8765 --bind 127.0.0.1
 # open http://127.0.0.1:8765/docs/dawn-line/index.html
 ```
-The only URL parameter is `course=N` (0 coastal, 1 mountain, 2 desert), for a link to one course. The debug parameters (`seed=`, `zone=`, `bot=`, `autostart=1`, `review=1`, `touch=1`, `lindepth`) were removed for release. Tools set the same things through the test hook `__dawn.debug({ seed, course, bot, zone, start })` after the page has loaded.
+The only URL parameter is `course=N` (0 coastal, 1 mountain, 2 desert, 3 sky), for a link to one course. The debug parameters (`seed=`, `zone=`, `bot=`, `autostart=1`, `review=1`, `touch=1`, `lindepth`) were removed for release. Tools set the same things through the test hook `__dawn.debug({ seed, course, bot, zone, start })` after the page has loaded.
 
 Controls: see the README (keyboard, gamepad and touch; pause on Esc or P; fullscreen on F).
 

@@ -2,7 +2,7 @@
 // road, wall, deck or pad, samples its triangles and reports points that lie over the road surface (inside the
 // road's width and from 0.3 m below to 25 m above it). Also the lowest road height against the sea plane (y = 0).
 // Meshes marked userData.overRoad (gallery roofs, crane booms) are meant to be over the road and are skipped.
-// node docs/dawn-line/tools/overlap.js   (SEED, COURSE, KM, STEP env)
+// node docs/dawn-line/tools/overlap.js   (SEED, COURSE, START, KM, STEP env; a warp builds 16 km, so runs with different STARTs can go in parallel)
 const { chromium } = require('playwright');
 const base = process.env.BASE || 'http://127.0.0.1:8765/docs/dawn-line/index.html';
 const SEED = +(process.env.SEED || 3), COURSE = +(process.env.COURSE || 0), KM = +(process.env.KM || 60), STEP = +(process.env.STEP || 2500);
@@ -12,7 +12,7 @@ const SEED = +(process.env.SEED || 3), COURSE = +(process.env.COURSE || 0), KM =
   await p.goto(base); await p.waitForFunction(() => window.__dawn); await p.evaluate(([seed, course]) => __dawn.debug({ seed, course }), [SEED, COURSE]); await p.waitForTimeout(1500);
   await p.evaluate(() => { __dawn.paused = true; });
   const found = new Map(); let minY = Infinity;
-  for (let s = 100; s < KM * 1000; s += STEP) {
+  for (let s = +(process.env.START || 100); s < KM * 1000; s += STEP) {
     const r = await p.evaluate((s) => {
       const D = __dawn, T = D.track, Wd = D.world, W = DawnSim.C.W; D.warpTo(s);
       const segs = T.segs, G = new Map(), cell = 100;

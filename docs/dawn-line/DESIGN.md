@@ -116,6 +116,31 @@ Mountain route (colder palette; fewer deep corners than the coastal route, more 
 | fjord | FJORD DESCENT | teal night | down to the sea between a cliff (with falls) and the water, then across the fjord on a cable-stayed bridge |
 | harbor | NIGHT HARBOR | sodium orange | flat quays, container stacks, gantry cranes spanning the road, a lighthouse with a sweeping beam |
 
+Sky route (one cloud layer at 150 m, `SKY_CLOUD`, shared by every scene: a ceiling over the two towns, a sea under the rest):
+
+| kind | name | light | feature |
+|---|---|---|---|
+| rain | RAIN TOWN | wet neon under the clouds | low houses close to the road, upright signs with their colour lying wet on the ground, strings of lanterns, a canal on one side |
+| climb | SPIRE CLIMB | indigo | an elevated road; three half-turns around giant towers, up through the clouds |
+| garden | CLOUD GARDENS | large moon over a white cloud sea | floating islands with groves, domes and falls that end in the air; tower tops |
+| elevator | ORBITAL ELEVATOR | deep navy, white and gold | a straight toward its foot through hoops of light, then half a turn around it |
+| skybridge | HALO BRIDGE | violet | a deep corner, high arches across the deck, then a dive through the clouds |
+| cascade | CASCADE CITY | teal | houses on terraces over canals, falls between them, one great fall out of the clouds |
+
+- **Why it is built this way:** a comparison of the courses found that the coastal route works because the next landmark is seen before you reach it, neighbouring scenes alternate between open and closed, and the colours move far. Here:
+  - the elevator's line is seen from the first metre, through the clouds, about 20 km of road ahead;
+  - from the elevator you see the bridge's arches, and out of the clouds the falls of the last city;
+  - the ceiling opens into the cloud sea and closes again.
+- **Sweeps** (`curves.sweep`): half-circles of constant radius (300 or 400 m, wider on later laps, always steerable), with the tower at the centre (`arcs` places it). The scene grows with the expected speed so that the sweep and the deep corner after it fit on every lap.
+- **Buildings** (`SHAPES`, `WINDOWS`, `TRIM`): each scene has its own manner, two shapes and one window pattern, so that a place is known by its houses:
+  - rain: gabled houses with eaves and lit shopfronts, flat blocks with a water tank;
+  - climb: setback skyscrapers with upright lines of light (the great towers in the bends too);
+  - garden: few, pale and round, under glass domes and greenhouse spires;
+  - elevator: white drums and dish masts with bands of window;
+  - skybridge: sparse dark needles with thin rings of light, so that the bridge leads;
+  - cascade: terraced houses and domed halls with arched amber windows.
+- **Drawing the clouds:** the layer writes no depth. What is on the camera's side of it is drawn after it and the rest before it (`renderOrder` of the chunk and scene groups). The elevator's line is always drawn after it, so it shines through. Near the layer's height its flat sheets fade out and haze replaces them (a sheet at the road's height would cut across it), and the distant road melts into the cloud's colour (`LAYER_GLSL`).
+
 - **Curves** (`planCurves`) are eased in and out, so curvature changes continuously. The heading is kept within ±`HEAD_LIMIT` of the overall direction, so the course doesn't spiral back onto itself. `tools/course.js` checks this: the closest approach between stretches more than 1.5 km apart is about 850–1000 m.
 - **Heights** (`heights`) use cosine interpolation between per-scene waypoints, which gives long smooth crests. The highland deliberately has 12–17% crests so that you see the road drop away and reappear.
 - **The dawn** (`DAWN_ZONE` 100, `DAWN_PER_E` 2,000): the run ends complete on reaching zone 100, and the energy left scores. The title's dawn, long kept out of reach, is now the destination of a run. It is shown, never written: from zone 70 a warm glow grows low on the horizon where the road is 3 km ahead (with the square of the way to zone 100), the night palette warms, and the stars thin. At the dawn the moon fades, the sun rises ahead, a major chord swells, and the ship glides to a stop over about 7 s before the result (titled DAWN) shows. This gives the strong bots an end, so top play is pressed by score; before b23 they never ended a run.

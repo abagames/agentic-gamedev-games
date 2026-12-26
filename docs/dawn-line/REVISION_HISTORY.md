@@ -1081,3 +1081,51 @@ Answers the user's v2 feedback:
   - A tap on the places line left of centre goes back.
   - The right edge above the band goes on.
   - TAP TO START starts.
+
+## sky-route (a fourth course)
+
+- **Finding (author):** the coastal route's scenery changes beautifully (the neon city seen beyond the bridge, then the falls); the other two are weaker in this. Frames of all three courses agreed: on the mountain route valley walls hide what comes next, and the desert route is flat and its landmarks small.
+- **The author's choice:** of four proposals, a new course that climbs through the clouds to an orbital elevator and comes down to a city of waterfalls.
+- **Scenes, sweeps and cloud drawing:** see `DESIGN.md`. Each scene has its own palette, key and music style.
+- **Changed after looking at frames:**
+  - the towers in the bends were off-screen, so they now fill most of the bend's inside;
+  - ground lines and building feet showed through the cloud sea;
+  - houses floated over the terraces;
+  - signs were plain coloured boxes and now carry made-up characters.
+- **Changed after bot runs:**
+  - the first layout had half the deep corners of the other courses, and a skilled bot without the airbrake reached the dawn. Every scene now has at least one (rain 2, garden 3, cascade 2, the others 1);
+  - on later laps the elevator's turn did not fit its scene and the elevator was missing. The scene now grows; none is missing over 24 seeds to 330 km.
+- **Bots** (12 seeds, to the dawn at zone 100):
+  - skilled, expert and novice reach the dawn every time;
+  - author rung zone p50 92 (p10 66, p90 100), a little easier than the coastal route's 84;
+  - no airbrake 66, never drifts 43, drifts every bend 47.
+- **Start-up fix (all courses):** under load the first frame's time could lie before the page's own clock, and the negative step threw and stopped the frame loop. The step is now at least 0.
+- **Checked:**
+  - the other three courses' geometry is identical (8 seeds, 200 km each), and frames of four of their scenes match the build before to within 0.2% of pixels;
+  - closest approach of separate stretches over 20 seeds: at least 251 m; steepest slope 12.3%;
+  - `overlap.js` (`COURSE=3`, seed 3, the first 42 km): 0 places over the road;
+  - a soak of 56 km with no errors;
+  - music levels of the six styles: peak -6.7 to -2.7 dBFS;
+  - camera smoothness in the climb and at the elevator, in line with the canyon apart from the known kick of a speed pad.
+- **Not checked:** play by a person, the sound by ear, frame rate on a real GPU or a phone.
+
+## sky-clouds (the layer no longer cuts the road)
+
+- **Finding (author):** on the sky route, where the road is at about the clouds' height, cloud polygons lay over it.
+- **Cause:** the layer is five flat sheets; at the road's own height each one cut across it.
+- **Change (drawing only):**
+  - within about 40 m of the layer's height the sheets fade out, and haze takes over on the ground, the sky dome and the far mountains;
+  - farther off, the road, its walls and the pads melt into the cloud's colour as their height nears the layer's;
+  - in full haze, far buildings and ground now take the same colour as the rest (they stood out pale).
+
+## sky-houses (a manner of building per scene)
+
+- **Finding (author):** the same buildings came back in most scenes of the sky route.
+- **Change (drawing only):** the one box with one window pattern is replaced by two shapes and a window pattern per scene (see `DESIGN.md`). There are fewer towers over the cloud gardens and beside the halo bridge, where the islands and the bridge should lead.
+- **After looking at frames:** the rainy town's walls and roofs were raised out of the dark and given shopfronts; the bridge's needles were made slimmer.
+
+## sky-order (music bars over the clouds)
+
+- **Finding (author):** above the clouds, the bars on the rails that move with the music were drawn in the wrong order.
+- **Cause:** they were drawn before the clouds, which painted over them. The drift trail, the sparks, the pad's ring and the floating islands' falls had the same fault, and so did the bars on the coastal route's CLOUD HIGHLAND.
+- **Change (drawing only):** the first four are in one group (`roadFx`) drawn after the clouds on every course; groups inside a scene now take the scene's order.
