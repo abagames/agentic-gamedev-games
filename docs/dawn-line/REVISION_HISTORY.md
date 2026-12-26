@@ -1212,3 +1212,9 @@ Two scenes of a proposed fifth course, DEEP ROUTE, built to judge two questions 
 - **Room:** jets at least 60 m above the road, the ledge 28 m; nothing beside the road nearer than 14 m to its middle (its edge is at 12 m) (seeds 3 and 7, two laps). The ship at the quay lies 62 to 113 m from the road's middle (seeds 1 to 8, three laps).
 - **Difficulty (24 seeds, stopped at zone 100), `mountain-ice` and now:** author rung zone p50 78 to 85; no airbrake 67 to 62; never drifts 47 to 48; drifts every bend 47 to 44. The course's geometry has changed again, so best scores do not compare. The other four courses' geometry is identical.
 - **Not checked:** play by a person, frame rate on a real GPU or a phone.
+
+## lake-water (LAKE OF ISLANDS: still water)
+
+- **Tried and turned down by the author:** rock arches, rock stacks and a lighthouse on SEASIDE RUN; a village, a stone gate, lanterns, a pavilion and four kinds of tree on LAKE OF ISLANDS. Too much was added, and what was good about the route was lost: a wide sky, open water and few things in it.
+- **Kept:** only the lake's water, which is still and mirrors the sky, the trees and the bridges' piers. SEASIDE RUN is as it was. `sim.js` is unchanged, so the road, the difficulty and the best scores stay as they were.
+- **Not checked:** the author's view of it, frame rate on a real GPU or a phone.

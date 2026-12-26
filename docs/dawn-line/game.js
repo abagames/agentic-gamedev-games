@@ -1096,7 +1096,7 @@ function buildChunk(c) {
   ptsOf(lanP, new THREE.Color('#ff9a50'), 3.2); { const m = ptsOf(topP, new THREE.Color('#ff3355'), 16); if (m) m.userData.blink = true; }
   ptsOf(floatP, new THREE.Color('#ffc060'), 7);
   if (tentM.length) { const im = new THREE.InstancedMesh(TENT, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide }), tentM.length); tentM.forEach(([m, c], k) => { im.setMatrixAt(k, m); im.setColorAt(k, TENT_C[c]); }); grp.add(im); }
-  if (sc.kind === 'salt' || sc.kind === 'oasis') mirrorOf(grp, grp.children.filter((o) => o.material === wallMat || o.isInstancedMesh || o.isPoints));
+  if (sc.kind === 'salt' || sc.kind === 'oasis' || sc.kind === 'lake') mirrorOf(grp, grp.children.filter((o) => o.material === wallMat || o.isInstancedMesh || o.isPoints));
   if (sc.sky) grp.userData.y = g[(i0 + i1) >> 1].y;
   scene.add(grp);
   return grp;
@@ -1752,6 +1752,10 @@ function buildScene(sc) {
       lines(bands, CLASS_COL[2]);
       redPts.push(p.x, o.h + 120, p.z);
     }
+  }
+  if (sc.kind === 'lake') { // the bridges' piers, upside down in the still water, as one mesh
+    const a = grp.children.filter((m) => m.isMesh && m.geometry.type === 'BoxGeometry'), im = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), darkMat, a.length);
+    a.forEach((m, j) => { const q = m.geometry.parameters; m.updateMatrix(); im.setMatrixAt(j, m.matrix.clone().scale(new THREE.Vector3(q.width, q.height, q.depth))); }); mirrorOf(grp, [im]);
   }
   if (lightPts.length) { const gg = new THREE.BufferGeometry(); gg.setAttribute('position', new THREE.Float32BufferAttribute(lightPts, 3)); grp.add(new THREE.Points(gg, glowMat(P.lamp, 4))); }
   if (redPts.length) { const gg = new THREE.BufferGeometry(); gg.setAttribute('position', new THREE.Float32BufferAttribute(redPts, 3)); const m = new THREE.Points(gg, glowMat(new THREE.Color('#ff3355'), 16)); m.userData.blink = true; grp.add(m); }
@@ -2436,7 +2440,7 @@ function updateEnv(dt) {
   U.aurora.value += ((sc.kind === 'plateau' && sc.lap >= 1 ? Math.min(1, 0.6 + 0.2 * sc.lap) : 0) - U.aurora.value) * k;
   U.lit.value += (1 + 0.6 * Math.min(2, sc.lap) - U.lit.value) * k;
   { const q = st.s / SEG; // still water: the salt flats and the oasis, changing over out of sight of any water
-    U.mirror.value = sc.kind === 'salt' || sc.kind === 'oasis' ? 1 : sc.kind === 'dunes' ? 1 - smooth(sc.start + 100, sc.start + 260, q) : sc.kind === 'launch' ? smooth(sc.end - 260, sc.end - 100, q) : 0;
+    U.mirror.value = sc.kind === 'salt' || sc.kind === 'oasis' ? 1 : sc.kind === 'dunes' ? 1 - smooth(sc.start + 100, sc.start + 260, q) : sc.kind === 'launch' ? smooth(sc.end - 260, sc.end - 100, q) : sc.kind === 'lake' ? smooth(sc.start + 20, sc.start + 200, q) * (1 - smooth(sc.end - 200, sc.end - 40, q)) : 0;
     U.saltK.value = sc.kind === 'salt' ? (sc.lap ? smooth(sc.start, sc.start + 100, q) : 1) : sc.kind === 'dunes' ? 1 : 0; }
   let cloudY = null, ca = 0, skyIn = 0;
   if (sc.sky) { cloudY = sc.sky; ca = 1; }

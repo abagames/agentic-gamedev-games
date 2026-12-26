@@ -104,7 +104,7 @@ Coastal route:
 | bridge | GREAT BAY BRIDGE | night | suspension bridge between `i0` and `i1`, towers 150 m high, catenary cables |
 | city | NEON CITY | late night | instanced buildings with lit windows, 2 megatowers (560 / 420 m) |
 | canyon | CANYON FALLS | before dawn | gorge walls, river, waterfalls cut into jagged cliffs, arch bridge, big headwall fall |
-| lake | LAKE OF ISLANDS | dawn | a chain of beam bridges between islands |
+| lake | LAKE OF ISLANDS | dawn | a chain of beam bridges between islands, over still water (`U.mirror`) |
 
 Mountain route (colder palette; fewer deep corners than the coastal route, more medium bends):
 
