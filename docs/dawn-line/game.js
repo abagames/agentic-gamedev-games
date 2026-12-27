@@ -2413,11 +2413,14 @@ function updateCamera(dt) {
   // carry the camera with its target's motion, then smooth only the remaining offset:
   // a plain world-space lerp lags by ~v/rate metres, which pushed the ship up the screen at speed
   // (the carried step is itself lightly smoothed so the 5 m sample kinks of the path do not reach the view)
-  if (!camInit) { camPos.copy(target); camLook.copy(look); prevTarget.copy(target); prevLook.copy(look); carryP.set(0, 0, 0); carryL.set(0, 0, 0); camInit = true; }
+  if (!camInit) { camPos.copy(target); camLook.copy(look); prevTarget.copy(target); prevLook.copy(look); carryP.set(0, 0, 0); carryL.set(0, 0, 0); camV = 0; camS = s; camFov = fovOf(); camInit = true; }
   const kc = 1 - Math.exp(-dt * 25);
   // smoothed as a velocity, not a per-frame step: with uneven frame times a short frame used to inherit a long
   // frame's step, which at speed shook the view (b11-hits s1)
   const idt = 1 / Math.max(dt, 1e-4);
+  // a pad adds its speed in one step: hand it to the carried motion at once, or the camera falls back for a moment
+  const vs = (s - camS) * idt, dv = Math.max(0, vs - camV); camV = vs; camS = s; // speed as drawn, between sim steps
+  for (const c of [carryP, carryL]) { const l = c.length(); if (l > 1) c.multiplyScalar(1 + dv / l); }
   carryP.lerp(prevTarget.sub(target).negate().multiplyScalar(idt), kc); carryL.lerp(prevLook.sub(look).negate().multiplyScalar(idt), kc);
   camPos.addScaledVector(carryP, dt); camLook.addScaledVector(carryL, dt);
   prevTarget.copy(target); prevLook.copy(look);
@@ -2428,12 +2431,16 @@ function updateCamera(dt) {
   const fwd = new THREE.Vector3().subVectors(camLook, camPos).normalize();
   camera.up.set(0, 1, 0).applyAxisAngle(fwd, -roll);
   camera.lookAt(camLook);
-  const speedT = Math.min(1, (st.v - C.V0) / 420);
-  camera.fov = 66 + 24 * speedT + st.boost * 18; camera.updateProjectionMatrix();
+  // eased: a pad used to widen the view by 4-8 degrees in one frame, which read as a jolt backwards
+  camFov += (fovOf() - camFov) * (1 - Math.exp(-dt * FOV_RATE));
+  camera.fov = camFov; camera.updateProjectionMatrix();
   // keep the ship at the same screen height as the view widens with speed: the ship sits at a fixed angle
   // below the view axis, so pitch up by the difference between that angle and the one it fills at this FOV
   camera.rotateX(Math.atan(SHIP_TAN * Math.tan(camera.fov * Math.PI / 360)) - Math.atan(SHIP_TAN * Math.tan(33 * Math.PI / 180)));
 }
+const FOV_RATE = 6; // per second
+let camV = 0, camS = 0, camFov = 66;
+const fovOf = () => 66 + 24 * Math.min(1, (st.v - C.V0) / 420) + st.boost * 18;
 const CAM_BACK = 16.5; // chase distance behind the ship along the road (m); matches the old look at zone 0
 const SHIP_TAN = 0.26; // ship depth below the screen centre as a fraction of the half-height, at the base FOV (66°)
 

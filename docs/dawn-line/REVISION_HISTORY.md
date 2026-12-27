@@ -1241,3 +1241,12 @@ Two scenes of a proposed fifth course, DEEP ROUTE, built to judge two questions 
 - **Left as they are:** RAIN TOWN, CASCADE CITY, OASIS TOWN, DUNE SEA, LAUNCH FIELD, MESA GORGE, CRYSTAL HOLLOW, HALO BRIDGE (on the sky route only the shared cloud layer has changed); falling water, which the coastal route has had from the start.
 - **Drawing only:** `sim.js` is unchanged.
 - **Not checked:** the author's view of it, frame rate on a real GPU or a phone.
+
+## pad-camera (no jolt backwards on a pad)
+
+- **Author:** now and then the view jerks backwards on a speed pad.
+- **Cause:** a pad adds 22% speed in one sim step. The view angle followed in a single frame (4 to 8 degrees) and the camera fell back 0.3 to 1.6 m, so the ship shrank by about 15% within 0.05 s. It was seen only now and then because a pad taken while the last boost still ran gave half of that, and a long frame put most of it into one frame.
+- **Change:** the view angle is eased (`FOV_RATE`), and the camera takes up a gain in speed at once.
+- **Measured** (same run before and after): largest change of the ship's size in one frame 13.5% to 2.3% with uneven frames at zone 40, 6.3% to 0.6% with even frames at zone 90. The view still opens on a pad: the ship shrinks by 5 to 9% over about 0.3 s at zones 8 and 40, by 2 to 4% at zone 90.
+- **Drawing only:** `sim.js` is unchanged.
+- **Not checked:** the author's view of it in play.
