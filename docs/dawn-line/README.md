@@ -29,10 +29,10 @@ Each course is a loop of places that comes round again lap after lap. The road i
 - Drift: tap the airbrake while steering. In the drift: rest = follow the corner, in = tighter, out = wider, hard out = end. Until your first clean drift, a hint (TAP AIRBRAKE + STEER → DRIFT) shows before each deep corner.
 - Touch (landscape): put a finger down on the left part of the screen and slide it sideways to steer, in proportion to how far it has moved (full steer at a tenth of the screen's width; the anchor follows a finger that goes further). Any finger on the right part is the airbrake, so the left thumb steers and the right thumb brakes and starts drifts. The button top right pauses; on the pause and result screens a tap resumes or races again, and COURSES goes to the course select. Held upright, the phone asks to be turned and a run pauses. On a touch screen the HUD is drawn a third larger.
 - Gamepad (standard mapping): the left stick steers in proportion (a small dead zone, softer near the centre), the d-pad like the arrow keys; any face button, shoulder or trigger is the airbrake. START starts, pauses and resumes; SELECT leaves a pause or a result for the course select; the d-pad or the stick picks the course on the title screen. Keys and pad work together.
-- Course: ← / → on the title screen; Esc after a run goes back to it. Each course keeps its own best score.
+- Course: ← / → on the title screen; Q (or Esc) after a run goes back to it, Space races again. Each course keeps its own best score.
 - Start: any airbrake key or Enter (a fresh press; holding the airbrake through the end of a run does not restart).
-- Pause: Esc or P during a run (leaving the window pauses too). Space, Esc or P resumes after a one-second countdown; Q goes back to the course select. On touch, a tap resumes.
-- Fullscreen: F on the title screen, the result screen or the pause (not while driving). Esc also leaves fullscreen, as browsers require; P pauses without leaving it.
+- Pause: P or Esc during a run (leaving the window or fullscreen pauses too). Space, Esc or P resumes after a one-second countdown; Q goes back to the course select. On touch, a tap resumes.
+- Fullscreen: F on the title screen, the result screen or the pause (not while driving). Esc also leaves fullscreen, as browsers require; that pauses a run, and P pauses without leaving it.
 - Touch: on the title screen, tap the course row (◀ ▶, from SELECT COURSE to the best score) or the left or right quarter to change course, left back and right on; tap anywhere else to start.
 
 ## Play locally

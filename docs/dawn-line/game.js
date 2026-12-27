@@ -2186,14 +2186,16 @@ function keyAction(code, repeat) {
   if (code === 'KeyF' && !repeat && (mode === 'title' || mode === 'dead' || uPause)) { toggleFullscreen(); return true; }
   // pause: Esc or P during a run; while paused, Q leaves for the course select and Esc, P or an airbrake key resumes
   if (uPause) {
+    if (code === 'Escape' && performance.now() - fsLeft < 400) return true; // the Esc that left fullscreen, where a browser passes it on
     if (!repeat && code === 'KeyQ') quitRun();
     else if (!repeat && (code === 'Escape' || code === 'KeyP' || code === 'Enter' || BRAKE_KEYS.includes(code))) setPause(false);
     return true;
   }
   if ((mode === 'run' || mode === 'countdown') && !repeat && (code === 'Escape' || code === 'KeyP')) { setPause(true); return true; }
+  // the result screen: Q for the course select, as in the pause (Esc too); any other airbrake key races again
+  if (mode === 'dead' && (code === 'KeyQ' || code === 'Escape')) { if (!repeat && endT > endKey()) { mode = 'title'; newState(0); } return true; }
   if ((BRAKE_KEYS.includes(code) || code === 'Enter') && !repeat && (mode === 'title' || (mode === 'dead' && endT > endKey()))) { startRun(); return true; }
   if (mode === 'title' && !repeat && (code === 'ArrowLeft' || code === 'ArrowRight')) setCourse(course + (code === 'ArrowLeft' ? -1 : 1));
-  if (mode === 'dead' && endT > endKey() && code === 'Escape') { mode = 'title'; newState(0); }
   return code.startsWith('Arrow') || code === 'Space';
 }
 // gamepad (standard mapping): left stick steers in proportion, the d-pad steers like the arrow keys; every face
@@ -2631,7 +2633,7 @@ function drawHud() {
       g.font = `600 15px ${FONT}`; g.fillStyle = '#cfd8e3';
       if (touchUI) g.fillText('LEFT: SLIDE TO STEER      RIGHT: AIRBRAKE      FULL SPEED = +ENERGY', VW / 2, VH * 0.34);
       else { g.fillText('← →  STEER      SPACE / Z / ↓  AIRBRAKE      FULL SPEED = +ENERGY', VW / 2, VH * 0.34);
-        g.font = `600 13px ${FONT}`; g.fillStyle = '#9aa6b8'; g.fillText('ESC  PAUSE      F  FULLSCREEN', VW / 2, VH * 0.375); }
+        g.font = `600 13px ${FONT}`; g.fillStyle = '#9aa6b8'; g.fillText('P  PAUSE      F  FULLSCREEN', VW / 2, VH * 0.375); }
       g.font = `600 13px ${FONT}`; g.fillStyle = '#9aa6b8'; g.fillText('SELECT COURSE', VW / 2, VH * 0.69);
       g.font = `700 24px ${FONT}`; g.fillStyle = css(U.colNew.value); g.fillText('◀   ' + S.COURSES[course].name + '   ▶', VW / 2, VH * 0.745);
       g.font = `600 13px ${FONT}`; g.fillStyle = '#cfd8e3'; { const places = S.COURSES[course].order.map((k) => S.NAMES[k]).join('  ·  '), w = g.measureText(places).width; // shrunk to fit the narrower touch frame
@@ -2643,7 +2645,7 @@ function drawHud() {
       g.font = `600 16px ${FONT}`; g.fillStyle = acc; g.fillText((endS / 1000).toFixed(1) + ' KM  ·  ' + tr.scenes[S.segAt(tr, endS).sc].name, VW / 2, VH * 0.34);
       g.fillStyle = '#fff'; g.fillText('SCORE ' + Math.floor(st.score).toLocaleString('en-US') + '    BEST ' + best.toLocaleString('en-US'), VW / 2, VH * 0.42);
       g.fillStyle = '#cfd8e3'; g.fillText('PERFECT ZONES ' + st.stats.perfect + '    WALL HITS ' + st.stats.hits + '    PADS ' + st.stats.pads, VW / 2, VH * 0.49);
-      if (endT > endKey()) { if (touchUI) { g.fillText('TAP TO RACE AGAIN', VW / 2, VH * 0.62); coursesButton(); } else { g.fillText('PRESS SPACE', VW / 2, VH * 0.62); g.font = `600 13px ${FONT}`; g.fillText('ESC = COURSES', VW / 2, VH * 0.67); } }
+      if (endT > endKey()) { if (touchUI) { g.fillText('TAP TO RACE AGAIN', VW / 2, VH * 0.62); coursesButton(); } else g.fillText('SPACE  RACE AGAIN      Q  COURSES', VW / 2, VH * 0.72); }
     }
     g.globalAlpha = 1;
   }
@@ -2652,7 +2654,7 @@ function drawHud() {
     g.font = `800 48px ${FONT}`; g.fillStyle = '#fff'; g.fillText('PAUSED', VW / 2, VH * 0.36);
     g.font = `600 15px ${FONT}`; g.fillStyle = '#cfd8e3';
     if (touchUI) { g.fillText('TAP TO RESUME', VW / 2, VH * 0.46); coursesButton(); }
-    else g.fillText('SPACE / ESC  RESUME      Q  COURSES      F  FULLSCREEN', VW / 2, VH * 0.46);
+    else g.fillText('SPACE  RESUME      Q  COURSES      F  FULLSCREEN', VW / 2, VH * 0.46);
   }
 }
 
@@ -2717,6 +2719,9 @@ function quitRun() { // from the pause: the run's score can still set the best
 const rotateMsg = document.getElementById('rotate');
 function upright() { const up = TOUCH && innerHeight > innerWidth; rotateMsg.style.display = up ? 'grid' : 'none'; if (up && (mode === 'run' || mode === 'countdown')) setPause(true); }
 addEventListener('resize', upright); upright();
+// Esc in fullscreen leaves it, and most browsers keep that key from the page: the run pauses instead of going on in a resized view
+let fsLeft = -1e9;
+document.addEventListener('fullscreenchange', () => { if (document.fullscreenElement) return; fsLeft = performance.now(); if (mode === 'run' || mode === 'countdown') setPause(true); });
 addEventListener('blur', () => { if (mode === 'run' || mode === 'countdown') setPause(true); });
 document.addEventListener('visibilitychange', () => { if (document.hidden && (mode === 'run' || mode === 'countdown')) setPause(true); });
 let paused = false; // test hook: the frame loop only renders, so captures between manual ticks keep game time

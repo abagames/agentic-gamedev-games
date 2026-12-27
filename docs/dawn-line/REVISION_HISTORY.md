@@ -1250,3 +1250,10 @@ Two scenes of a proposed fifth course, DEEP ROUTE, built to judge two questions 
 - **Measured** (same run before and after): largest change of the ship's size in one frame 13.5% to 2.3% with uneven frames at zone 40, 6.3% to 0.6% with even frames at zone 90. The view still opens on a pad: the ship shrinks by 5 to 9% over about 0.3 s at zones 8 and 40, by 2 to 4% at zone 90.
 - **Drawing only:** `sim.js` is unchanged.
 - **Not checked:** the author's view of it in play.
+
+## result-keys (the result screen's keys match the pause)
+
+- **Author:** should the result screen and the pause agree on the key for the course select?
+- **Before:** Q left the pause for the courses, but on the result screen it is an airbrake key and started the next run; only Esc went to the courses there.
+- **Change:** Q goes to the courses from both; Esc still does on the result screen. Space goes back to driving from both, so another try stays one press. The result screen reads SPACE  RACE AGAIN, Q  COURSES in place of PRESS SPACE and ESC = COURSES, below the ship so that it does not cover the text. Gamepad and touch already agreed.
+- **Without Esc:** in fullscreen Esc belongs to the browser, so every screen can be worked without it. The title now names P for the pause and the pause names Space alone; Esc still works for both. Leaving fullscreen during a run pauses it, where it used to go on in a resized view.
