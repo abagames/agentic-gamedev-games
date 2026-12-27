@@ -1257,3 +1257,10 @@ Two scenes of a proposed fifth course, DEEP ROUTE, built to judge two questions 
 - **Before:** Q left the pause for the courses, but on the result screen it is an airbrake key and started the next run; only Esc went to the courses there.
 - **Change:** Q goes to the courses from both; Esc still does on the result screen. Space goes back to driving from both, so another try stays one press. The result screen reads SPACE  RACE AGAIN, Q  COURSES in place of PRESS SPACE and ESC = COURSES, below the ship so that it does not cover the text. Gamepad and touch already agreed.
 - **Without Esc:** in fullscreen Esc belongs to the browser, so every screen can be worked without it. The title now names P for the pause and the pause names Space alone; Esc still works for both. Leaving fullscreen during a run pauses it, where it used to go on in a resized view.
+
+## plume-fade (the smoke over the crater no longer pops in)
+
+- **Author:** in CRATER ASCENT the great plume appears suddenly, a little late.
+- **Cause:** it was switched on at full strength 100 m before the shaft, already overhead, while the night sky around it comes up over 400 m.
+- **Change:** seen from inside, the smoke comes up with the sky, from nothing to full over the same 400 m. The view from the shore and outside the crater is unchanged.
+- **Drawing only:** `sim.js` is unchanged.

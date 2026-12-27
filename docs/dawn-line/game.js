@@ -2490,11 +2490,12 @@ function updateEnv(dt) {
     else if (shaft) { const L = shaft.i1 - shaft.i0; deepK = 1 - smooth(shaft.i0 + L * 0.55, shaft.i0 + L * 0.85, q); dome = 1 - smooth(shaft.i0 - 30, shaft.i0 + 50, q); inShaft = q > shaft.i0 - 20 && q < shaft.i1 + 60; }
     else if (cave) { deepK = 1; dome = 1; } else dome = uw;
     const high = cy > 200, cv = cave && deepK > 0.001 && !(inShaft && high), wet = uw > 0 && !(T && q > T[0] + 62), air = !cave && !(sc.kind === 'abyss') && cy > -3 || !!shaft && !cv && !(inShaft && !high);
-    const on = { air, dive: air || wet, water: wet && (cy < 0 || !!T || sc.kind === 'abyss'), in: cv, under: wet || cv, shaft: cv || inShaft, both: cv || inShaft || air && !!shaft, plume: air || inShaft, far: air && !shaft }, vis = (z) => z === undefined || on[z];
+    const on = { air, dive: air || wet, water: wet && (cy < 0 || !!T || sc.kind === 'abyss'), in: cv, under: wet || cv, shaft: cv || inShaft, both: cv || inShaft || air && !!shaft, plume: air || !!shaft, far: air && !shaft }, vis = (z) => z === undefined || on[z];
     for (const grp of chunks.values()) grp.visible = vis(grp.userData.zone);
     for (const [idx, grp] of sceneObjs) { for (const c of grp.children) c.visible = vis(c.userData.zone || grp.userData.dz);
       if (grp.userData.plume) { // a volcano ahead: its smoke rises into view over the shore's first kilometres (on the first lap it is there from the start), its cone is beyond the haze; one left behind fades away
-        const v = tr.scenes[idx], ahead = idx > sc.idx, from = tr.scenes[Math.max(0, idx - 5)].start, f = !ahead ? 1 - smooth(4000, 6500, st.s - v.end * SEG) : v.lap === 0 ? 1 : smooth(from + 60, from + 700, q);
+        const v = tr.scenes[idx], ahead = idx > sc.idx, from = tr.scenes[Math.max(0, idx - 5)].start; let f = !ahead ? 1 - smooth(4000, 6500, st.s - v.end * SEG) : v.lap === 0 ? 1 : smooth(from + 60, from + 700, q);
+        if (shaft) f *= 1 - dome; // from inside, the smoke comes up with the sky it stands in
         grp.userData.plume.material.uniforms.op.value = f; grp.userData.glow.material.opacity = f; grp.userData.glow.visible = on.far && ahead; if (ahead) for (const c of grp.children) if (c.userData.zone === 'air') c.visible = false; } }
     const surf = sc.kind === 'dive' ? cy >= 0 : !(sc.kind === 'abyss'); // which side of the sea's surface is seen; none in the tunnel, nor over the lava, where it lies too close under it
     water.visible = surf && !(T && q < T[1] - 20) && sc.kind !== 'magma' && !(shaft && !air); seaUnder.visible = wet && (cy < 0 || !surf) && !(T && q > T[0] - 4);
