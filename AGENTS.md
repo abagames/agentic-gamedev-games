@@ -36,6 +36,8 @@ For the default assignment, implementation of one minimal vertical slice is pre-
 
 Choose the slice that resolves an important uncertainty about the core experience rather than the concept that merely sounds most impressive.
 
+Once the concept and slice are chosen, if the slice's rules are still loose, settle them before implementation with `designing-mini-games` (real-time play) or `designing-minimal-game-rules` (turn- or step-based play). Use them only on the slice's core rules: do not reopen the concept or cut the full game's content to fit them.
+
 ### Concept quality
 
 Prefer simple controls with non-trivial, state-dependent consequences.
