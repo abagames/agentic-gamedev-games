@@ -1,0 +1,11 @@
+// Real keys through WATERWORKS: its address, into the pipe and up its wall, a wreck on a rig, start over, the result.
+import { chromium } from 'playwright';
+import assert from 'node:assert/strict';
+const b = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--autoplay-policy=no-user-gesture-required'] }), p = await b.newPage({ viewport: { width: 480, height: 360 } }), errs = [];
+p.on('pageerror', (e) => errs.push(e.message)); p.on('console', (m) => m.type() === 'error' && errs.push(m.text())); const W = (f) => p.waitForFunction(f, null, { timeout: 60000 }), G = (f) => p.evaluate(f), key = (k) => p.keyboard.press(k);
+await p.goto(`${process.argv[2]}?event=pipe`); await W(() => window.__detour?.stats.frames > 2); await G(() => { const v = window.__detour.view; v.camera.far = 150; v.renderer.shadowMap.enabled = false; });
+await key('Enter'); await W(() => window.__detour.game.pipe?.phase === 'run'); await p.keyboard.down('ArrowUp'); await W(() => window.__detour.game.pipe.spot.s > 128); await p.keyboard.down('ArrowRight'); await W(() => window.__detour.game.pipe.high > 0.6); await p.keyboard.up('ArrowRight');
+await W(() => window.__detour.game.mode === 'replay' || window.__detour.game.pipe.passed > 0); await p.keyboard.up('ArrowUp'); if (await G(() => window.__detour.game.mode === 'replay')) { await key('r'); await W(() => window.__detour.game.mode === 'drive'); }
+await key('Escape'); for (let i = 0; i < 9 && (await G(() => window.__detour.menuAt()[1])) !== 'RESTART'; i++) await key('ArrowDown'); await key('Enter'); await W(() => window.__detour.game.pipe?.phase === 'grid' && window.__detour.game.pipe.wrecks === 0); await W(() => window.__detour.game.pipe.phase === 'run');
+await G(() => { const g = window.__detour.game, T = g.tube, f = T.line.findLast((q) => q.s < T.end - 8); for (const r of g.pipe.rigs) r.past = true; g.pipe.rolled = true; g.car.place(f.p.clone(), f.t, f.u, 15); }); await W(() => window.__detour.game.pipe.phase === 'done' && window.__detour.hud.settled); assert.ok(await G(() => window.__detour.game.pipe.arrived && window.__detour.game.pipeBest > 0));
+await key('Enter'); await W(() => window.__detour.game.pipe?.phase === 'grid'); assert.deepEqual(errs, []); console.log('pipe input OK'); await b.close();

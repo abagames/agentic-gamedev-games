@@ -1,0 +1,10 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { Rumble, type Feel } from '../src/rumble.ts';
+const road: Feel = { active: true, speed: 40, slip: 0, soft: 0, air: false, loop: false, gear: 3 };
+const pad = () => { const log: [number, number][] = [], s = { stops: 0 }, r = new Rumble((a, b) => log.push([a, b]), () => s.stops++); const run = (f: Partial<Feel>, t: number, held = false) => { log.length = 0; for (let i = 0; i < t * 60; i++) r.update(1 / 60, { ...road, ...f }, held); return [Math.max(0, ...log.map((q) => q[0])), Math.max(0, ...log.map((q) => q[1]))]; }; run({}, 0.5); return { r, run, log, s }; };
+test('an even road and the air are still', () => { const { run } = pad(); assert.deepEqual(run({}, 2), [0, 0]); assert.deepEqual(run({ air: true, soft: 1, slip: 1 }, 1), [0, 0]); });
+test('grass is felt in the heavy motor, sliding tyres in the light one', () => { const { run } = pad(), g = run({ soft: 1 }, 1), t = run({ slip: 1 }, 1); assert.ok(g[0] > 0.3 && g[1] === 0); assert.ok(t[1] > 0.3 && t[0] === 0); });
+test('a crash is the strongest, a landing goes by its force, and all of it ends', () => { const { r, run, s } = pad(), of = (f: () => void) => { f(); const m = run({}, 0.3)[0]; run({}, 1.5); return m; }; const soft = of(() => r.land(0.2)), hard = of(() => r.land(1.5)), crash = of(() => r.crash()); assert.ok(soft < hard && hard < crash && crash > 0.95); assert.deepEqual(run({}, 1), [0, 0]); assert.ok(s.stops >= 3); });
+test('it stops at once when paused, and stays off when switched off', () => { const { r, run, s } = pad(); r.crash(); run({}, 0.1); const n = s.stops; assert.deepEqual(run({ soft: 1 }, 0.5, true), [0, 0]); assert.equal(s.stops, n + 1); r.on = false; r.crash(); assert.deepEqual(run({ soft: 1 }, 1), [0, 0]); });
+test('orders come at most every 50 ms or so', () => { const { run, log } = pad(); run({ soft: 1 }, 1); assert.ok(log.length <= 21, String(log.length)); });

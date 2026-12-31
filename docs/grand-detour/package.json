@@ -1,0 +1,51 @@
+{
+  "name": "grand-detour",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "test": "node --test \"tests/*.test.ts\"",
+    "test:input": "node tests/input.mjs",
+    "test:input-duel": "node tests/input-duel.mjs",
+    "test:input-final": "node tests/input-final.mjs",
+    "test:input-herd": "node tests/input-herd.mjs",
+    "test:input-fish": "node tests/input-fish.mjs",
+    "test:input-bowl": "node tests/input-bowl.mjs",
+    "test:input-pipe": "node tests/input-pipe.mjs",
+    "test:input-car": "node tests/input-car.mjs",
+    "test:input-leap": "node tests/input-leap.mjs",
+    "test:input-points": "node tests/input-points.mjs",
+    "test:input-free": "node tests/input-free.mjs",
+    "test:input-pad": "node tests/input-pad.mjs",
+    "test:input-replay": "node tests/input-replay.mjs",
+    "check:unit": "bash tests/check.sh unit",
+    "check:web": "bash tests/check.sh web",
+    "lab:race": "node tests/lab-race.ts",
+    "lab:lap": "node tests/lap-lab.mjs",
+    "same-world": "node tests/same-world.mjs",
+    "lab:trip": "node tests/trip-lab.ts",
+    "lab:leap": "node tests/leap-lab.ts",
+    "lab:drop": "node tests/drop-lab.ts",
+    "lab:loop": "node tests/loop-lab.ts",
+    "lab:duel": "node tests/duel-lab.ts",
+    "lab:herd": "node tests/herd-lab.ts",
+    "lab:fish": "node tests/fish-lab.ts",
+    "lab:bowl": "node tests/bowl-lab.ts",
+    "lab:pipe": "node tests/pipe-lab.ts",
+    "lab:final": "node tests/final-lab.ts",
+    "shots": "node tests/shots.mjs"
+  },
+  "dependencies": {
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/three": "^0.187.0",
+    "playwright": "^1.63.0",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.4"
+  },
+  "description": "GRAND DETOUR: an open county of flat polygons, loops and jumps, driven like an arcade cabinet."
+}

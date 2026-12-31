@@ -1,0 +1,11 @@
+// Real keys through the final: a locked lay-by does not start it, an open one does; a win saves the orange car.
+import { chromium } from 'playwright';
+import assert from 'node:assert/strict';
+const b = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--autoplay-policy=no-user-gesture-required'] }), p = await b.newPage({ viewport: { width: 480, height: 360 } }), errs = [];
+p.on('pageerror', (e) => errs.push(e.message)); p.on('console', (m) => m.type() === 'error' && errs.push(m.text())); const W = (f, a) => p.waitForFunction(f, a, { timeout: 30000 }), G = (f) => p.evaluate(f);
+const light = () => G(() => { const v = window.__detour.view; v.camera.far = 120; v.renderer.shadowMap.enabled = false; }); // for speed: input.mjs and input-replay.mjs draw everything
+await p.goto(process.argv[2]); await W(() => window.__detour?.stats.frames > 2); await light(); await G(() => { const L = window.__detour, g = L.game; L.arcade.phase = 'play'; g.newGame({}); const b = g.bays.find((q) => q.name === 'final'), q = b.f.p.clone().addScaledVector(b.f.r, 10 * b.side); q.y = g.groundY(q.x, q.z, q.y + 4) + 0.05; g.car.place(q, b.f.t, b.f.u, 0); }); await W(() => window.__detour.game.stop?.name === 'final');
+await p.keyboard.press('Enter'); await p.waitForTimeout(300); assert.equal(await G(() => window.__detour.game.duel), null, 'still locked'); await G(() => { for (const n of ['farm', 'city', 'pit', 'pines']) window.__detour.game.records.red.duels[n] = 50; }); await p.keyboard.press('Enter'); await W(() => window.__detour.game.duel?.phase === 'race'); assert.equal(await G(() => window.__detour.game.duel.foes.length), 3);
+await G(() => { const g = window.__detour.game, d = g.duel, i = d.route.indexOf(d.finish) - 8; d.gate = d.gates.length - 1; d.me.i = i; d.put(g.car, i, 0, 30); }); await W(() => window.__detour.game.duel.phase === 'done' && window.__detour.hud.settled); assert.ok(await G(() => window.__detour.game.duel.win && window.__detour.game.garage.includes('orange')));
+await p.reload(); await W(() => window.__detour?.stats.frames > 2); assert.ok(await G(() => window.__detour.game.garage.includes('orange') && window.__detour.game.done('final') === 1), 'saved');
+assert.deepEqual(errs, []); console.log('final input OK'); await b.close();
