@@ -75,7 +75,10 @@ for (const section of Object.keys(SFX.SECTIONS)) for (const heat of [0, 3, 6]) f
     budgets: { sfxMaxDurationSeconds: CAP.sfx, jingleMaxDurationSeconds: CAP.jingle, maxStepsPerProgram: STEPS, bgmLoopMaxDurationSeconds: LOOP_MAX, bgmLoopMaxTailSeconds: 0 }, programs, aliases, events, bgmCues };
   const file = path.join(__dirname, '..', 'reports', 'audio-manifest.json');
   fs.mkdirSync(path.dirname(file), { recursive: true }); fs.writeFileSync(file, JSON.stringify(manifest, null, 1));
-  const validator = path.join(process.env.HOME, '.claude/plugins/cache/agentic-gamedev-skills/retro-arcade-game-finisher/0.1.3/skills/building-era-authentic-game-audio/scripts/validate-audio-kit.mjs');
+  // the newest installed version of the plugin
+  const base = path.join(process.env.HOME, '.claude/plugins/cache/agentic-gamedev-skills/retro-arcade-game-finisher');
+  const newest = fs.existsSync(base) ? fs.readdirSync(base).sort((a, b) => a.localeCompare(b, undefined, { numeric: true })).pop() : undefined;
+  const validator = path.join(base, newest || '', 'skills/building-era-authentic-game-audio/scripts/validate-audio-kit.mjs');
   if (fs.existsSync(validator)) {
     try { const o = execFileSync('node', [validator, file], { encoding: 'utf8' }); console.log(o.trim()); ok(o.trim().length > 0, 'validator printed nothing'); }
     catch (e) { fails++; console.log('FAIL validator:', (e.stdout || '') + (e.stderr || '')); }

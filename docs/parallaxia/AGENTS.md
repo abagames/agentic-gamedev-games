@@ -148,12 +148,12 @@ PARSEC47（ABA Games、2003）の現代的リメイク「PARALLAXIA」を、ブ�
 | --- | --- | --- |
 | smoke-testing-web-games | web-mini-game-kit | ブラウザで動く部分を変えたあと（`npm run smoke` がこれを呼ぶ） |
 | probing-web-game-mechanics | web-mini-game-kit | メカニクスを足した・変えたとき。プローブの書き方 |
-| implementing-gameplay-invariants | one-button-game-builder、gameplay-debugging-toolkit | メカニクスの実装前。放置・押しっぱなし・連打が勝たないための不変条件を先に決める |
-| evaluating-gameplay-balance | one-button-game-builder | 得点とミスが入ったあと。方策比較の読み方、構造的な直し方 |
-| refining-game-prototypes | one-button-game-builder | 最初に遊べるビルドができたあとの、構造→難易度→見た目→片付けの進め方 |
-| maximizing-game-feel | one-button-game-builder | 構造が固まったあとの手触りの調整。重要な出来事ごとに反応を決める。打ち込み感と破壊は著者が最も良くしたい点なので、必ず通す |
-| directing-game-visuals | one-button-game-builder | 見た目を整える段階。自機・危険・報酬が一目で見分けられるか |
-| auditing-game-screen-readability | one-button-game-builder | 弾が増えて画面が読みにくくなったとき |
+| implementing-gameplay-invariants | game-prototype-refiner、gameplay-debugging-toolkit | メカニクスの実装前。放置・押しっぱなし・連打が勝たないための不変条件を先に決める |
+| evaluating-gameplay-balance | game-prototype-refiner | 得点とミスが入ったあと。方策比較の読み方、構造的な直し方 |
+| refining-game-prototypes | game-prototype-refiner | 最初に遊べるビルドができたあとの、構造→難易度→見た目→片付けの進め方 |
+| maximizing-game-feel | game-prototype-refiner | 構造が固まったあとの手触りの調整。重要な出来事ごとに反応を決める。打ち込み感と破壊は著者が最も良くしたい点なので、必ず通す |
+| directing-game-visuals | game-prototype-refiner | 見た目を整える段階。自機・危険・報酬が一目で見分けられるか |
+| auditing-game-screen-readability | game-prototype-refiner | 弾が増えて画面が読みにくくなったとき |
 | building-era-authentic-game-audio | retro-arcade-game-finisher | 音を作る段階（音は手続き的に生成すると決まっている） |
 | adversarially-validating-game-repairs | gameplay-debugging-toolkit | 不具合を直したあと、その修正が本物かを確かめる |
 | localizing-game-state-divergence | gameplay-debugging-toolkit | 再現できるのに例外が出ない不具合（値がおかしい、二重に起きる）の原因のフレームを探す |

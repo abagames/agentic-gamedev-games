@@ -5,7 +5,7 @@
 // 使い方: node docs/ember-hawk/tools/hud-test.cjs
 const pw = require('playwright'), path = require('path'), fs = require('fs'), { execFileSync } = require('child_process');
 const R = path.resolve(__dirname, '..') + '/', OUT = R + 'shots/hud/', CHECK = process.env.HUD_CHECK ||
-  (base => path.join(base, fs.readdirSync(base).sort((a, b) => a.localeCompare(b, undefined, { numeric: true })).pop(), 'skills/auditing-game-screen-readability/scripts/check-screen-frames.mjs'))(path.join(process.env.HOME, '.claude/plugins/cache/agentic-gamedev-skills/one-button-game-builder')) /* the newest one installed */;
+  (base => path.join(base, fs.readdirSync(base).sort((a, b) => a.localeCompare(b, undefined, { numeric: true })).pop(), 'skills/auditing-game-screen-readability/scripts/check-screen-frames.mjs'))(path.join(process.env.HOME, '.claude/plugins/cache/agentic-gamedev-skills/game-prototype-refiner')) /* the newest one installed */;
 const W = 240, H = 320, POP_MS = 500;
 fs.mkdirSync(OUT, { recursive: true });
 (async () => {
